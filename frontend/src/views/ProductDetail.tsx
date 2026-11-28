@@ -12,6 +12,7 @@ import { useArtisans } from '@/context/ArtisanContext'
 import { useCatalog } from '@/context/CatalogContext'
 import { useProductFilter } from '@/context/ProductFilterContext'
 import {
+  applyArtisanImageFallback,
   isAiIllustration,
   isGenericPlaceholder,
   PRODUCT_FALLBACK_IMAGE,
@@ -322,6 +323,7 @@ export function ProductDetail({ initialProduct }: { initialProduct?: CatalogItem
                         <img
                           src={artisan.photoUrl}
                           alt={artisan.photoAlt}
+                          onError={(event) => applyArtisanImageFallback(event.currentTarget)}
                           className="h-14 w-14 shrink-0 object-cover"
                         />
                         <p>{artisan.bio}</p>

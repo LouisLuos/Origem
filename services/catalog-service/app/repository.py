@@ -75,6 +75,30 @@ DB_PRODUCT_ILLUSTRATIONS: dict[str, str] = {
     "db77e5e7-504e-4540-8a25-1d7a1d41c14e": "/media/produtos/boneco-de-barro-db.webp",
 }
 
+DEFAULT_ARTISAN_PHOTO = "/media/artesao.webp"
+DEFAULT_ARTISAN_ALT = "Retrato indisponível"
+DEFAULT_ARTISAN_COVER = "/media/capa.webp"
+DEFAULT_ARTISAN_COVER_ALT = "Grafismo ilustrativo"
+ARTISAN_ILLUSTRATIVE_ALT_SUFFIX = "cena ilustrativa do ofício gerada por IA"
+CRAFT_HUB_ILLUSTRATIONS: dict[tuple[str, str], str] = {
+    ("cerâmica figurativa", "alto do moura"): "/media/artesaos/ceramica-alto-do-moura.webp",
+    ("cerâmica figurativa", "caruaru"): "/media/artesaos/ceramica-alto-do-moura.webp",
+    ("cerâmica figurativa", "tracunhaém"): "/media/artesaos/ceramica-tracunhaem.webp",
+    ("couro", "alto do moura"): "/media/artesaos/couro-alto-do-moura.webp",
+    ("xilogravura", "bezerros"): "/media/artesaos/xilogravura-bezerros.webp",
+    ("papel machê", "bezerros"): "/media/artesaos/papel-mache-bezerros.webp",
+    ("renda renascença", "pesqueira"): "/media/artesaos/renda-renascenca-pesqueira.webp",
+    ("bordado", "passira"): "/media/artesaos/bordado-passira.webp",
+}
+CRAFT_FALLBACK_ILLUSTRATIONS: dict[str, str] = {
+    "cerâmica figurativa": "/media/artesaos/ceramica-alto-do-moura.webp",
+    "couro": "/media/artesaos/couro-alto-do-moura.webp",
+    "xilogravura": "/media/artesaos/xilogravura-bezerros.webp",
+    "papel machê": "/media/artesaos/papel-mache-bezerros.webp",
+    "renda renascença": "/media/artesaos/renda-renascenca-pesqueira.webp",
+    "bordado": "/media/artesaos/bordado-passira.webp",
+}
+
 
 def usable_media(url: str | None) -> bool:
     if not url:
@@ -97,6 +121,27 @@ def _resolve_product_media(
     if local_illustration and usable_media(local_illustration):
         return local_illustration, f"{title} ({ILLUSTRATIVE_ALT_SUFFIX})", None
     return DEFAULT_PRODUCT_IMAGE, DEFAULT_PRODUCT_ALT, None
+
+
+def _resolve_artisan_photo(
+    name: str,
+    raw_photo_url: str | None,
+    raw_photo_alt: str | None,
+    technique: str,
+    hub: str,
+) -> tuple[str, str]:
+    """Resolve retrato autêntico, cena ilustrativa do ofício gerada por IA ou placeholder."""
+    if raw_photo_url and raw_photo_url != DEFAULT_ARTISAN_PHOTO and usable_media(raw_photo_url):
+        return raw_photo_url, raw_photo_alt or name
+    tech_key = (technique or "").strip().lower()
+    hub_key = (hub or "").strip().lower()
+    illustration = (
+        CRAFT_HUB_ILLUSTRATIONS.get((tech_key, hub_key))
+        or CRAFT_FALLBACK_ILLUSTRATIONS.get(tech_key)
+    )
+    if illustration and usable_media(illustration):
+        return illustration, f"{name} ({ARTISAN_ILLUSTRATIVE_ALT_SUFFIX})"
+    return DEFAULT_ARTISAN_PHOTO, DEFAULT_ARTISAN_ALT
 
 
 def _is_uuid(value: str) -> bool:
@@ -245,10 +290,10 @@ class CatalogRepository:
                     technique=tecnica,
                     bio=bio or "",
                     since=ano_inicio,
-                    photoUrl=foto_url if usable_media(foto_url) else "/media/artesao.webp",
-                    photoAlt=foto_alt if usable_media(foto_url) else "Retrato indisponível",
-                    coverUrl=cover_url if usable_media(cover_url) else "/media/capa.webp",
-                    coverAlt=cover_alt if usable_media(cover_url) else "Grafismo ilustrativo",
+                    photoUrl=foto_url if usable_media(foto_url) else DEFAULT_ARTISAN_PHOTO,
+                    photoAlt=foto_alt if usable_media(foto_url) else DEFAULT_ARTISAN_ALT,
+                    coverUrl=cover_url if usable_media(cover_url) else DEFAULT_ARTISAN_COVER,
+                    coverAlt=cover_alt if usable_media(cover_url) else DEFAULT_ARTISAN_COVER_ALT,
                     pieces=[],
                 )
             )
@@ -314,10 +359,10 @@ class CatalogRepository:
                     technique=product.technique,
                     bio=f"Mestre artesão de {product.hub}, referência em {product.technique.lower()} no artesanato pernambucano.",
                     since=None,
-                    photoUrl="/media/artesao.webp",
-                    photoAlt="Retrato indisponível",
-                    coverUrl="/media/capa.webp",
-                    coverAlt="Grafismo ilustrativo",
+                    photoUrl=DEFAULT_ARTISAN_PHOTO,
+                    photoAlt=DEFAULT_ARTISAN_ALT,
+                    coverUrl=DEFAULT_ARTISAN_COVER,
+                    coverAlt=DEFAULT_ARTISAN_COVER_ALT,
                     pieces=[],
                 )
             )
@@ -336,8 +381,22 @@ class CatalogRepository:
                 or []
             )
             technique = artisan.technique or (pieces[0].technique if pieces else "")
+            photo_url, photo_alt = _resolve_artisan_photo(
+                artisan.name,
+                artisan.photoUrl,
+                artisan.photoAlt,
+                technique,
+                artisan.hub,
+            )
             enriched.append(
-                artisan.model_copy(update={"technique": technique, "pieces": pieces})
+                artisan.model_copy(
+                    update={
+                        "technique": technique,
+                        "photoUrl": photo_url,
+                        "photoAlt": photo_alt,
+                        "pieces": pieces,
+                    }
+                )
             )
         return enriched
 

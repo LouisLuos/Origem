@@ -190,3 +190,89 @@ def test_product_media_mapping_and_fallbacks():
     assert auth_alt == "Boneco de Barro"
     assert auth_gallery == ["https://cdn.origem.pe.gov.br/pecas/foto1.webp"]
 
+
+def test_artisan_media_mapping_and_fallbacks():
+    from app.repository import (
+        DEFAULT_ARTISAN_ALT,
+        DEFAULT_ARTISAN_COVER,
+        DEFAULT_ARTISAN_PHOTO,
+        _resolve_artisan_photo,
+        catalog_repository,
+    )
+    from app.schemas import ArtesaoPublico, ProdutoPublico
+
+    expected_photos = {
+        "art-mestre-severino": "/media/artesaos/ceramica-alto-do-moura.webp",
+        "art-dona-lourdes": "/media/artesaos/ceramica-alto-do-moura.webp",
+        "art-mestre-ze-do-carmo": "/media/artesaos/ceramica-tracunhaem.webp",
+        "art-seu-expedito": "/media/artesaos/couro-alto-do-moura.webp",
+        "art-j-borges-atelie": "/media/artesaos/xilogravura-bezerros.webp",
+        "art-atelie-bezerros": "/media/artesaos/xilogravura-bezerros.webp",
+        "art-lula-vassoureiro": "/media/artesaos/papel-mache-bezerros.webp",
+        "art-rendeiras-de-pocao": "/media/artesaos/renda-renascenca-pesqueira.webp",
+        "art-dona-socorro": "/media/artesaos/renda-renascenca-pesqueira.webp",
+        "art-bordadeiras-de-passira": "/media/artesaos/bordado-passira.webp",
+    }
+
+    with TestClient(app) as client:
+        artesaos = client.get("/api/v1/artesaos?limit=100").json()["dados"]
+        locais = {item["id"]: item for item in artesaos if item["id"].startswith("art-")}
+        assert len(locais) == 10
+        for aid, expected_url in expected_photos.items():
+            item = locais[aid]
+            assert item["photoUrl"] == expected_url
+            assert "ilustrativa" in item["photoAlt"].lower()
+            assert "ia" in item["photoAlt"].lower()
+            assert item["coverUrl"] == DEFAULT_ARTISAN_COVER
+
+    # Fallback genérico quando não há foto real nem ofício mapeado
+    fallback_url, fallback_alt = _resolve_artisan_photo(
+        "Artesão Novo", None, None, "Técnica Desconhecida", "Recife"
+    )
+    assert fallback_url == DEFAULT_ARTISAN_PHOTO
+    assert fallback_alt == DEFAULT_ARTISAN_ALT
+
+    # Preserva foto externa real quando cadastrada
+    real_url, real_alt = _resolve_artisan_photo(
+        "Mestre Severino",
+        "https://cdn.origem.pe.gov.br/artesaos/severino.webp",
+        "Retrato do Mestre Severino",
+        "Cerâmica Figurativa",
+        "Alto do Moura",
+    )
+    assert real_url == "https://cdn.origem.pe.gov.br/artesaos/severino.webp"
+    assert real_alt == "Retrato do Mestre Severino"
+
+    # Artesão do banco sem foto e sem tecnica_principal herda técnica da peça vinculada
+    db_artisan = ArtesaoPublico(
+        id="d8e55f59-9959-4f63-9bba-67f2e57f5128",
+        name="Vinicius Gabriel",
+        hub="Caruaru",
+        technique="",
+        bio="Teste",
+        since=None,
+        photoUrl=DEFAULT_ARTISAN_PHOTO,
+        photoAlt=DEFAULT_ARTISAN_ALT,
+        coverUrl=DEFAULT_ARTISAN_COVER,
+        coverAlt="Grafismo ilustrativo",
+        pieces=[],
+    )
+    db_piece = ProdutoPublico(
+        id="db77e5e7-504e-4540-8a25-1d7a1d41c14e",
+        title="Boneco de Barro",
+        artisan="Vinicius Gabriel",
+        artisanId="d8e55f59-9959-4f63-9bba-67f2e57f5128",
+        hub="Caruaru",
+        technique="Cerâmica Figurativa",
+        price=189.0,
+        stock=10,
+        active=True,
+        imageUrl="/media/produtos/boneco-de-barro-db.webp",
+        imageAlt="Boneco de Barro (imagem ilustrativa gerada por IA)",
+    )
+    merged = catalog_repository._merge_artisans([db_artisan], [], [db_piece])
+    assert merged[0].photoUrl == "/media/artesaos/ceramica-alto-do-moura.webp"
+    assert "ilustrativa" in merged[0].photoAlt.lower()
+    assert merged[0].coverUrl == DEFAULT_ARTISAN_COVER
+
+

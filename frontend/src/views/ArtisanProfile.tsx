@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import { ChevronRight, MapPin, Package, Sparkles } from 'lucide-react'
 import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
@@ -9,6 +10,11 @@ import { useArtisans } from '@/context/ArtisanContext'
 import { useCatalog } from '@/context/CatalogContext'
 import { useProductFilter } from '@/context/ProductFilterContext'
 import { findArtisanOf } from '@/utils/artisanMatch'
+import {
+  ARTISAN_COVER_FALLBACK_IMAGE,
+  ARTISAN_FALLBACK_IMAGE,
+  isAiArtisanIllustration,
+} from '@/utils/productMedia'
 import type { Artisan } from '@/services/artisanService'
 
 interface ArtisanProfileProps {
@@ -22,6 +28,8 @@ export function ArtisanProfile({ initialArtisan }: ArtisanProfileProps) {
 
   const { artisans, status: artisansStatus, error: artisansError, reload: reloadArtisans } = useArtisans()
   const { products: catalogProducts, status: catalogStatus, error: catalogError, reload: reloadCatalog } = useCatalog()
+  const [failedPhotoSrc, setFailedPhotoSrc] = useState<string | null>(null)
+  const [failedCoverSrc, setFailedCoverSrc] = useState<string | null>(null)
 
   const artisan = initialArtisan ?? artisans.find((item) => item.id === id)
 
@@ -59,6 +67,10 @@ export function ArtisanProfile({ initialArtisan }: ArtisanProfileProps) {
   }
 
   const hasSince = typeof artisan.since === 'number' && artisan.since > 0
+  const currentPhotoSrc = failedPhotoSrc === artisan.photoUrl ? ARTISAN_FALLBACK_IMAGE : artisan.photoUrl
+  const currentCoverSrc = failedCoverSrc === artisan.coverUrl ? ARTISAN_COVER_FALLBACK_IMAGE : artisan.coverUrl
+  const showAiArtisanNotice =
+    isAiArtisanIllustration(currentPhotoSrc, artisan.photoAlt) && currentPhotoSrc !== ARTISAN_FALLBACK_IMAGE
 
   return (
     <main id="main-content" className="pb-16 sm:pb-24">
@@ -76,16 +88,40 @@ export function ArtisanProfile({ initialArtisan }: ArtisanProfileProps) {
 
       <div className="relative">
         <div className="aspect-21/9 w-full overflow-hidden bg-surface-muted">
-          <img src={artisan.coverUrl} alt={artisan.coverAlt} className="h-full w-full object-cover" />
+          <img
+            src={currentCoverSrc}
+            alt={artisan.coverAlt}
+            onError={() => {
+              if (currentCoverSrc !== ARTISAN_COVER_FALLBACK_IMAGE) {
+                setFailedCoverSrc(artisan.coverUrl)
+              }
+            }}
+            className="h-full w-full object-cover"
+          />
           <div className="absolute inset-0 bg-aubergine/30" aria-hidden="true" />
         </div>
 
         <Container className="absolute inset-x-0 bottom-0 translate-y-1/2">
-          <img
-            src={artisan.photoUrl}
-            alt={artisan.photoAlt}
-            className="h-32 w-32 border-4 border-creme object-cover sm:h-40 sm:w-40"
-          />
+          <div className="relative h-32 w-32 border-4 border-creme bg-surface-muted sm:h-40 sm:w-40">
+            <img
+              src={currentPhotoSrc}
+              alt={artisan.photoAlt}
+              onError={() => {
+                if (currentPhotoSrc !== ARTISAN_FALLBACK_IMAGE) {
+                  setFailedPhotoSrc(artisan.photoUrl)
+                }
+              }}
+              className="h-full w-full object-cover"
+            />
+            {showAiArtisanNotice && (
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute bottom-1.5 right-1.5 bg-aubergine/80 px-2 py-0.5 text-[10px] font-medium tracking-wide text-creme-50 backdrop-blur-[2px]"
+              >
+                Ilustrativa · IA
+              </span>
+            )}
+          </div>
         </Container>
       </div>
 
@@ -104,6 +140,11 @@ export function ArtisanProfile({ initialArtisan }: ArtisanProfileProps) {
               <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
               {artisan.hub}
             </span>
+            {showAiArtisanNotice && (
+              <p className="pt-1 text-xs text-ink-soft">
+                Imagem ilustrativa do ofício gerada por IA — não é retrato fotográfico autêntico do artesão.
+              </p>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-6 border-t border-border pt-4 sm:w-auto sm:border-0 sm:pt-0 sm:text-right sm:gap-8">

@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { Menu, Search, X } from 'lucide-react'
 import { Container, Input, cn, currency } from '@/design-system'
-import { applyProductImageFallback } from '@/utils/productMedia'
+import { applyArtisanImageFallback, applyProductImageFallback } from '@/utils/productMedia'
 import { matchesSearch } from '@/utils/text'
 import { useProductFilter } from '@/context/ProductFilterContext'
 import { useCatalog } from '@/context/CatalogContext'
@@ -213,6 +213,7 @@ export function Header() {
                                   src={artisan.photoUrl}
                                   alt=""
                                   aria-hidden="true"
+                                  onError={(event) => applyArtisanImageFallback(event.currentTarget)}
                                   className="h-12 w-12 shrink-0 bg-surface-muted object-cover object-top"
                                 />
                                 <span className="flex min-w-0 flex-col">
