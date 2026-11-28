@@ -68,6 +68,14 @@ ORDER BY art.criado_em DESC;
 """
 
 
+DEFAULT_PRODUCT_IMAGE = "/media/peca.webp"
+DEFAULT_PRODUCT_ALT = "Ilustração de acervo; fotografia indisponível"
+ILLUSTRATIVE_ALT_SUFFIX = "imagem ilustrativa gerada por IA"
+DB_PRODUCT_ILLUSTRATIONS: dict[str, str] = {
+    "db77e5e7-504e-4540-8a25-1d7a1d41c14e": "/media/produtos/boneco-de-barro-db.webp",
+}
+
+
 def usable_media(url: str | None) -> bool:
     if not url:
         return False
@@ -75,6 +83,20 @@ def usable_media(url: str | None) -> bool:
     host = parsed.hostname or ""
     legacy_upload = host in {"", "localhost", "127.0.0.1"} and parsed.path.startswith("/uploads/")
     return not legacy_upload and host not in {"picsum.photos", "i.pravatar.cc"}
+
+
+def _resolve_product_media(
+    title: str,
+    candidate_urls: list[str] | None = None,
+    local_illustration: str | None = None,
+) -> tuple[str, str, list[str] | None]:
+    """Resolve foto real da peça, ilustração gerada por IA ou placeholder genérico."""
+    gallery = [str(url) for url in (candidate_urls or []) if usable_media(url)]
+    if gallery:
+        return gallery[0], title, gallery
+    if local_illustration and usable_media(local_illustration):
+        return local_illustration, f"{title} ({ILLUSTRATIVE_ALT_SUFFIX})", None
+    return DEFAULT_PRODUCT_IMAGE, DEFAULT_PRODUCT_ALT, None
 
 
 def _is_uuid(value: str) -> bool:
@@ -114,6 +136,11 @@ class CatalogRepository:
         tecnica = format_technique(str(item["tecnica"]))
         polo = str(item["polo"])
         categoria = item.get("categoria")
+        raw_illustration = item.get("imagem")
+        image_url, image_alt, gallery = _resolve_product_media(
+            nome,
+            local_illustration=str(raw_illustration).strip() if raw_illustration else None,
+        )
         return ProdutoPublico(
             id=product_id,
             title=nome,
@@ -125,9 +152,10 @@ class CatalogRepository:
             price=float(item["preco"]),
             stock=int(item["estoque"]),
             active=True,
-            imageUrl="/media/peca.webp",
-            imageAlt="Ilustração de acervo; fotografia indisponível",
+            imageUrl=image_url,
+            imageAlt=image_alt,
             description=f"{nome}, produzido em {polo} pela técnica tradicional de {tecnica.lower()}.",
+            gallery=gallery,
         )
 
     def _fetch_postgres_readonly(self) -> tuple[list[ProdutoPublico], list[ArtesaoPublico]] | None:
@@ -167,7 +195,11 @@ class CatalogRepository:
                 artesao_nome,
                 fotos,
             ) = row
-            gallery = [str(url) for url in (fotos or []) if usable_media(url)]
+            image_url, image_alt, gallery = _resolve_product_media(
+                titulo,
+                candidate_urls=[str(url) for url in (fotos or [])],
+                local_illustration=DB_PRODUCT_ILLUSTRATIONS.get(pid),
+            )
             stock_visivel = int(qtd_estoque) if status == "DISPONIVEL" else 0
             db_products.append(
                 ProdutoPublico(
@@ -183,10 +215,10 @@ class CatalogRepository:
                     price=float(preco),
                     stock=stock_visivel,
                     active=True,
-                    imageUrl=gallery[0] if gallery else "/media/peca.webp",
-                    imageAlt=titulo if gallery else "Ilustração de acervo; fotografia indisponível",
+                    imageUrl=image_url,
+                    imageAlt=image_alt,
                     description=descricao,
-                    gallery=gallery or None,
+                    gallery=gallery,
                 )
             )
 

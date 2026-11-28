@@ -1,6 +1,8 @@
 'use client'
 
+import { useState } from 'react'
 import Link from 'next/link'
+import { isAiIllustration, PRODUCT_FALLBACK_IMAGE } from '@/utils/productMedia'
 import { cn } from '../cn'
 import { currency } from '../format'
 import { Badge } from './Badge'
@@ -31,6 +33,9 @@ export interface ProductCardProps {
 }
 
   export function ProductCard({ product, className }: ProductCardProps) {
+    const [failedSrc, setFailedSrc] = useState<string | null>(null)
+    const activeSrc = failedSrc === product.imageUrl ? PRODUCT_FALLBACK_IMAGE : product.imageUrl
+    const showAiBadge = isAiIllustration(activeSrc, product.imageAlt) && activeSrc !== PRODUCT_FALLBACK_IMAGE
     const hasStockNumber = typeof product.stock === 'number' && Number.isFinite(product.stock)
     const stockCount = hasStockNumber ? Math.max(0, Math.floor(product.stock as number)) : undefined
     const isSoldOut = stockCount === 0
@@ -41,9 +46,14 @@ export interface ProductCardProps {
       <article className={cn('relative flex cursor-pointer flex-col', className)}>
         <div className="relative aspect-square overflow-hidden bg-surface-muted">
           <img
-            src={product.imageUrl}
+            src={activeSrc}
             alt={product.imageAlt}
             loading="lazy"
+            onError={() => {
+              if (activeSrc !== PRODUCT_FALLBACK_IMAGE) {
+                setFailedSrc(product.imageUrl)
+              }
+            }}
             className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
           />
 
@@ -63,6 +73,15 @@ export interface ProductCardProps {
             <Badge tone="terracota" className="absolute left-3 top-3 border-none bg-terracota-400/90 text-[11px] font-medium tracking-wide text-white">
               Oferta
             </Badge>
+          )}
+
+          {showAiBadge && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-2 right-2 bg-aubergine/80 px-2 py-0.5 text-[10px] font-medium tracking-wide text-creme-50 backdrop-blur-[2px]"
+            >
+              Ilustrativa · IA
+            </span>
           )}
         </div>
 

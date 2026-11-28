@@ -102,8 +102,9 @@ def test_recommendations_gateway_calls_http_and_never_silently_fallbacks():
         assert ok_resp.status_code == 200
         body = ok_resp.json()
         assert body["items"][0]["id"] == "p02"
-        assert body["items"][0]["imageUrl"] == "/media/peca.webp"
-        assert "ilustração" in body["items"][0]["imageAlt"].lower()
+        assert body["items"][0]["imageUrl"] == "/media/produtos/p02.webp"
+        assert "ilustrativa" in body["items"][0]["imageAlt"].lower()
+        assert "ia" in body["items"][0]["imageAlt"].lower()
         assert body["metrics"]["mode"] == "parallel"
         assert body["metrics"]["workers"] == 2
 
@@ -132,3 +133,60 @@ def test_lab_forwards_identical_batch_parameters_and_reports_outage():
         assert client.post("/api/v1/laboratorio/amostra?mode=parallel&workers=3").status_code == 422
         app.state.http_client.post = AsyncMock(side_effect=httpx.ConnectError("offline"))
         assert client.post("/api/v1/laboratorio/amostra?mode=parallel&workers=4").status_code == 503
+
+
+def test_product_media_mapping_and_fallbacks():
+    from app.repository import (
+        DB_PRODUCT_ILLUSTRATIONS,
+        DEFAULT_PRODUCT_ALT,
+        DEFAULT_PRODUCT_IMAGE,
+        _resolve_product_media,
+        catalog_repository,
+    )
+
+    with TestClient(app) as client:
+        produtos = client.get("/api/v1/produtos?limit=100").json()["dados"]
+        locais = {item["id"]: item for item in produtos if item["id"].startswith("p")}
+        assert len(locais) == 14
+        for pid, item in locais.items():
+            assert item["imageUrl"] == f"/media/produtos/{pid}.webp"
+            assert "ilustrativa" in item["imageAlt"].lower()
+            assert "ia" in item["imageAlt"].lower()
+
+    # Fallback genérico quando não há foto real nem ilustração local
+    mapped_without_image = catalog_repository._map_local_product(
+        {
+            "id": "p99",
+            "nome": "Peça teste sem foto",
+            "artesao": "Mestre Teste",
+            "tecnica": "ceramica",
+            "polo": "Caruaru",
+            "preco": 100.0,
+            "estoque": 1,
+        }
+    )
+    assert mapped_without_image.imageUrl == DEFAULT_PRODUCT_IMAGE
+    assert mapped_without_image.imageAlt == DEFAULT_PRODUCT_ALT
+
+    # Peça do banco com upload legado descartado cai na ilustração mapeada
+    db_id = "db77e5e7-504e-4540-8a25-1d7a1d41c14e"
+    img, alt, gallery = _resolve_product_media(
+        "Boneco de Barro",
+        candidate_urls=["http://localhost:3001/uploads/fotos-pecas/legado.webp"],
+        local_illustration=DB_PRODUCT_ILLUSTRATIONS.get(db_id),
+    )
+    assert img == "/media/produtos/boneco-de-barro-db.webp"
+    assert "ilustrativa" in alt.lower()
+    assert "ia" in alt.lower()
+    assert gallery is None
+
+    # Peça do banco com foto externa válida preserva a galeria autêntica
+    auth_img, auth_alt, auth_gallery = _resolve_product_media(
+        "Boneco de Barro",
+        candidate_urls=["https://cdn.origem.pe.gov.br/pecas/foto1.webp"],
+        local_illustration=DB_PRODUCT_ILLUSTRATIONS.get(db_id),
+    )
+    assert auth_img == "https://cdn.origem.pe.gov.br/pecas/foto1.webp"
+    assert auth_alt == "Boneco de Barro"
+    assert auth_gallery == ["https://cdn.origem.pe.gov.br/pecas/foto1.webp"]
+

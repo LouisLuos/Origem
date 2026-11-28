@@ -11,6 +11,11 @@ import { ErrorBlock, LoadingBlock, ResourceGate } from '@/components/AsyncState'
 import { useArtisans } from '@/context/ArtisanContext'
 import { useCatalog } from '@/context/CatalogContext'
 import { useProductFilter } from '@/context/ProductFilterContext'
+import {
+  isAiIllustration,
+  isGenericPlaceholder,
+  PRODUCT_FALLBACK_IMAGE,
+} from '@/utils/productMedia'
 import { findArtisanOf } from '@/utils/artisanMatch'
 import {
   recommendationService,
@@ -62,6 +67,7 @@ export function ProductDetail({ initialProduct }: { initialProduct?: CatalogItem
   const product = initialProduct ?? getProduct(id)
 
   const [activeImage, setActiveImage] = useState(0)
+  const [failedSrc, setFailedSrc] = useState<string | null>(null)
   const [recMode, setRecMode] = useState<RecommendationMode>('parallel')
   const [recWorkers, setRecWorkers] = useState<number>(4)
   const [recStatus, setRecStatus] = useState<'loading' | 'ready' | 'error'>('loading')
@@ -129,6 +135,10 @@ export function ProductDetail({ initialProduct }: { initialProduct?: CatalogItem
     : 0
   const gallery =
     product.gallery && product.gallery.length > 0 ? product.gallery : [product.imageUrl]
+  const rawSrc = gallery[activeImage] ?? PRODUCT_FALLBACK_IMAGE
+  const currentSrc = failedSrc === rawSrc ? PRODUCT_FALLBACK_IMAGE : rawSrc
+  const showAiNotice = isAiIllustration(currentSrc, product.imageAlt) && !isGenericPlaceholder(currentSrc)
+  const showGenericNotice = isGenericPlaceholder(currentSrc)
   const stockCount = typeof product.stock === 'number' ? Math.max(0, Math.floor(product.stock)) : undefined
   const isSoldOut = stockCount === 0
   const isLowStock = stockCount !== undefined && stockCount > 0 && stockCount <= LOW_STOCK_THRESHOLD
@@ -164,8 +174,13 @@ export function ProductDetail({ initialProduct }: { initialProduct?: CatalogItem
           <div className="flex min-w-0 flex-col gap-3">
             <div className="relative aspect-square overflow-hidden bg-surface-muted">
               <img
-                src={gallery[activeImage]}
+                src={currentSrc}
                 alt={product.imageAlt}
+                onError={() => {
+                  if (currentSrc !== PRODUCT_FALLBACK_IMAGE) {
+                    setFailedSrc(rawSrc)
+                  }
+                }}
                 className="h-full w-full object-cover"
               />
               {hasDiscount && (
@@ -173,7 +188,26 @@ export function ProductDetail({ initialProduct }: { initialProduct?: CatalogItem
                   {discountPercent}% off
                 </Badge>
               )}
+              {showAiNotice && (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-3 right-3 bg-aubergine/80 px-2.5 py-1 text-[11px] font-medium tracking-wide text-creme-50 backdrop-blur-[2px]"
+                >
+                  Imagem ilustrativa · IA
+                </span>
+              )}
             </div>
+
+            {showAiNotice && (
+              <p className="text-xs leading-relaxed text-ink-soft">
+                Imagem ilustrativa gerada por IA — representação visual inspirada na técnica e descrição da peça, não sendo fotografia autêntica do exemplar físico.
+              </p>
+            )}
+            {showGenericNotice && (
+              <p className="text-xs leading-relaxed text-ink-soft">
+                Ilustração genérica de acervo — fotografia real indisponível.
+              </p>
+            )}
 
             {gallery.length > 1 && (
               <div className="flex gap-3">
@@ -187,7 +221,17 @@ export function ProductDetail({ initialProduct }: { initialProduct?: CatalogItem
                     className={`h-20 w-20 shrink-0 cursor-pointer overflow-hidden bg-surface-muted transition-opacity ${activeImage === index ? 'opacity-100 ring-2 ring-terracota' : 'opacity-60 hover:opacity-100'
                       }`}
                   >
-                    <img src={image} alt="" aria-hidden="true" className="h-full w-full object-cover" />
+                    <img
+                      src={image}
+                      alt=""
+                      aria-hidden="true"
+                      onError={(event) => {
+                        if (!event.currentTarget.src.endsWith(PRODUCT_FALLBACK_IMAGE)) {
+                          event.currentTarget.src = PRODUCT_FALLBACK_IMAGE
+                        }
+                      }}
+                      className="h-full w-full object-cover"
+                    />
                   </button>
                 ))}
               </div>
