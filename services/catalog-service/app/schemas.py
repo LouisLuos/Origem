@@ -97,6 +97,7 @@ class RecommendationGatewayResponse(BaseModel):
 
 
 class HealthResponse(BaseModel):
+    uptimeSeconds: float
     status: str
     service: str
     dataSource: str

@@ -1,0 +1,58 @@
+name: origem
+services:
+  catalog:
+    build: ./services/catalog-service
+    ports: ["127.0.0.1:3001:3001"]
+    environment:
+      USE_POSTGRES: "false"
+      RECOMMENDATION_SERVICE_URL: http://recommendation:3002
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:3001/api/v1/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  recommendation:
+    build: ./services/recommendation-service
+    ports: ["127.0.0.1:3002:3002"]
+    environment:
+      CATALOG_SERVICE_URL: http://catalog:3001
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:3002/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  frontend:
+    build: ./frontend
+    ports: ["127.0.0.1:5173:5173"]
+    environment:
+      BACKEND_API_URL: http://catalog:3001/api/v1
+    depends_on:
+      - catalog
+  monitoring:
+    build: ./services/monitoring-service
+    pid: host
+    ports: ["127.0.0.1:3003:3003"]
+    environment:
+      CATALOG_HEALTH_URL: http://catalog:3001/api/v1/health
+      RECOMMENDATION_HEALTH_URL: http://recommendation:3002/health
+      MONITOR_PROJECT: ${COMPOSE_PROJECT_NAME:-origem}
+      DISK_PROBE_PATH: /host-disk-marker
+      SAMPLE_SECONDS: ${SAMPLE_SECONDS:-5}
+      MEMORY_ALERT_PERCENT: ${MEMORY_ALERT_PERCENT:-85}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      # statvfs no arquivo mede o volume do host sem montar toda a raiz.
+      - type: bind
+        source: /etc/os-release
+        target: /host-disk-marker
+        read_only: true
+        bind:
+          create_host_path: false
+    mem_limit: 192m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:3003/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5

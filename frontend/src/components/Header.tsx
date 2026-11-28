@@ -19,6 +19,7 @@ const navLinks = [
   { label: 'Categorias', href: '/#categorias' },
   { label: 'Produtos', href: '/#vitrine' },
   { label: 'Laboratório de desempenho', href: '/laboratorio-de-desempenho' },
+  { label: 'Monitoramento', href: '/monitoramento' },
   { label: 'Artesãos', href: '/#artesaos' },
 ]
 

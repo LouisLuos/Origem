@@ -18,6 +18,8 @@
 
 ## 🧭 Arquitetura Implementada
 
+Na branch `David`, suba o ambiente de AED e Infraestrutura com `docker compose up --build -d --wait`. A API do coletor atende em `http://localhost:3003/docs`. [Contrato do monitoramento, origem das métricas, mapa de técnicas e comandos de validação](docs/monitoramento.md).
+
 - **Frontend (`frontend/`, porta `5173`):** Next.js 16 + React 19 + Tailwind CSS v4 com a identidade visual original do Origem preservada, focado nos fluxos públicos de vitrine, busca/filtros, perfil de artesãos, detalhes de produto e recomendações distribuídas com seletor **Sequencial vs Paralelo**.
 - **Catalog Service (`services/catalog-service/`, porta `3001`):** API FastAPI responsável pelo catálogo de produtos, cestas e artesãos. Opera com leitura **somente-leitura (`BEGIN READ ONLY`)** do PostgreSQL/Supabase (quando configurado) combinada com [services/catalog-service/data/catalogo.json](./services/catalog-service/data/catalogo.json), ou de forma 100% independente com o JSON local. Orquestra chamadas HTTP (`httpx`) ao serviço de recomendações em `GET /api/v1/produtos/{id}/recomendacoes`.
 - **Recommendation Service (`services/recommendation-service/`, porta `3002`):** API FastAPI independente que consome produtos e cestas do Catalog Service via **HTTP/REST (`httpx`)** e executa o algoritmo da HU-24 (similaridade de cosseno + co-ocorrência) em duas versões equivalentes: **sequencial** e **paralela (`ProcessPoolExecutor`)**.

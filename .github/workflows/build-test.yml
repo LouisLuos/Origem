@@ -1,0 +1,38 @@
+name: Build e testes do Origem
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Dependências
+        run: python -m pip install -r services/catalog-service/requirements.txt -r services/recommendation-service/requirements.txt -r services/monitoring-service/requirements.txt
+      - name: Suítes independentes
+        env:
+          USE_POSTGRES: "false"
+        run: |
+          python -m pytest -q services/catalog-service/tests
+          python -m pytest -q services/recommendation-service/tests
+          python -m pytest -q benchmarks/test_benchmark_recommendations.py
+          (cd services/monitoring-service && python -m pytest -q)
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validar, construir e subir
+        run: |
+          docker compose config --quiet
+          docker compose build
+          docker compose up -d --wait --wait-timeout 120
+      - name: Validar os três níveis com dados do ambiente
+        run: python3 services/monitoring-service/tests/smoke_compose.py
+      - name: Encerrar o ambiente
+        if: always()
+        run: docker compose down

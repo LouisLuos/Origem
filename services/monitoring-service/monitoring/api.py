@@ -1,0 +1,76 @@
+import os
+from contextlib import asynccontextmanager
+
+import httpx
+from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.middleware.cors import CORSMiddleware
+
+from .collector import Collector, Store
+from .models import Event, Service, Snapshot
+from .sources import DockerSource, ServiceSource, read_host
+
+
+@asynccontextmanager
+async def lifespan(app):
+    socket = os.getenv("DOCKER_SOCKET", "/var/run/docker.sock")
+    targets = [
+        ("catalog", os.getenv("CATALOG_HEALTH_URL", "http://localhost:3001/api/v1/health")),
+        ("recommendation", os.getenv("RECOMMENDATION_HEALTH_URL", "http://localhost:3002/health")),
+    ]
+    with httpx.Client(timeout=3, trust_env=False) as http, httpx.Client(
+        transport=httpx.HTTPTransport(uds=socket), base_url="http://docker", timeout=4
+    ) as engine:
+        store = Store(float(os.getenv("MEMORY_ALERT_PERCENT", "85")))
+        sources = {"host": read_host, "containers": DockerSource(engine, os.getenv("MONITOR_PROJECT", "origem")),
+                   "services": ServiceSource(http, targets)}
+        collector = Collector(sources, store, float(os.getenv("SAMPLE_SECONDS", "5")))
+        app.state.store = store
+        collector.start()
+        try:
+            yield
+        finally:
+            collector.close()
+
+
+app = FastAPI(title="Origem Monitoramento", version="1.0", lifespan=lifespan)
+app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+                   allow_methods=["GET"], allow_headers=["*"])
+
+
+@app.get("/health")
+def health():
+    """Disponibilidade da API do coletor. Falhas das fontes constam no snapshot."""
+    return {"status": "ok"}
+
+
+@app.get("/api/v1/monitoring/snapshot", response_model=Snapshot)
+def snapshot(request: Request):
+    """Última tentativa de cada fonte. Datas UTC; null indica ausência de medição."""
+    return request.app.state.store.read()
+
+
+@app.get("/api/v1/monitoring/events", response_model=list[Event])
+def events(request: Request, after: int = Query(0, ge=0), limit: int = Query(100, ge=1, le=256)):
+    """Eventos em ordem crescente de ID, posteriores ao cursor after."""
+    return request.app.state.store.events(after, limit)
+
+
+@app.get("/api/v1/monitoring/events/{event_id}", response_model=Event)
+def event(event_id: int, request: Request):
+    """Consulta um evento ainda retido."""
+    result = request.app.state.store.event(event_id)
+    if result is None:
+        raise HTTPException(404, "Evento ausente ou expirado")
+    return result
+
+
+@app.get("/api/v1/monitoring/services/{name}", response_model=Service)
+def service(name: str, request: Request):
+    """Consulta a última sondagem de catalog ou recommendation."""
+    try:
+        result = request.app.state.store.service(name)
+    except LookupError:
+        raise HTTPException(503, "Fonte sem amostra disponível")
+    if result is None:
+        raise HTTPException(404, "Serviço desconhecido")
+    return result

@@ -34,6 +34,7 @@ logger = logging.getLogger("catalog-service")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    app.state.started_at = time.monotonic()
     app.state.http_client = httpx.AsyncClient(timeout=20.0)
     snapshot = catalog_repository.get_snapshot(force_refresh=True)
     logger.info(
@@ -85,9 +86,10 @@ async def http_exception_handler(_request: Request, exc: HTTPException):
 
 
 @app.get("/api/v1/health", response_model=HealthResponse)
-async def health():
+async def health(request: Request):
     snapshot = catalog_repository.get_snapshot()
     return HealthResponse(
+        uptimeSeconds=round(time.monotonic() - request.app.state.started_at, 3),
         status="ok",
         service="catalog-service",
         dataSource=snapshot.data_source,

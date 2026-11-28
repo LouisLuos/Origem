@@ -50,6 +50,7 @@ logger = logging.getLogger("recommendation-service")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    app.state.started_at = time.monotonic()
     # Pool persistente compatível com Windows (spawn), evitando recriação por requisição.
     app.state.process_pool = ProcessPoolExecutor(max_workers=MAX_WORKERS)
     app.state.http_client = httpx.AsyncClient(timeout=20.0)
@@ -106,6 +107,7 @@ async def http_exception_handler(_request: Request, exc: HTTPException):
 async def health(request: Request):
     pool = getattr(request.app.state, "process_pool", None)
     return HealthResponse(
+        uptimeSeconds=round(time.monotonic() - request.app.state.started_at, 3),
         status="ok",
         service="recommendation-service",
         cpuCount=CPU_COUNT,

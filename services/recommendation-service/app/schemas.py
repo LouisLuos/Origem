@@ -70,6 +70,7 @@ class BatchRecommendationResponse(BaseModel):
 
 
 class HealthResponse(BaseModel):
+    uptimeSeconds: float
     status: str
     service: str
     cpuCount: int
