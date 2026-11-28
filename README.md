@@ -2,7 +2,7 @@
 
 O ORIGEM é um marketplace de artesanato e economia criativa de Pernambuco. Na branch **`David`**, a entrega da AV2 permite investigar o que acontece quando o catálogo recebe carga ou o recomendador fica indisponível. Um coletor em Python mede o sistema operacional, os containers e as APIs. O painel reúne as leituras e o histórico de eventos. As estruturas de dados e os algoritmos de AED participam da coleta, da ordenação e da consulta dessas informações.
 
-**Resultado da avaliação técnica:** no commit `e83adf3`, os 47 testes passaram, as quatro imagens foram construídas e o teste de aceite confirmou a integração dos três níveis de monitoramento. [Execução aprovada no GitHub Actions](https://github.com/LouisLuos/Origem/actions/runs/46176457964)
+**Resultado da avaliação técnica:** na branch `David`, os **48 testes** locais passaram, as quatro imagens foram construídas e o teste de aceite confirmou a integração dos três níveis de monitoramento. [Última execução aprovada no GitHub Actions](https://github.com/LouisLuos/Origem/actions/runs/46177257298)
 
 ## Integrantes
 
@@ -47,7 +47,7 @@ Com os quatro serviços em execução, abra o painel. Aguarde duas coletas para 
 
 O Compose reproduz a rede, as portas e os limites de memória. Na rede interna, os serviços usam os nomes do Compose. No navegador, o painel acessa `localhost:3003`. O monitor usa um worker Uvicorn para manter uma única sequência de eventos em memória. [Manifesto do ambiente](compose.yaml) · [Diagrama, fontes das métricas e contrato da API](docs/monitoramento.md)
 
-Para exibição na vitrine e nas páginas de detalhes das peças, o catálogo utiliza **imagens ilustrativas geradas por IA** otimizadas localmente em WebP (`frontend/public/media/produtos/`). Essas imagens são sinalizadas explicitamente como ilustrativas na interface (`Ilustrativa · IA` e legenda explicativa) e no texto alternativo (`imageAlt`), preservando fotos reais válidas quando disponíveis e mantendo `/media/peca.webp` como fallback genérico.
+Para exibição na vitrine, nos destaques de mestres e nas páginas de detalhes, o catálogo utiliza **imagens ilustrativas geradas por IA** otimizadas localmente em WebP: peças em `frontend/public/media/produtos/` e cenas de ofício/ateliê dos artesãos (sem retratos sintéticos de pessoas reais) em `frontend/public/media/artesaos/`. Essas imagens são sinalizadas explicitamente como ilustrativas na interface (`Ilustrativa · IA` e legenda explicativa) e no texto alternativo (`imageAlt` / `photoAlt`), preservando fotos reais válidas quando disponíveis e mantendo `/media/peca.webp`, `/media/artesao.webp` e `/media/capa.webp` como fallbacks.
 
 ## O que observar no painel
 
@@ -97,7 +97,7 @@ Com o Compose ativo, execute o teste de aceite na raiz do clone. Ele usa a bibli
 python3 services/monitoring-service/tests/smoke_compose.py
 ```
 
-**47 testes aprovados no commit `e83adf3`:** 36 de AED e monitoramento, 4 de catálogo, 2 de recomendação e 5 de benchmark. O teste de aceite do Compose é uma verificação adicional. Para repetir as quatro suítes, prepare um ambiente virtual na raiz:
+**48 testes aprovados na revisão atual:** 36 de AED e monitoramento, 5 de catálogo, 2 de recomendação e 5 de benchmark. O teste de aceite do Compose é uma verificação adicional. Para repetir as quatro suítes, prepare um ambiente virtual na raiz:
 
 ```sh
 # Linux
