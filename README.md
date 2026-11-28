@@ -1,10 +1,8 @@
-# 🏺 Origem — Marketplace da Economia Criativa de Pernambuco (FCCPD · Unidade 2)
+# ORIGEM — Projeto Integrador de AED e Infraestrutura de Software · AV2
 
-> **Branch de entrega da FCCPD Unidade 2** — [`feat/fccpd-u2-fastapi`](https://github.com/LouisLuos/Origem/tree/feat/fccpd-u2-fastapi). A implementação substitui o backend Express/Prisma por arquitetura distribuída em **Python + FastAPI**, com comunicação HTTP/REST real entre serviços independentes, processamento paralelo com `ProcessPoolExecutor` nas recomendações (HU-24) e benchmark reproduzível.
->
-> **Unidade 1.** A entrega em Spring Boot, com controle de estoque por lock pessimista e notificações assíncronas, está na branch `simulacao-fccpd`, commit `da3fdca`. [Código e evidências dessa revisão](https://github.com/LouisLuos/Origem/tree/da3fdca9e12f6f66b416cd86a61dcdc3938ef8cc).
+O ORIGEM é um marketplace de artesanato e economia criativa de Pernambuco. Na branch **`David`**, a entrega da AV2 permite investigar o que acontece quando o catálogo recebe carga ou o recomendador fica indisponível. Um coletor em Python mede o sistema operacional, os containers e as APIs. O painel reúne as leituras e o histórico de eventos. As estruturas de dados e os algoritmos de AED participam da coleta, da ordenação e da consulta dessas informações.
 
----
+**Resultado da avaliação técnica:** no commit `bf11387`, os 46 testes passaram, as quatro imagens foram construídas e o teste de aceite confirmou a integração dos três níveis de monitoramento. [Execução aprovada no GitHub Actions](https://github.com/LouisLuos/Origem/actions/runs/46170723044)
 
 ## Integrantes
 
@@ -16,67 +14,120 @@
 - Vinicius Gabriel dos Santos
 - Eduardo Henrique Albuquerque
 
-## 🧭 Arquitetura Implementada
+## Como executar e acessar
 
-Na branch `David`, suba o ambiente de AED e Infraestrutura com `docker compose up --build -d --wait`. A API do coletor atende em `http://localhost:3003/docs`. [Contrato do monitoramento, origem das métricas, mapa de técnicas e comandos de validação](docs/monitoramento.md).
+**Pré-requisitos:** Git, Docker Engine em modo Linux com Docker Compose v2 que aceite `--wait`, acesso à internet no primeiro build e portas locais **5173, 3001, 3002 e 3003** livres. No Windows, use o Docker Desktop com containers Linux. O Compose instala as dependências nas imagens e inicia o catálogo com o JSON versionado. Para executar também os testes no host, use Python 3.13.
 
-- **Frontend (`frontend/`, porta `5173`):** Next.js 16 + React 19 + Tailwind CSS v4 com a identidade visual original do Origem preservada, focado nos fluxos públicos de vitrine, busca/filtros, perfil de artesãos, detalhes de produto e recomendações distribuídas com seletor **Sequencial vs Paralelo**.
-- **Catalog Service (`services/catalog-service/`, porta `3001`):** API FastAPI responsável pelo catálogo de produtos, cestas e artesãos. Opera com leitura **somente-leitura (`BEGIN READ ONLY`)** do PostgreSQL/Supabase (quando configurado) combinada com [services/catalog-service/data/catalogo.json](./services/catalog-service/data/catalogo.json), ou de forma 100% independente com o JSON local. Orquestra chamadas HTTP (`httpx`) ao serviço de recomendações em `GET /api/v1/produtos/{id}/recomendacoes`.
-- **Recommendation Service (`services/recommendation-service/`, porta `3002`):** API FastAPI independente que consome produtos e cestas do Catalog Service via **HTTP/REST (`httpx`)** e executa o algoritmo da HU-24 (similaridade de cosseno + co-ocorrência) em duas versões equivalentes: **sequencial** e **paralela (`ProcessPoolExecutor`)**.
-
-Documentação completa, diagramas, metodologia, logs reais e análise de speedup/eficiência:  
-📄 **[docs/fccpd-unidade-2/arquitetura-e-benchmark.md](./docs/fccpd-unidade-2/arquitetura-e-benchmark.md)**
-
----
-
-## ▶️ Como Executar
-
-### 1. Subir o Catalog Service (porta `3001`)
-```powershell
-cd services\catalog-service
-..\..\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 3001
+```sh
+git clone --branch David --single-branch https://github.com/LouisLuos/Origem.git
+cd Origem
+docker compose config --quiet
+docker compose up --build -d --wait
+docker compose ps
 ```
 
-### 2. Subir o Recommendation Service (porta `3002`)
-```powershell
-cd services\recommendation-service
-..\..\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 3002
+Com os quatro serviços em execução, abra o painel. Aguarde duas coletas para obter o primeiro percentual de CPU dos containers.
+
+| O que acessar | Endereço local |
+| --- | --- |
+| Aplicação | [Vitrine do ORIGEM](http://localhost:5173) |
+| Painel da AV2 | [Monitoramento de infraestrutura](http://localhost:5173/monitoramento) |
+| API do catálogo | [Swagger](http://localhost:3001/docs) · [Health check](http://localhost:3001/api/v1/health) |
+| API do recomendador | [Swagger](http://localhost:3002/docs) · [Health check](http://localhost:3002/health) |
+| API de monitoramento | [Swagger](http://localhost:3003/docs) · [Últimas amostras](http://localhost:3003/api/v1/monitoring/snapshot) · [Eventos](http://localhost:3003/api/v1/monitoring/events) |
+
+## Arquitetura e escolhas tecnológicas
+
+| Serviço | Responsabilidade e comunicação |
+| --- | --- |
+| **`frontend`** | Next.js, React e Tailwind CSS preservam a interface do marketplace. O Next encaminha as chamadas de catálogo. A página `/monitoramento` consulta a API do coletor pelo navegador a cada cinco segundos. |
+| **`catalog`** | FastAPI fornece produtos, artesãos e cestas. Encaminha pedidos de recomendação e amostras do laboratório ao serviço `recommendation` por HTTP. |
+| **`recommendation`** | FastAPI consulta o catálogo por HTTP e calcula recomendações. O laboratório pode distribuir o cálculo entre processos com `ProcessPoolExecutor`. |
+| **`monitoring`** | Python permite usar as estruturas próprias no mesmo processo que coleta e publica as métricas. psutil lê o SO, HTTPX consulta o socket do Engine e os health checks, e FastAPI expõe os resultados e o contrato em Swagger. |
+
+O Compose reproduz a rede, as portas e os limites de memória. Na rede interna, os serviços usam os nomes do Compose. No navegador, o painel acessa `localhost:3003`. O monitor usa um worker Uvicorn para manter uma única sequência de eventos em memória. [Manifesto do ambiente](compose.yaml) · [Diagrama, fontes das métricas e contrato da API](docs/monitoramento.md)
+
+## O que observar no painel
+
+| Nível | Métricas e interpretação |
+| --- | --- |
+| **Hardware e SO** | CPU por núcleo lógico, RAM, ocupação do disco, processos, threads visíveis e ranking por número de threads. No Docker Desktop, a origem é a VM Linux do Engine. O disco medido é o filesystem do arquivo do host montado como marcador. |
+| **Containers** | Nome, estado, CPU, memória em uso e limite, reinícios e `OOMKilled`. O monitor combina duas amostras de CPU e lê o estado do Engine por container. Um uso de 100% de CPU equivale a um núcleo. |
+| **Serviços** | Saúde HTTP do catálogo e do recomendador, código de resposta, latência da tentativa e uptime informado pela própria API. Quando a fonte não fornece um valor, o painel exibe **Sem leitura**. |
+
+O limiar padrão de memória é **85%**. Para o host, o coletor usa a porcentagem de RAM medida. Para um container, calcula uso dividido pelo limite explícito. O histórico registra entrada em alerta (`high`), recuperação (`normal`), queda e retorno de serviço, mudança em `RestartCount` e observação de `State.OOMKilled`. Esse último campo identifica encerramento por falta de memória. O histórico retém os **256 eventos mais recentes** e reinicia com o monitor; transições inteiras entre coletas podem passar despercebidas. [Implementação das fontes](services/monitoring-service/monitoring/sources.py) · [Painel](frontend/src/views/Monitoring.tsx)
+
+## AED aplicada ao monitoramento
+
+| Estrutura própria | Uso no código |
+| --- | --- |
+| Lista encadeada | Nós com referências para início e fim sustentam a pilha, a fila e as cadeias de colisão da tabela hash. |
+| Pilha | Guarda os ancestrais durante o percurso iterativo da árvore de alvos HTTP. |
+| Fila | Preserva a ordem de chegada dos eventos e descarta o mais antigo ao atingir a capacidade do histórico. |
+| Fila circular | Reutiliza oito posições de um vetor para transportar amostras das produtoras à consumidora. |
+| Tabela hash | Guarda estados anteriores para detectar transições e associa contadores de CPU ao ID de cada container. |
+| Árvore binária de busca | Organiza os alvos de sondagem pelo nome e permite percorrê-los em ordem. |
+
+| Algoritmo próprio | Aplicação real |
+| --- | --- |
+| Insertion Sort | Ordena os containers pelo nome. |
+| Selection Sort | Prioriza sondagens com falha e, dentro de cada grupo, maior latência. |
+| Merge Sort | Ordena processos por número de threads antes de selecionar os cinco primeiros do painel. |
+| Quick Sort | Ordena processos por CPU para o ranking do monitor de terminal, acessado por `monitor.sh`. |
+| Busca sequencial | Localiza um serviço pelo nome no snapshot já ordenado por saúde e latência. |
+| Busca binária | Localiza um evento pelo ID crescente em um vetor. A busca custa O(log n); copiar a fila para o vetor torna a consulta completa O(n). |
+
+[Implementação das estruturas](services/monitoring-service/monitoring/structures.py) · [Ordenações e buscas](services/monitoring-service/monitoring/algorithms.py) · [Mapa de técnicas e complexidade de tempo e espaço](docs/monitoramento.md#mapa-de-técnicas)
+
+## Concorrência e demonstração prática
+
+Três threads produtoras coletam as fontes de hardware, containers e serviços de forma independente. Quando a fila circular está cheia, a produtora aguarda espaço em uma `Condition`. Quando está vazia, a consumidora aguarda uma amostra. Ao receber dados, a consumidora atualiza o snapshot e o histórico sob lock. [Buffer sincronizado](services/monitoring-service/monitoring/concurrency.py) · [Coletor](services/monitoring-service/monitoring/collector.py)
+
+1. **Reproduza a condição de corrida** com `docker compose exec -T monitoring python -m monitoring.concurrency`. Uma barreira faz quatro threads lerem o mesmo contador antes da escrita. O resultado esperado é `{'esperado': 4, 'sem_lock': 1, 'com_lock': 4}`.
+2. **Observe uma queda real** com `docker compose stop recommendation`. Aguarde **Indisponível** no painel e o evento `down`. Execute `docker compose start recommendation` e aguarde `up`, HTTP 200 e o uptime da nova execução.
+3. **Demonstre o alerta sem esgotar RAM.** No PowerShell, defina `$env:MEMORY_ALERT_PERCENT = '1'` e execute `docker compose up -d --wait monitoring`. Com uso real de pelo menos 1%, o painel registra o alerta. Para restaurar o padrão, execute `Remove-Item Env:MEMORY_ALERT_PERCENT` e repita o comando do Compose. A recriação do monitor inicia um novo histórico.
+
+## Testes, aceite e integração contínua
+
+Com o Compose ativo, execute o teste de aceite na raiz do clone. Ele usa a biblioteca padrão do Python e verifica o host, os quatro containers, as duas APIs, o frontend e o histórico de eventos. Use `python3` no Linux ou `py -3.13` no Windows.
+
+```sh
+python3 services/monitoring-service/tests/smoke_compose.py
 ```
 
-### 3. Subir o Frontend (porta `5173`)
-```powershell
-cd frontend
-npm run dev
-```
-Acesse **http://localhost:5173** e abra uma peça (ex.: `http://localhost:5173/produtos/p01`) para testar as recomendações distribuídas em tempo real.
+**46 testes aprovados no commit `bf11387`:** 36 de AED e monitoramento, 3 de catálogo, 2 de recomendação e 5 de benchmark. O teste de aceite do Compose é uma verificação adicional. Para repetir as quatro suítes, prepare um ambiente virtual na raiz:
 
----
-
-## Laboratório de desempenho
-
-Com os três serviços ativos, abra o [laboratório no frontend](http://localhost:5173/laboratorio-de-desempenho). Ele também está no cabeçalho e no rodapé.
-
-1. Selecione **Acervo atual**, escolha **4 workers** e execute a comparação. Confira a origem e o número de peças que o serviço efetivamente leu.
-2. Repita com **Sintético · 500 produtos**. Compare os tempos medianos do cálculo e do percurso completo. A escala dos dois gráficos é comum.
-3. Expanda **Resultados equivalentes** para conferir os digests e as amostras. As medições são produzidas a cada clique. Para apresentar, use a interface local; para reproduzir a bateria experimental completa, use o script abaixo.
-
-O acervo funciona em modo local ou híbrido com PostgreSQL somente leitura. Peças e perfis sem foto disponível usam ilustrações locais identificadas. [Metodologia e evidências do laboratório](docs/fccpd-unidade-2/arquitetura-e-benchmark.md#9-laboratório-interativo).
-
-## 🧪 Testes e Benchmark Reproduzível
-
-```powershell
-# Testes unitários e de integração (cada microserviço em seu próprio processo)
-.\.venv\Scripts\python.exe -m pytest services\catalog-service\tests -v
-.\.venv\Scripts\python.exe -m pytest services\recommendation-service\tests -v
-
-# Regressão da equivalência por amostra na CLI
-.\.venv\Scripts\python.exe -m pytest benchmarks\test_benchmark_recommendations.py -q
-
-# Benchmark completo (algorítmico + HTTP ponta a ponta com :3001 e :3002 ativos)
-.\.venv\Scripts\python.exe benchmarks\benchmark_recommendations.py --with-http --repeats 5 --warmups 1
+```sh
+# Linux
+python3.13 -m venv .venv
+. .venv/bin/activate
 ```
 
-Resultados gerados em [`benchmarks/results/`](./benchmarks/results/):
-- `benchmark_results.json` / `benchmark_results.csv` — métricas algorítmicas (`N=15` real e `N=200..2000` sintético determinístico).
-- `http_e2e_results.json` — latências HTTP separadas (`catalog_fetch_ms`, `gateway_http_ms`, `compute_ms`).
-- `http_communication.log` — logs reais da comunicação entre `:3001` e `:3002`.
+```powershell
+# Windows PowerShell
+py -3.13 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+Com a venv ativa, os comandos a seguir funcionam nos dois ambientes:
+
+```sh
+python -m pip install -r services/catalog-service/requirements.txt -r services/recommendation-service/requirements.txt -r services/monitoring-service/requirements.txt
+python -m pytest -q services/catalog-service/tests
+python -m pytest -q services/recommendation-service/tests
+python -m pytest -q benchmarks/test_benchmark_recommendations.py
+python -m pytest -q services/monitoring-service/tests
+```
+
+No GitHub Actions, o job **testes** executa essas suítes. O job **compose** valida o manifesto, constrói as imagens, inicia os quatro serviços, roda o teste de aceite e encerra o ambiente. Ambos passaram no push da revisão indicada. [Workflow](.github/workflows/build-test.yml) · [Execução bem-sucedida](https://github.com/LouisLuos/Origem/actions/runs/46170723044)
+
+Ao terminar a avaliação local, execute `docker compose down` na raiz do clone.
+
+## Histórico da FCCPD e laboratório de desempenho
+
+- **Unidade 1.** A revisão `da3fdca` em Spring Boot demonstrou controle de estoque com lock pessimista e notificações assíncronas. [Código e evidências da Unidade 1](https://github.com/LouisLuos/Origem/tree/da3fdca9e12f6f66b416cd86a61dcdc3938ef8cc)
+- **Unidade 2.** A branch `feat/fccpd-u2-fastapi` substituiu o backend Express/Prisma da linha anterior por catálogo e recomendador em Python/FastAPI. Implementou comunicação HTTP real e recomendações da HU-24 por similaridade de cosseno e coocorrência, em modos sequencial e paralelo. O catálogo também admite PostgreSQL em modo de leitura quando configurado. [Branch da Unidade 2](https://github.com/LouisLuos/Origem/tree/feat/fccpd-u2-fastapi) · [Arquitetura, metodologia e resultados](docs/fccpd-unidade-2/arquitetura-e-benchmark.md) · [Guia de apresentação da FCCPD](docs/fccpd-unidade-2/GUIA-APRESENTACAO.md)
+
+Para gerar carga durante a AV2, abra o laboratório com o Compose ativo. Selecione **Sintético · 500 produtos**, escolha **4 workers** e execute a comparação. As 12 chamadas alternam os modos sequencial e paralelo, com aquecimento e cinco medições por modo. Confira os digests em **Resultados equivalentes** e acompanhe o container do recomendador no painel. [Laboratório de desempenho](http://localhost:5173/laboratorio-de-desempenho)
+
+Para reproduzir a bateria completa com a venv ativa e as APIs em execução, use `python benchmarks/benchmark_recommendations.py --with-http --repeats 5 --warmups 1`. Os arquivos históricos incluem resultados em JSON/CSV, tempos de comunicação HTTP e o log das chamadas entre os serviços. [Resultados versionados](benchmarks/results/)
