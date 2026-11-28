@@ -2,7 +2,7 @@
 
 O ORIGEM é um marketplace de artesanato e economia criativa de Pernambuco. Na branch **`David`**, a entrega da AV2 permite investigar o que acontece quando o catálogo recebe carga ou o recomendador fica indisponível. Um coletor em Python mede o sistema operacional, os containers e as APIs. O painel reúne as leituras e o histórico de eventos. As estruturas de dados e os algoritmos de AED participam da coleta, da ordenação e da consulta dessas informações.
 
-**Resultado da avaliação técnica:** no commit `bf11387`, os 46 testes passaram, as quatro imagens foram construídas e o teste de aceite confirmou a integração dos três níveis de monitoramento. [Execução aprovada no GitHub Actions](https://github.com/LouisLuos/Origem/actions/runs/46170723044)
+**Resultado da avaliação técnica:** no commit `e83adf3`, os 47 testes passaram, as quatro imagens foram construídas e o teste de aceite confirmou a integração dos três níveis de monitoramento. [Execução aprovada no GitHub Actions](https://github.com/LouisLuos/Origem/actions/runs/46176457964)
 
 ## Integrantes
 
@@ -46,6 +46,8 @@ Com os quatro serviços em execução, abra o painel. Aguarde duas coletas para 
 | **`monitoring`** | Python permite usar as estruturas próprias no mesmo processo que coleta e publica as métricas. psutil lê o SO, HTTPX consulta o socket do Engine e os health checks, e FastAPI expõe os resultados e o contrato em Swagger. |
 
 O Compose reproduz a rede, as portas e os limites de memória. Na rede interna, os serviços usam os nomes do Compose. No navegador, o painel acessa `localhost:3003`. O monitor usa um worker Uvicorn para manter uma única sequência de eventos em memória. [Manifesto do ambiente](compose.yaml) · [Diagrama, fontes das métricas e contrato da API](docs/monitoramento.md)
+
+Para exibição na vitrine e nas páginas de detalhes das peças, o catálogo utiliza **imagens ilustrativas geradas por IA** otimizadas localmente em WebP (`frontend/public/media/produtos/`). Essas imagens são sinalizadas explicitamente como ilustrativas na interface (`Ilustrativa · IA` e legenda explicativa) e no texto alternativo (`imageAlt`), preservando fotos reais válidas quando disponíveis e mantendo `/media/peca.webp` como fallback genérico.
 
 ## O que observar no painel
 
@@ -95,7 +97,7 @@ Com o Compose ativo, execute o teste de aceite na raiz do clone. Ele usa a bibli
 python3 services/monitoring-service/tests/smoke_compose.py
 ```
 
-**46 testes aprovados no commit `bf11387`:** 36 de AED e monitoramento, 3 de catálogo, 2 de recomendação e 5 de benchmark. O teste de aceite do Compose é uma verificação adicional. Para repetir as quatro suítes, prepare um ambiente virtual na raiz:
+**47 testes aprovados no commit `e83adf3`:** 36 de AED e monitoramento, 4 de catálogo, 2 de recomendação e 5 de benchmark. O teste de aceite do Compose é uma verificação adicional. Para repetir as quatro suítes, prepare um ambiente virtual na raiz:
 
 ```sh
 # Linux
@@ -119,7 +121,7 @@ python -m pytest -q benchmarks/test_benchmark_recommendations.py
 python -m pytest -q services/monitoring-service/tests
 ```
 
-No GitHub Actions, o job **testes** executa essas suítes. O job **compose** valida o manifesto, constrói as imagens, inicia os quatro serviços, roda o teste de aceite e encerra o ambiente. Ambos passaram no push da revisão indicada. [Workflow](.github/workflows/build-test.yml) · [Execução bem-sucedida](https://github.com/LouisLuos/Origem/actions/runs/46170723044)
+No GitHub Actions, o job **testes** executa essas suítes. O job **compose** valida o manifesto, constrói as imagens, inicia os quatro serviços, roda o teste de aceite e encerra o ambiente. Ambos passaram no push da revisão indicada. [Workflow](.github/workflows/build-test.yml) · [Execução bem-sucedida](https://github.com/LouisLuos/Origem/actions/runs/46176457964)
 
 Ao terminar a avaliação local, execute `docker compose down` na raiz do clone.
 
