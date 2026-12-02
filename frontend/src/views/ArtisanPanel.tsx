@@ -10,6 +10,7 @@ import { useAuth } from '@/context/AuthContext'
 import { ErrorBlock, LoadingBlock, ResourceGate } from '@/components/AsyncState'
 import { CuratorManagementSection } from '@/components/CuratorManagementSection'
 import { FinancialPixSection } from '@/components/FinancialPixSection'
+import { RepassesPixExtratoSection } from '@/components/RepassesPixExtratoSection'
 import { PieceCatalogForm } from '@/components/PieceCatalogForm'
 import { AtelierSetupForm } from '@/components/AtelierSetupForm'
 import {
@@ -614,12 +615,20 @@ export function ArtisanPanel() {
         )}
 
         {!atelierEditData && resolvedTab === 'financial' && selectedAtelier && canAccessFinancialTab && (
-          <FinancialPixSection
-            key={selectedAtelier.atelieId}
-            atelieId={selectedAtelier.atelieId}
-            canViewFinancial={canViewFinancial}
-            canUpdatePix={canUpdatePix}
-          />
+          <>
+            <FinancialPixSection
+              key={selectedAtelier.atelieId}
+              atelieId={selectedAtelier.atelieId}
+              canViewFinancial={canViewFinancial}
+              canUpdatePix={canUpdatePix}
+            />
+            {canViewFinancial && (
+              <RepassesPixExtratoSection
+                key={`repasses-${selectedAtelier.atelieId}`}
+                atelieId={selectedAtelier.atelieId}
+              />
+            )}
+          </>
         )}
 
         {resolvedTab === 'catalog' && (
