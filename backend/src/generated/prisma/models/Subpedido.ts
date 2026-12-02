@@ -32,6 +32,7 @@ export type SubpedidoAvgAggregateOutputType = {
   valorFreteSubpedido: runtime.Decimal | null
   valorTotalSubpedido: runtime.Decimal | null
   etiquetaValorSeguro: runtime.Decimal | null
+  valorEstornoDevolucao: runtime.Decimal | null
 }
 
 export type SubpedidoSumAggregateOutputType = {
@@ -39,6 +40,7 @@ export type SubpedidoSumAggregateOutputType = {
   valorFreteSubpedido: runtime.Decimal | null
   valorTotalSubpedido: runtime.Decimal | null
   etiquetaValorSeguro: runtime.Decimal | null
+  valorEstornoDevolucao: runtime.Decimal | null
 }
 
 export type SubpedidoMinAggregateOutputType = {
@@ -61,6 +63,17 @@ export type SubpedidoMinAggregateOutputType = {
   dataLimitePostagem: Date | null
   dataPostagem: Date | null
   dataEntrega: Date | null
+  devolucaoStatus: $Enums.StatusDevolucaoCdc | null
+  devolucaoSolicitadaEm: Date | null
+  codigoPostagemReversa: string | null
+  prazoPostagemReversaEm: Date | null
+  codigoRastreioReverso: string | null
+  devolucaoRetornoConfirmadoEm: Date | null
+  devolucaoRepasseCongelado: boolean | null
+  devolucaoRepasseCancelado: boolean | null
+  valorEstornoDevolucao: runtime.Decimal | null
+  referenciaEstornoDevolucao: string | null
+  devolucaoObservacaoComprador: string | null
   criadoEm: Date | null
   atualizadoEm: Date | null
 }
@@ -85,6 +98,17 @@ export type SubpedidoMaxAggregateOutputType = {
   dataLimitePostagem: Date | null
   dataPostagem: Date | null
   dataEntrega: Date | null
+  devolucaoStatus: $Enums.StatusDevolucaoCdc | null
+  devolucaoSolicitadaEm: Date | null
+  codigoPostagemReversa: string | null
+  prazoPostagemReversaEm: Date | null
+  codigoRastreioReverso: string | null
+  devolucaoRetornoConfirmadoEm: Date | null
+  devolucaoRepasseCongelado: boolean | null
+  devolucaoRepasseCancelado: boolean | null
+  valorEstornoDevolucao: runtime.Decimal | null
+  referenciaEstornoDevolucao: string | null
+  devolucaoObservacaoComprador: string | null
   criadoEm: Date | null
   atualizadoEm: Date | null
 }
@@ -109,6 +133,17 @@ export type SubpedidoCountAggregateOutputType = {
   dataLimitePostagem: number
   dataPostagem: number
   dataEntrega: number
+  devolucaoStatus: number
+  devolucaoSolicitadaEm: number
+  codigoPostagemReversa: number
+  prazoPostagemReversaEm: number
+  codigoRastreioReverso: number
+  devolucaoRetornoConfirmadoEm: number
+  devolucaoRepasseCongelado: number
+  devolucaoRepasseCancelado: number
+  valorEstornoDevolucao: number
+  referenciaEstornoDevolucao: number
+  devolucaoObservacaoComprador: number
   criadoEm: number
   atualizadoEm: number
   _all: number
@@ -120,6 +155,7 @@ export type SubpedidoAvgAggregateInputType = {
   valorFreteSubpedido?: true
   valorTotalSubpedido?: true
   etiquetaValorSeguro?: true
+  valorEstornoDevolucao?: true
 }
 
 export type SubpedidoSumAggregateInputType = {
@@ -127,6 +163,7 @@ export type SubpedidoSumAggregateInputType = {
   valorFreteSubpedido?: true
   valorTotalSubpedido?: true
   etiquetaValorSeguro?: true
+  valorEstornoDevolucao?: true
 }
 
 export type SubpedidoMinAggregateInputType = {
@@ -149,6 +186,17 @@ export type SubpedidoMinAggregateInputType = {
   dataLimitePostagem?: true
   dataPostagem?: true
   dataEntrega?: true
+  devolucaoStatus?: true
+  devolucaoSolicitadaEm?: true
+  codigoPostagemReversa?: true
+  prazoPostagemReversaEm?: true
+  codigoRastreioReverso?: true
+  devolucaoRetornoConfirmadoEm?: true
+  devolucaoRepasseCongelado?: true
+  devolucaoRepasseCancelado?: true
+  valorEstornoDevolucao?: true
+  referenciaEstornoDevolucao?: true
+  devolucaoObservacaoComprador?: true
   criadoEm?: true
   atualizadoEm?: true
 }
@@ -173,6 +221,17 @@ export type SubpedidoMaxAggregateInputType = {
   dataLimitePostagem?: true
   dataPostagem?: true
   dataEntrega?: true
+  devolucaoStatus?: true
+  devolucaoSolicitadaEm?: true
+  codigoPostagemReversa?: true
+  prazoPostagemReversaEm?: true
+  codigoRastreioReverso?: true
+  devolucaoRetornoConfirmadoEm?: true
+  devolucaoRepasseCongelado?: true
+  devolucaoRepasseCancelado?: true
+  valorEstornoDevolucao?: true
+  referenciaEstornoDevolucao?: true
+  devolucaoObservacaoComprador?: true
   criadoEm?: true
   atualizadoEm?: true
 }
@@ -197,6 +256,17 @@ export type SubpedidoCountAggregateInputType = {
   dataLimitePostagem?: true
   dataPostagem?: true
   dataEntrega?: true
+  devolucaoStatus?: true
+  devolucaoSolicitadaEm?: true
+  codigoPostagemReversa?: true
+  prazoPostagemReversaEm?: true
+  codigoRastreioReverso?: true
+  devolucaoRetornoConfirmadoEm?: true
+  devolucaoRepasseCongelado?: true
+  devolucaoRepasseCancelado?: true
+  valorEstornoDevolucao?: true
+  referenciaEstornoDevolucao?: true
+  devolucaoObservacaoComprador?: true
   criadoEm?: true
   atualizadoEm?: true
   _all?: true
@@ -308,6 +378,17 @@ export type SubpedidoGroupByOutputType = {
   dataLimitePostagem: Date
   dataPostagem: Date | null
   dataEntrega: Date | null
+  devolucaoStatus: $Enums.StatusDevolucaoCdc | null
+  devolucaoSolicitadaEm: Date | null
+  codigoPostagemReversa: string | null
+  prazoPostagemReversaEm: Date | null
+  codigoRastreioReverso: string | null
+  devolucaoRetornoConfirmadoEm: Date | null
+  devolucaoRepasseCongelado: boolean
+  devolucaoRepasseCancelado: boolean
+  valorEstornoDevolucao: runtime.Decimal | null
+  referenciaEstornoDevolucao: string | null
+  devolucaoObservacaoComprador: string | null
   criadoEm: Date
   atualizadoEm: Date
   _count: SubpedidoCountAggregateOutputType | null
@@ -355,6 +436,17 @@ export type SubpedidoWhereInput = {
   dataLimitePostagem?: Prisma.DateTimeFilter<"Subpedido"> | Date | string
   dataPostagem?: Prisma.DateTimeNullableFilter<"Subpedido"> | Date | string | null
   dataEntrega?: Prisma.DateTimeNullableFilter<"Subpedido"> | Date | string | null
+  devolucaoStatus?: Prisma.EnumStatusDevolucaoCdcNullableFilter<"Subpedido"> | $Enums.StatusDevolucaoCdc | null
+  devolucaoSolicitadaEm?: Prisma.DateTimeNullableFilter<"Subpedido"> | Date | string | null
+  codigoPostagemReversa?: Prisma.StringNullableFilter<"Subpedido"> | string | null
+  prazoPostagemReversaEm?: Prisma.DateTimeNullableFilter<"Subpedido"> | Date | string | null
+  codigoRastreioReverso?: Prisma.StringNullableFilter<"Subpedido"> | string | null
+  devolucaoRetornoConfirmadoEm?: Prisma.DateTimeNullableFilter<"Subpedido"> | Date | string | null
+  devolucaoRepasseCongelado?: Prisma.BoolFilter<"Subpedido"> | boolean
+  devolucaoRepasseCancelado?: Prisma.BoolFilter<"Subpedido"> | boolean
+  valorEstornoDevolucao?: Prisma.DecimalNullableFilter<"Subpedido"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  referenciaEstornoDevolucao?: Prisma.StringNullableFilter<"Subpedido"> | string | null
+  devolucaoObservacaoComprador?: Prisma.StringNullableFilter<"Subpedido"> | string | null
   criadoEm?: Prisma.DateTimeFilter<"Subpedido"> | Date | string
   atualizadoEm?: Prisma.DateTimeFilter<"Subpedido"> | Date | string
   pedido?: Prisma.XOR<Prisma.PedidoScalarRelationFilter, Prisma.PedidoWhereInput>
@@ -385,6 +477,17 @@ export type SubpedidoOrderByWithRelationInput = {
   dataLimitePostagem?: Prisma.SortOrder
   dataPostagem?: Prisma.SortOrderInput | Prisma.SortOrder
   dataEntrega?: Prisma.SortOrderInput | Prisma.SortOrder
+  devolucaoStatus?: Prisma.SortOrderInput | Prisma.SortOrder
+  devolucaoSolicitadaEm?: Prisma.SortOrderInput | Prisma.SortOrder
+  codigoPostagemReversa?: Prisma.SortOrderInput | Prisma.SortOrder
+  prazoPostagemReversaEm?: Prisma.SortOrderInput | Prisma.SortOrder
+  codigoRastreioReverso?: Prisma.SortOrderInput | Prisma.SortOrder
+  devolucaoRetornoConfirmadoEm?: Prisma.SortOrderInput | Prisma.SortOrder
+  devolucaoRepasseCongelado?: Prisma.SortOrder
+  devolucaoRepasseCancelado?: Prisma.SortOrder
+  valorEstornoDevolucao?: Prisma.SortOrderInput | Prisma.SortOrder
+  referenciaEstornoDevolucao?: Prisma.SortOrderInput | Prisma.SortOrder
+  devolucaoObservacaoComprador?: Prisma.SortOrderInput | Prisma.SortOrder
   criadoEm?: Prisma.SortOrder
   atualizadoEm?: Prisma.SortOrder
   pedido?: Prisma.PedidoOrderByWithRelationInput
@@ -397,6 +500,7 @@ export type SubpedidoOrderByWithRelationInput = {
 
 export type SubpedidoWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  codigoPostagemReversa?: string
   pedidoId_atelieId?: Prisma.SubpedidoPedidoIdAtelieIdCompoundUniqueInput
   AND?: Prisma.SubpedidoWhereInput | Prisma.SubpedidoWhereInput[]
   OR?: Prisma.SubpedidoWhereInput[]
@@ -419,6 +523,16 @@ export type SubpedidoWhereUniqueInput = Prisma.AtLeast<{
   dataLimitePostagem?: Prisma.DateTimeFilter<"Subpedido"> | Date | string
   dataPostagem?: Prisma.DateTimeNullableFilter<"Subpedido"> | Date | string | null
   dataEntrega?: Prisma.DateTimeNullableFilter<"Subpedido"> | Date | string | null
+  devolucaoStatus?: Prisma.EnumStatusDevolucaoCdcNullableFilter<"Subpedido"> | $Enums.StatusDevolucaoCdc | null
+  devolucaoSolicitadaEm?: Prisma.DateTimeNullableFilter<"Subpedido"> | Date | string | null
+  prazoPostagemReversaEm?: Prisma.DateTimeNullableFilter<"Subpedido"> | Date | string | null
+  codigoRastreioReverso?: Prisma.StringNullableFilter<"Subpedido"> | string | null
+  devolucaoRetornoConfirmadoEm?: Prisma.DateTimeNullableFilter<"Subpedido"> | Date | string | null
+  devolucaoRepasseCongelado?: Prisma.BoolFilter<"Subpedido"> | boolean
+  devolucaoRepasseCancelado?: Prisma.BoolFilter<"Subpedido"> | boolean
+  valorEstornoDevolucao?: Prisma.DecimalNullableFilter<"Subpedido"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  referenciaEstornoDevolucao?: Prisma.StringNullableFilter<"Subpedido"> | string | null
+  devolucaoObservacaoComprador?: Prisma.StringNullableFilter<"Subpedido"> | string | null
   criadoEm?: Prisma.DateTimeFilter<"Subpedido"> | Date | string
   atualizadoEm?: Prisma.DateTimeFilter<"Subpedido"> | Date | string
   pedido?: Prisma.XOR<Prisma.PedidoScalarRelationFilter, Prisma.PedidoWhereInput>
@@ -427,7 +541,7 @@ export type SubpedidoWhereUniqueInput = Prisma.AtLeast<{
   itens?: Prisma.ItemSubpedidoListRelationFilter
   repassePix?: Prisma.XOR<Prisma.RepassePixNullableScalarRelationFilter, Prisma.RepassePixWhereInput> | null
   disputa?: Prisma.XOR<Prisma.DisputaNullableScalarRelationFilter, Prisma.DisputaWhereInput> | null
-}, "id" | "pedidoId_atelieId">
+}, "id" | "codigoPostagemReversa" | "pedidoId_atelieId">
 
 export type SubpedidoOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -449,6 +563,17 @@ export type SubpedidoOrderByWithAggregationInput = {
   dataLimitePostagem?: Prisma.SortOrder
   dataPostagem?: Prisma.SortOrderInput | Prisma.SortOrder
   dataEntrega?: Prisma.SortOrderInput | Prisma.SortOrder
+  devolucaoStatus?: Prisma.SortOrderInput | Prisma.SortOrder
+  devolucaoSolicitadaEm?: Prisma.SortOrderInput | Prisma.SortOrder
+  codigoPostagemReversa?: Prisma.SortOrderInput | Prisma.SortOrder
+  prazoPostagemReversaEm?: Prisma.SortOrderInput | Prisma.SortOrder
+  codigoRastreioReverso?: Prisma.SortOrderInput | Prisma.SortOrder
+  devolucaoRetornoConfirmadoEm?: Prisma.SortOrderInput | Prisma.SortOrder
+  devolucaoRepasseCongelado?: Prisma.SortOrder
+  devolucaoRepasseCancelado?: Prisma.SortOrder
+  valorEstornoDevolucao?: Prisma.SortOrderInput | Prisma.SortOrder
+  referenciaEstornoDevolucao?: Prisma.SortOrderInput | Prisma.SortOrder
+  devolucaoObservacaoComprador?: Prisma.SortOrderInput | Prisma.SortOrder
   criadoEm?: Prisma.SortOrder
   atualizadoEm?: Prisma.SortOrder
   _count?: Prisma.SubpedidoCountOrderByAggregateInput
@@ -481,6 +606,17 @@ export type SubpedidoScalarWhereWithAggregatesInput = {
   dataLimitePostagem?: Prisma.DateTimeWithAggregatesFilter<"Subpedido"> | Date | string
   dataPostagem?: Prisma.DateTimeNullableWithAggregatesFilter<"Subpedido"> | Date | string | null
   dataEntrega?: Prisma.DateTimeNullableWithAggregatesFilter<"Subpedido"> | Date | string | null
+  devolucaoStatus?: Prisma.EnumStatusDevolucaoCdcNullableWithAggregatesFilter<"Subpedido"> | $Enums.StatusDevolucaoCdc | null
+  devolucaoSolicitadaEm?: Prisma.DateTimeNullableWithAggregatesFilter<"Subpedido"> | Date | string | null
+  codigoPostagemReversa?: Prisma.StringNullableWithAggregatesFilter<"Subpedido"> | string | null
+  prazoPostagemReversaEm?: Prisma.DateTimeNullableWithAggregatesFilter<"Subpedido"> | Date | string | null
+  codigoRastreioReverso?: Prisma.StringNullableWithAggregatesFilter<"Subpedido"> | string | null
+  devolucaoRetornoConfirmadoEm?: Prisma.DateTimeNullableWithAggregatesFilter<"Subpedido"> | Date | string | null
+  devolucaoRepasseCongelado?: Prisma.BoolWithAggregatesFilter<"Subpedido"> | boolean
+  devolucaoRepasseCancelado?: Prisma.BoolWithAggregatesFilter<"Subpedido"> | boolean
+  valorEstornoDevolucao?: Prisma.DecimalNullableWithAggregatesFilter<"Subpedido"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  referenciaEstornoDevolucao?: Prisma.StringNullableWithAggregatesFilter<"Subpedido"> | string | null
+  devolucaoObservacaoComprador?: Prisma.StringNullableWithAggregatesFilter<"Subpedido"> | string | null
   criadoEm?: Prisma.DateTimeWithAggregatesFilter<"Subpedido"> | Date | string
   atualizadoEm?: Prisma.DateTimeWithAggregatesFilter<"Subpedido"> | Date | string
 }
@@ -502,6 +638,17 @@ export type SubpedidoCreateInput = {
   dataLimitePostagem: Date | string
   dataPostagem?: Date | string | null
   dataEntrega?: Date | string | null
+  devolucaoStatus?: $Enums.StatusDevolucaoCdc | null
+  devolucaoSolicitadaEm?: Date | string | null
+  codigoPostagemReversa?: string | null
+  prazoPostagemReversaEm?: Date | string | null
+  codigoRastreioReverso?: string | null
+  devolucaoRetornoConfirmadoEm?: Date | string | null
+  devolucaoRepasseCongelado?: boolean
+  devolucaoRepasseCancelado?: boolean
+  valorEstornoDevolucao?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  referenciaEstornoDevolucao?: string | null
+  devolucaoObservacaoComprador?: string | null
   criadoEm?: Date | string
   atualizadoEm?: Date | string
   pedido: Prisma.PedidoCreateNestedOneWithoutSubpedidosInput
@@ -532,6 +679,17 @@ export type SubpedidoUncheckedCreateInput = {
   dataLimitePostagem: Date | string
   dataPostagem?: Date | string | null
   dataEntrega?: Date | string | null
+  devolucaoStatus?: $Enums.StatusDevolucaoCdc | null
+  devolucaoSolicitadaEm?: Date | string | null
+  codigoPostagemReversa?: string | null
+  prazoPostagemReversaEm?: Date | string | null
+  codigoRastreioReverso?: string | null
+  devolucaoRetornoConfirmadoEm?: Date | string | null
+  devolucaoRepasseCongelado?: boolean
+  devolucaoRepasseCancelado?: boolean
+  valorEstornoDevolucao?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  referenciaEstornoDevolucao?: string | null
+  devolucaoObservacaoComprador?: string | null
   criadoEm?: Date | string
   atualizadoEm?: Date | string
   itens?: Prisma.ItemSubpedidoUncheckedCreateNestedManyWithoutSubpedidoInput
@@ -556,6 +714,17 @@ export type SubpedidoUpdateInput = {
   dataLimitePostagem?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dataPostagem?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   dataEntrega?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  devolucaoStatus?: Prisma.NullableEnumStatusDevolucaoCdcFieldUpdateOperationsInput | $Enums.StatusDevolucaoCdc | null
+  devolucaoSolicitadaEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  codigoPostagemReversa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prazoPostagemReversaEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  codigoRastreioReverso?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  devolucaoRetornoConfirmadoEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  devolucaoRepasseCongelado?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  devolucaoRepasseCancelado?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  valorEstornoDevolucao?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  referenciaEstornoDevolucao?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  devolucaoObservacaoComprador?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   atualizadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pedido?: Prisma.PedidoUpdateOneRequiredWithoutSubpedidosNestedInput
@@ -586,6 +755,17 @@ export type SubpedidoUncheckedUpdateInput = {
   dataLimitePostagem?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dataPostagem?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   dataEntrega?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  devolucaoStatus?: Prisma.NullableEnumStatusDevolucaoCdcFieldUpdateOperationsInput | $Enums.StatusDevolucaoCdc | null
+  devolucaoSolicitadaEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  codigoPostagemReversa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prazoPostagemReversaEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  codigoRastreioReverso?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  devolucaoRetornoConfirmadoEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  devolucaoRepasseCongelado?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  devolucaoRepasseCancelado?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  valorEstornoDevolucao?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  referenciaEstornoDevolucao?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  devolucaoObservacaoComprador?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   atualizadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   itens?: Prisma.ItemSubpedidoUncheckedUpdateManyWithoutSubpedidoNestedInput
@@ -613,6 +793,17 @@ export type SubpedidoCreateManyInput = {
   dataLimitePostagem: Date | string
   dataPostagem?: Date | string | null
   dataEntrega?: Date | string | null
+  devolucaoStatus?: $Enums.StatusDevolucaoCdc | null
+  devolucaoSolicitadaEm?: Date | string | null
+  codigoPostagemReversa?: string | null
+  prazoPostagemReversaEm?: Date | string | null
+  codigoRastreioReverso?: string | null
+  devolucaoRetornoConfirmadoEm?: Date | string | null
+  devolucaoRepasseCongelado?: boolean
+  devolucaoRepasseCancelado?: boolean
+  valorEstornoDevolucao?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  referenciaEstornoDevolucao?: string | null
+  devolucaoObservacaoComprador?: string | null
   criadoEm?: Date | string
   atualizadoEm?: Date | string
 }
@@ -634,6 +825,17 @@ export type SubpedidoUpdateManyMutationInput = {
   dataLimitePostagem?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dataPostagem?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   dataEntrega?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  devolucaoStatus?: Prisma.NullableEnumStatusDevolucaoCdcFieldUpdateOperationsInput | $Enums.StatusDevolucaoCdc | null
+  devolucaoSolicitadaEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  codigoPostagemReversa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prazoPostagemReversaEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  codigoRastreioReverso?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  devolucaoRetornoConfirmadoEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  devolucaoRepasseCongelado?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  devolucaoRepasseCancelado?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  valorEstornoDevolucao?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  referenciaEstornoDevolucao?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  devolucaoObservacaoComprador?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   atualizadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -658,6 +860,17 @@ export type SubpedidoUncheckedUpdateManyInput = {
   dataLimitePostagem?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dataPostagem?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   dataEntrega?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  devolucaoStatus?: Prisma.NullableEnumStatusDevolucaoCdcFieldUpdateOperationsInput | $Enums.StatusDevolucaoCdc | null
+  devolucaoSolicitadaEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  codigoPostagemReversa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prazoPostagemReversaEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  codigoRastreioReverso?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  devolucaoRetornoConfirmadoEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  devolucaoRepasseCongelado?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  devolucaoRepasseCancelado?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  valorEstornoDevolucao?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  referenciaEstornoDevolucao?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  devolucaoObservacaoComprador?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   atualizadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -697,6 +910,17 @@ export type SubpedidoCountOrderByAggregateInput = {
   dataLimitePostagem?: Prisma.SortOrder
   dataPostagem?: Prisma.SortOrder
   dataEntrega?: Prisma.SortOrder
+  devolucaoStatus?: Prisma.SortOrder
+  devolucaoSolicitadaEm?: Prisma.SortOrder
+  codigoPostagemReversa?: Prisma.SortOrder
+  prazoPostagemReversaEm?: Prisma.SortOrder
+  codigoRastreioReverso?: Prisma.SortOrder
+  devolucaoRetornoConfirmadoEm?: Prisma.SortOrder
+  devolucaoRepasseCongelado?: Prisma.SortOrder
+  devolucaoRepasseCancelado?: Prisma.SortOrder
+  valorEstornoDevolucao?: Prisma.SortOrder
+  referenciaEstornoDevolucao?: Prisma.SortOrder
+  devolucaoObservacaoComprador?: Prisma.SortOrder
   criadoEm?: Prisma.SortOrder
   atualizadoEm?: Prisma.SortOrder
 }
@@ -706,6 +930,7 @@ export type SubpedidoAvgOrderByAggregateInput = {
   valorFreteSubpedido?: Prisma.SortOrder
   valorTotalSubpedido?: Prisma.SortOrder
   etiquetaValorSeguro?: Prisma.SortOrder
+  valorEstornoDevolucao?: Prisma.SortOrder
 }
 
 export type SubpedidoMaxOrderByAggregateInput = {
@@ -728,6 +953,17 @@ export type SubpedidoMaxOrderByAggregateInput = {
   dataLimitePostagem?: Prisma.SortOrder
   dataPostagem?: Prisma.SortOrder
   dataEntrega?: Prisma.SortOrder
+  devolucaoStatus?: Prisma.SortOrder
+  devolucaoSolicitadaEm?: Prisma.SortOrder
+  codigoPostagemReversa?: Prisma.SortOrder
+  prazoPostagemReversaEm?: Prisma.SortOrder
+  codigoRastreioReverso?: Prisma.SortOrder
+  devolucaoRetornoConfirmadoEm?: Prisma.SortOrder
+  devolucaoRepasseCongelado?: Prisma.SortOrder
+  devolucaoRepasseCancelado?: Prisma.SortOrder
+  valorEstornoDevolucao?: Prisma.SortOrder
+  referenciaEstornoDevolucao?: Prisma.SortOrder
+  devolucaoObservacaoComprador?: Prisma.SortOrder
   criadoEm?: Prisma.SortOrder
   atualizadoEm?: Prisma.SortOrder
 }
@@ -752,6 +988,17 @@ export type SubpedidoMinOrderByAggregateInput = {
   dataLimitePostagem?: Prisma.SortOrder
   dataPostagem?: Prisma.SortOrder
   dataEntrega?: Prisma.SortOrder
+  devolucaoStatus?: Prisma.SortOrder
+  devolucaoSolicitadaEm?: Prisma.SortOrder
+  codigoPostagemReversa?: Prisma.SortOrder
+  prazoPostagemReversaEm?: Prisma.SortOrder
+  codigoRastreioReverso?: Prisma.SortOrder
+  devolucaoRetornoConfirmadoEm?: Prisma.SortOrder
+  devolucaoRepasseCongelado?: Prisma.SortOrder
+  devolucaoRepasseCancelado?: Prisma.SortOrder
+  valorEstornoDevolucao?: Prisma.SortOrder
+  referenciaEstornoDevolucao?: Prisma.SortOrder
+  devolucaoObservacaoComprador?: Prisma.SortOrder
   criadoEm?: Prisma.SortOrder
   atualizadoEm?: Prisma.SortOrder
 }
@@ -761,6 +1008,7 @@ export type SubpedidoSumOrderByAggregateInput = {
   valorFreteSubpedido?: Prisma.SortOrder
   valorTotalSubpedido?: Prisma.SortOrder
   etiquetaValorSeguro?: Prisma.SortOrder
+  valorEstornoDevolucao?: Prisma.SortOrder
 }
 
 export type SubpedidoScalarRelationFilter = {
@@ -910,6 +1158,10 @@ export type EnumStatusRepasseCustodiaFieldUpdateOperationsInput = {
   set?: $Enums.StatusRepasseCustodia
 }
 
+export type NullableEnumStatusDevolucaoCdcFieldUpdateOperationsInput = {
+  set?: $Enums.StatusDevolucaoCdc | null
+}
+
 export type SubpedidoCreateNestedOneWithoutItensInput = {
   create?: Prisma.XOR<Prisma.SubpedidoCreateWithoutItensInput, Prisma.SubpedidoUncheckedCreateWithoutItensInput>
   connectOrCreate?: Prisma.SubpedidoCreateOrConnectWithoutItensInput
@@ -969,6 +1221,17 @@ export type SubpedidoCreateWithoutGuiaFragilAceitoPorUsuarioInput = {
   dataLimitePostagem: Date | string
   dataPostagem?: Date | string | null
   dataEntrega?: Date | string | null
+  devolucaoStatus?: $Enums.StatusDevolucaoCdc | null
+  devolucaoSolicitadaEm?: Date | string | null
+  codigoPostagemReversa?: string | null
+  prazoPostagemReversaEm?: Date | string | null
+  codigoRastreioReverso?: string | null
+  devolucaoRetornoConfirmadoEm?: Date | string | null
+  devolucaoRepasseCongelado?: boolean
+  devolucaoRepasseCancelado?: boolean
+  valorEstornoDevolucao?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  referenciaEstornoDevolucao?: string | null
+  devolucaoObservacaoComprador?: string | null
   criadoEm?: Date | string
   atualizadoEm?: Date | string
   pedido: Prisma.PedidoCreateNestedOneWithoutSubpedidosInput
@@ -997,6 +1260,17 @@ export type SubpedidoUncheckedCreateWithoutGuiaFragilAceitoPorUsuarioInput = {
   dataLimitePostagem: Date | string
   dataPostagem?: Date | string | null
   dataEntrega?: Date | string | null
+  devolucaoStatus?: $Enums.StatusDevolucaoCdc | null
+  devolucaoSolicitadaEm?: Date | string | null
+  codigoPostagemReversa?: string | null
+  prazoPostagemReversaEm?: Date | string | null
+  codigoRastreioReverso?: string | null
+  devolucaoRetornoConfirmadoEm?: Date | string | null
+  devolucaoRepasseCongelado?: boolean
+  devolucaoRepasseCancelado?: boolean
+  valorEstornoDevolucao?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  referenciaEstornoDevolucao?: string | null
+  devolucaoObservacaoComprador?: string | null
   criadoEm?: Date | string
   atualizadoEm?: Date | string
   itens?: Prisma.ItemSubpedidoUncheckedCreateNestedManyWithoutSubpedidoInput
@@ -1053,6 +1327,17 @@ export type SubpedidoScalarWhereInput = {
   dataLimitePostagem?: Prisma.DateTimeFilter<"Subpedido"> | Date | string
   dataPostagem?: Prisma.DateTimeNullableFilter<"Subpedido"> | Date | string | null
   dataEntrega?: Prisma.DateTimeNullableFilter<"Subpedido"> | Date | string | null
+  devolucaoStatus?: Prisma.EnumStatusDevolucaoCdcNullableFilter<"Subpedido"> | $Enums.StatusDevolucaoCdc | null
+  devolucaoSolicitadaEm?: Prisma.DateTimeNullableFilter<"Subpedido"> | Date | string | null
+  codigoPostagemReversa?: Prisma.StringNullableFilter<"Subpedido"> | string | null
+  prazoPostagemReversaEm?: Prisma.DateTimeNullableFilter<"Subpedido"> | Date | string | null
+  codigoRastreioReverso?: Prisma.StringNullableFilter<"Subpedido"> | string | null
+  devolucaoRetornoConfirmadoEm?: Prisma.DateTimeNullableFilter<"Subpedido"> | Date | string | null
+  devolucaoRepasseCongelado?: Prisma.BoolFilter<"Subpedido"> | boolean
+  devolucaoRepasseCancelado?: Prisma.BoolFilter<"Subpedido"> | boolean
+  valorEstornoDevolucao?: Prisma.DecimalNullableFilter<"Subpedido"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  referenciaEstornoDevolucao?: Prisma.StringNullableFilter<"Subpedido"> | string | null
+  devolucaoObservacaoComprador?: Prisma.StringNullableFilter<"Subpedido"> | string | null
   criadoEm?: Prisma.DateTimeFilter<"Subpedido"> | Date | string
   atualizadoEm?: Prisma.DateTimeFilter<"Subpedido"> | Date | string
 }
@@ -1074,6 +1359,17 @@ export type SubpedidoCreateWithoutAtelieInput = {
   dataLimitePostagem: Date | string
   dataPostagem?: Date | string | null
   dataEntrega?: Date | string | null
+  devolucaoStatus?: $Enums.StatusDevolucaoCdc | null
+  devolucaoSolicitadaEm?: Date | string | null
+  codigoPostagemReversa?: string | null
+  prazoPostagemReversaEm?: Date | string | null
+  codigoRastreioReverso?: string | null
+  devolucaoRetornoConfirmadoEm?: Date | string | null
+  devolucaoRepasseCongelado?: boolean
+  devolucaoRepasseCancelado?: boolean
+  valorEstornoDevolucao?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  referenciaEstornoDevolucao?: string | null
+  devolucaoObservacaoComprador?: string | null
   criadoEm?: Date | string
   atualizadoEm?: Date | string
   pedido: Prisma.PedidoCreateNestedOneWithoutSubpedidosInput
@@ -1102,6 +1398,17 @@ export type SubpedidoUncheckedCreateWithoutAtelieInput = {
   dataLimitePostagem: Date | string
   dataPostagem?: Date | string | null
   dataEntrega?: Date | string | null
+  devolucaoStatus?: $Enums.StatusDevolucaoCdc | null
+  devolucaoSolicitadaEm?: Date | string | null
+  codigoPostagemReversa?: string | null
+  prazoPostagemReversaEm?: Date | string | null
+  codigoRastreioReverso?: string | null
+  devolucaoRetornoConfirmadoEm?: Date | string | null
+  devolucaoRepasseCongelado?: boolean
+  devolucaoRepasseCancelado?: boolean
+  valorEstornoDevolucao?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  referenciaEstornoDevolucao?: string | null
+  devolucaoObservacaoComprador?: string | null
   criadoEm?: Date | string
   atualizadoEm?: Date | string
   itens?: Prisma.ItemSubpedidoUncheckedCreateNestedManyWithoutSubpedidoInput
@@ -1152,6 +1459,17 @@ export type SubpedidoCreateWithoutPedidoInput = {
   dataLimitePostagem: Date | string
   dataPostagem?: Date | string | null
   dataEntrega?: Date | string | null
+  devolucaoStatus?: $Enums.StatusDevolucaoCdc | null
+  devolucaoSolicitadaEm?: Date | string | null
+  codigoPostagemReversa?: string | null
+  prazoPostagemReversaEm?: Date | string | null
+  codigoRastreioReverso?: string | null
+  devolucaoRetornoConfirmadoEm?: Date | string | null
+  devolucaoRepasseCongelado?: boolean
+  devolucaoRepasseCancelado?: boolean
+  valorEstornoDevolucao?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  referenciaEstornoDevolucao?: string | null
+  devolucaoObservacaoComprador?: string | null
   criadoEm?: Date | string
   atualizadoEm?: Date | string
   atelie: Prisma.AtelieCreateNestedOneWithoutSubpedidosInput
@@ -1180,6 +1498,17 @@ export type SubpedidoUncheckedCreateWithoutPedidoInput = {
   dataLimitePostagem: Date | string
   dataPostagem?: Date | string | null
   dataEntrega?: Date | string | null
+  devolucaoStatus?: $Enums.StatusDevolucaoCdc | null
+  devolucaoSolicitadaEm?: Date | string | null
+  codigoPostagemReversa?: string | null
+  prazoPostagemReversaEm?: Date | string | null
+  codigoRastreioReverso?: string | null
+  devolucaoRetornoConfirmadoEm?: Date | string | null
+  devolucaoRepasseCongelado?: boolean
+  devolucaoRepasseCancelado?: boolean
+  valorEstornoDevolucao?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  referenciaEstornoDevolucao?: string | null
+  devolucaoObservacaoComprador?: string | null
   criadoEm?: Date | string
   atualizadoEm?: Date | string
   itens?: Prisma.ItemSubpedidoUncheckedCreateNestedManyWithoutSubpedidoInput
@@ -1230,6 +1559,17 @@ export type SubpedidoCreateWithoutItensInput = {
   dataLimitePostagem: Date | string
   dataPostagem?: Date | string | null
   dataEntrega?: Date | string | null
+  devolucaoStatus?: $Enums.StatusDevolucaoCdc | null
+  devolucaoSolicitadaEm?: Date | string | null
+  codigoPostagemReversa?: string | null
+  prazoPostagemReversaEm?: Date | string | null
+  codigoRastreioReverso?: string | null
+  devolucaoRetornoConfirmadoEm?: Date | string | null
+  devolucaoRepasseCongelado?: boolean
+  devolucaoRepasseCancelado?: boolean
+  valorEstornoDevolucao?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  referenciaEstornoDevolucao?: string | null
+  devolucaoObservacaoComprador?: string | null
   criadoEm?: Date | string
   atualizadoEm?: Date | string
   pedido: Prisma.PedidoCreateNestedOneWithoutSubpedidosInput
@@ -1259,6 +1599,17 @@ export type SubpedidoUncheckedCreateWithoutItensInput = {
   dataLimitePostagem: Date | string
   dataPostagem?: Date | string | null
   dataEntrega?: Date | string | null
+  devolucaoStatus?: $Enums.StatusDevolucaoCdc | null
+  devolucaoSolicitadaEm?: Date | string | null
+  codigoPostagemReversa?: string | null
+  prazoPostagemReversaEm?: Date | string | null
+  codigoRastreioReverso?: string | null
+  devolucaoRetornoConfirmadoEm?: Date | string | null
+  devolucaoRepasseCongelado?: boolean
+  devolucaoRepasseCancelado?: boolean
+  valorEstornoDevolucao?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  referenciaEstornoDevolucao?: string | null
+  devolucaoObservacaoComprador?: string | null
   criadoEm?: Date | string
   atualizadoEm?: Date | string
   repassePix?: Prisma.RepassePixUncheckedCreateNestedOneWithoutSubpedidoInput
@@ -1298,6 +1649,17 @@ export type SubpedidoUpdateWithoutItensInput = {
   dataLimitePostagem?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dataPostagem?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   dataEntrega?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  devolucaoStatus?: Prisma.NullableEnumStatusDevolucaoCdcFieldUpdateOperationsInput | $Enums.StatusDevolucaoCdc | null
+  devolucaoSolicitadaEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  codigoPostagemReversa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prazoPostagemReversaEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  codigoRastreioReverso?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  devolucaoRetornoConfirmadoEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  devolucaoRepasseCongelado?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  devolucaoRepasseCancelado?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  valorEstornoDevolucao?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  referenciaEstornoDevolucao?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  devolucaoObservacaoComprador?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   atualizadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pedido?: Prisma.PedidoUpdateOneRequiredWithoutSubpedidosNestedInput
@@ -1327,6 +1689,17 @@ export type SubpedidoUncheckedUpdateWithoutItensInput = {
   dataLimitePostagem?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dataPostagem?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   dataEntrega?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  devolucaoStatus?: Prisma.NullableEnumStatusDevolucaoCdcFieldUpdateOperationsInput | $Enums.StatusDevolucaoCdc | null
+  devolucaoSolicitadaEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  codigoPostagemReversa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prazoPostagemReversaEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  codigoRastreioReverso?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  devolucaoRetornoConfirmadoEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  devolucaoRepasseCongelado?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  devolucaoRepasseCancelado?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  valorEstornoDevolucao?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  referenciaEstornoDevolucao?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  devolucaoObservacaoComprador?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   atualizadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   repassePix?: Prisma.RepassePixUncheckedUpdateOneWithoutSubpedidoNestedInput
@@ -1350,6 +1723,17 @@ export type SubpedidoCreateWithoutRepassePixInput = {
   dataLimitePostagem: Date | string
   dataPostagem?: Date | string | null
   dataEntrega?: Date | string | null
+  devolucaoStatus?: $Enums.StatusDevolucaoCdc | null
+  devolucaoSolicitadaEm?: Date | string | null
+  codigoPostagemReversa?: string | null
+  prazoPostagemReversaEm?: Date | string | null
+  codigoRastreioReverso?: string | null
+  devolucaoRetornoConfirmadoEm?: Date | string | null
+  devolucaoRepasseCongelado?: boolean
+  devolucaoRepasseCancelado?: boolean
+  valorEstornoDevolucao?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  referenciaEstornoDevolucao?: string | null
+  devolucaoObservacaoComprador?: string | null
   criadoEm?: Date | string
   atualizadoEm?: Date | string
   pedido: Prisma.PedidoCreateNestedOneWithoutSubpedidosInput
@@ -1379,6 +1763,17 @@ export type SubpedidoUncheckedCreateWithoutRepassePixInput = {
   dataLimitePostagem: Date | string
   dataPostagem?: Date | string | null
   dataEntrega?: Date | string | null
+  devolucaoStatus?: $Enums.StatusDevolucaoCdc | null
+  devolucaoSolicitadaEm?: Date | string | null
+  codigoPostagemReversa?: string | null
+  prazoPostagemReversaEm?: Date | string | null
+  codigoRastreioReverso?: string | null
+  devolucaoRetornoConfirmadoEm?: Date | string | null
+  devolucaoRepasseCongelado?: boolean
+  devolucaoRepasseCancelado?: boolean
+  valorEstornoDevolucao?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  referenciaEstornoDevolucao?: string | null
+  devolucaoObservacaoComprador?: string | null
   criadoEm?: Date | string
   atualizadoEm?: Date | string
   itens?: Prisma.ItemSubpedidoUncheckedCreateNestedManyWithoutSubpedidoInput
@@ -1418,6 +1813,17 @@ export type SubpedidoUpdateWithoutRepassePixInput = {
   dataLimitePostagem?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dataPostagem?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   dataEntrega?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  devolucaoStatus?: Prisma.NullableEnumStatusDevolucaoCdcFieldUpdateOperationsInput | $Enums.StatusDevolucaoCdc | null
+  devolucaoSolicitadaEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  codigoPostagemReversa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prazoPostagemReversaEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  codigoRastreioReverso?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  devolucaoRetornoConfirmadoEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  devolucaoRepasseCongelado?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  devolucaoRepasseCancelado?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  valorEstornoDevolucao?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  referenciaEstornoDevolucao?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  devolucaoObservacaoComprador?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   atualizadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pedido?: Prisma.PedidoUpdateOneRequiredWithoutSubpedidosNestedInput
@@ -1447,6 +1853,17 @@ export type SubpedidoUncheckedUpdateWithoutRepassePixInput = {
   dataLimitePostagem?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dataPostagem?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   dataEntrega?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  devolucaoStatus?: Prisma.NullableEnumStatusDevolucaoCdcFieldUpdateOperationsInput | $Enums.StatusDevolucaoCdc | null
+  devolucaoSolicitadaEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  codigoPostagemReversa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prazoPostagemReversaEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  codigoRastreioReverso?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  devolucaoRetornoConfirmadoEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  devolucaoRepasseCongelado?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  devolucaoRepasseCancelado?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  valorEstornoDevolucao?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  referenciaEstornoDevolucao?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  devolucaoObservacaoComprador?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   atualizadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   itens?: Prisma.ItemSubpedidoUncheckedUpdateManyWithoutSubpedidoNestedInput
@@ -1470,6 +1887,17 @@ export type SubpedidoCreateWithoutDisputaInput = {
   dataLimitePostagem: Date | string
   dataPostagem?: Date | string | null
   dataEntrega?: Date | string | null
+  devolucaoStatus?: $Enums.StatusDevolucaoCdc | null
+  devolucaoSolicitadaEm?: Date | string | null
+  codigoPostagemReversa?: string | null
+  prazoPostagemReversaEm?: Date | string | null
+  codigoRastreioReverso?: string | null
+  devolucaoRetornoConfirmadoEm?: Date | string | null
+  devolucaoRepasseCongelado?: boolean
+  devolucaoRepasseCancelado?: boolean
+  valorEstornoDevolucao?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  referenciaEstornoDevolucao?: string | null
+  devolucaoObservacaoComprador?: string | null
   criadoEm?: Date | string
   atualizadoEm?: Date | string
   pedido: Prisma.PedidoCreateNestedOneWithoutSubpedidosInput
@@ -1499,6 +1927,17 @@ export type SubpedidoUncheckedCreateWithoutDisputaInput = {
   dataLimitePostagem: Date | string
   dataPostagem?: Date | string | null
   dataEntrega?: Date | string | null
+  devolucaoStatus?: $Enums.StatusDevolucaoCdc | null
+  devolucaoSolicitadaEm?: Date | string | null
+  codigoPostagemReversa?: string | null
+  prazoPostagemReversaEm?: Date | string | null
+  codigoRastreioReverso?: string | null
+  devolucaoRetornoConfirmadoEm?: Date | string | null
+  devolucaoRepasseCongelado?: boolean
+  devolucaoRepasseCancelado?: boolean
+  valorEstornoDevolucao?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  referenciaEstornoDevolucao?: string | null
+  devolucaoObservacaoComprador?: string | null
   criadoEm?: Date | string
   atualizadoEm?: Date | string
   itens?: Prisma.ItemSubpedidoUncheckedCreateNestedManyWithoutSubpedidoInput
@@ -1538,6 +1977,17 @@ export type SubpedidoUpdateWithoutDisputaInput = {
   dataLimitePostagem?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dataPostagem?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   dataEntrega?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  devolucaoStatus?: Prisma.NullableEnumStatusDevolucaoCdcFieldUpdateOperationsInput | $Enums.StatusDevolucaoCdc | null
+  devolucaoSolicitadaEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  codigoPostagemReversa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prazoPostagemReversaEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  codigoRastreioReverso?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  devolucaoRetornoConfirmadoEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  devolucaoRepasseCongelado?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  devolucaoRepasseCancelado?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  valorEstornoDevolucao?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  referenciaEstornoDevolucao?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  devolucaoObservacaoComprador?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   atualizadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pedido?: Prisma.PedidoUpdateOneRequiredWithoutSubpedidosNestedInput
@@ -1567,6 +2017,17 @@ export type SubpedidoUncheckedUpdateWithoutDisputaInput = {
   dataLimitePostagem?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dataPostagem?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   dataEntrega?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  devolucaoStatus?: Prisma.NullableEnumStatusDevolucaoCdcFieldUpdateOperationsInput | $Enums.StatusDevolucaoCdc | null
+  devolucaoSolicitadaEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  codigoPostagemReversa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prazoPostagemReversaEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  codigoRastreioReverso?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  devolucaoRetornoConfirmadoEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  devolucaoRepasseCongelado?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  devolucaoRepasseCancelado?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  valorEstornoDevolucao?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  referenciaEstornoDevolucao?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  devolucaoObservacaoComprador?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   atualizadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   itens?: Prisma.ItemSubpedidoUncheckedUpdateManyWithoutSubpedidoNestedInput
@@ -1592,6 +2053,17 @@ export type SubpedidoCreateManyGuiaFragilAceitoPorUsuarioInput = {
   dataLimitePostagem: Date | string
   dataPostagem?: Date | string | null
   dataEntrega?: Date | string | null
+  devolucaoStatus?: $Enums.StatusDevolucaoCdc | null
+  devolucaoSolicitadaEm?: Date | string | null
+  codigoPostagemReversa?: string | null
+  prazoPostagemReversaEm?: Date | string | null
+  codigoRastreioReverso?: string | null
+  devolucaoRetornoConfirmadoEm?: Date | string | null
+  devolucaoRepasseCongelado?: boolean
+  devolucaoRepasseCancelado?: boolean
+  valorEstornoDevolucao?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  referenciaEstornoDevolucao?: string | null
+  devolucaoObservacaoComprador?: string | null
   criadoEm?: Date | string
   atualizadoEm?: Date | string
 }
@@ -1613,6 +2085,17 @@ export type SubpedidoUpdateWithoutGuiaFragilAceitoPorUsuarioInput = {
   dataLimitePostagem?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dataPostagem?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   dataEntrega?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  devolucaoStatus?: Prisma.NullableEnumStatusDevolucaoCdcFieldUpdateOperationsInput | $Enums.StatusDevolucaoCdc | null
+  devolucaoSolicitadaEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  codigoPostagemReversa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prazoPostagemReversaEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  codigoRastreioReverso?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  devolucaoRetornoConfirmadoEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  devolucaoRepasseCongelado?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  devolucaoRepasseCancelado?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  valorEstornoDevolucao?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  referenciaEstornoDevolucao?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  devolucaoObservacaoComprador?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   atualizadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pedido?: Prisma.PedidoUpdateOneRequiredWithoutSubpedidosNestedInput
@@ -1641,6 +2124,17 @@ export type SubpedidoUncheckedUpdateWithoutGuiaFragilAceitoPorUsuarioInput = {
   dataLimitePostagem?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dataPostagem?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   dataEntrega?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  devolucaoStatus?: Prisma.NullableEnumStatusDevolucaoCdcFieldUpdateOperationsInput | $Enums.StatusDevolucaoCdc | null
+  devolucaoSolicitadaEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  codigoPostagemReversa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prazoPostagemReversaEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  codigoRastreioReverso?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  devolucaoRetornoConfirmadoEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  devolucaoRepasseCongelado?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  devolucaoRepasseCancelado?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  valorEstornoDevolucao?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  referenciaEstornoDevolucao?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  devolucaoObservacaoComprador?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   atualizadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   itens?: Prisma.ItemSubpedidoUncheckedUpdateManyWithoutSubpedidoNestedInput
@@ -1667,6 +2161,17 @@ export type SubpedidoUncheckedUpdateManyWithoutGuiaFragilAceitoPorUsuarioInput =
   dataLimitePostagem?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dataPostagem?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   dataEntrega?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  devolucaoStatus?: Prisma.NullableEnumStatusDevolucaoCdcFieldUpdateOperationsInput | $Enums.StatusDevolucaoCdc | null
+  devolucaoSolicitadaEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  codigoPostagemReversa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prazoPostagemReversaEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  codigoRastreioReverso?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  devolucaoRetornoConfirmadoEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  devolucaoRepasseCongelado?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  devolucaoRepasseCancelado?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  valorEstornoDevolucao?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  referenciaEstornoDevolucao?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  devolucaoObservacaoComprador?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   atualizadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1690,6 +2195,17 @@ export type SubpedidoCreateManyAtelieInput = {
   dataLimitePostagem: Date | string
   dataPostagem?: Date | string | null
   dataEntrega?: Date | string | null
+  devolucaoStatus?: $Enums.StatusDevolucaoCdc | null
+  devolucaoSolicitadaEm?: Date | string | null
+  codigoPostagemReversa?: string | null
+  prazoPostagemReversaEm?: Date | string | null
+  codigoRastreioReverso?: string | null
+  devolucaoRetornoConfirmadoEm?: Date | string | null
+  devolucaoRepasseCongelado?: boolean
+  devolucaoRepasseCancelado?: boolean
+  valorEstornoDevolucao?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  referenciaEstornoDevolucao?: string | null
+  devolucaoObservacaoComprador?: string | null
   criadoEm?: Date | string
   atualizadoEm?: Date | string
 }
@@ -1711,6 +2227,17 @@ export type SubpedidoUpdateWithoutAtelieInput = {
   dataLimitePostagem?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dataPostagem?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   dataEntrega?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  devolucaoStatus?: Prisma.NullableEnumStatusDevolucaoCdcFieldUpdateOperationsInput | $Enums.StatusDevolucaoCdc | null
+  devolucaoSolicitadaEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  codigoPostagemReversa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prazoPostagemReversaEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  codigoRastreioReverso?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  devolucaoRetornoConfirmadoEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  devolucaoRepasseCongelado?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  devolucaoRepasseCancelado?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  valorEstornoDevolucao?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  referenciaEstornoDevolucao?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  devolucaoObservacaoComprador?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   atualizadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pedido?: Prisma.PedidoUpdateOneRequiredWithoutSubpedidosNestedInput
@@ -1739,6 +2266,17 @@ export type SubpedidoUncheckedUpdateWithoutAtelieInput = {
   dataLimitePostagem?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dataPostagem?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   dataEntrega?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  devolucaoStatus?: Prisma.NullableEnumStatusDevolucaoCdcFieldUpdateOperationsInput | $Enums.StatusDevolucaoCdc | null
+  devolucaoSolicitadaEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  codigoPostagemReversa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prazoPostagemReversaEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  codigoRastreioReverso?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  devolucaoRetornoConfirmadoEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  devolucaoRepasseCongelado?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  devolucaoRepasseCancelado?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  valorEstornoDevolucao?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  referenciaEstornoDevolucao?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  devolucaoObservacaoComprador?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   atualizadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   itens?: Prisma.ItemSubpedidoUncheckedUpdateManyWithoutSubpedidoNestedInput
@@ -1765,6 +2303,17 @@ export type SubpedidoUncheckedUpdateManyWithoutAtelieInput = {
   dataLimitePostagem?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dataPostagem?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   dataEntrega?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  devolucaoStatus?: Prisma.NullableEnumStatusDevolucaoCdcFieldUpdateOperationsInput | $Enums.StatusDevolucaoCdc | null
+  devolucaoSolicitadaEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  codigoPostagemReversa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prazoPostagemReversaEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  codigoRastreioReverso?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  devolucaoRetornoConfirmadoEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  devolucaoRepasseCongelado?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  devolucaoRepasseCancelado?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  valorEstornoDevolucao?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  referenciaEstornoDevolucao?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  devolucaoObservacaoComprador?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   atualizadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1788,6 +2337,17 @@ export type SubpedidoCreateManyPedidoInput = {
   dataLimitePostagem: Date | string
   dataPostagem?: Date | string | null
   dataEntrega?: Date | string | null
+  devolucaoStatus?: $Enums.StatusDevolucaoCdc | null
+  devolucaoSolicitadaEm?: Date | string | null
+  codigoPostagemReversa?: string | null
+  prazoPostagemReversaEm?: Date | string | null
+  codigoRastreioReverso?: string | null
+  devolucaoRetornoConfirmadoEm?: Date | string | null
+  devolucaoRepasseCongelado?: boolean
+  devolucaoRepasseCancelado?: boolean
+  valorEstornoDevolucao?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  referenciaEstornoDevolucao?: string | null
+  devolucaoObservacaoComprador?: string | null
   criadoEm?: Date | string
   atualizadoEm?: Date | string
 }
@@ -1809,6 +2369,17 @@ export type SubpedidoUpdateWithoutPedidoInput = {
   dataLimitePostagem?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dataPostagem?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   dataEntrega?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  devolucaoStatus?: Prisma.NullableEnumStatusDevolucaoCdcFieldUpdateOperationsInput | $Enums.StatusDevolucaoCdc | null
+  devolucaoSolicitadaEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  codigoPostagemReversa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prazoPostagemReversaEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  codigoRastreioReverso?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  devolucaoRetornoConfirmadoEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  devolucaoRepasseCongelado?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  devolucaoRepasseCancelado?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  valorEstornoDevolucao?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  referenciaEstornoDevolucao?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  devolucaoObservacaoComprador?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   atualizadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   atelie?: Prisma.AtelieUpdateOneRequiredWithoutSubpedidosNestedInput
@@ -1837,6 +2408,17 @@ export type SubpedidoUncheckedUpdateWithoutPedidoInput = {
   dataLimitePostagem?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dataPostagem?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   dataEntrega?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  devolucaoStatus?: Prisma.NullableEnumStatusDevolucaoCdcFieldUpdateOperationsInput | $Enums.StatusDevolucaoCdc | null
+  devolucaoSolicitadaEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  codigoPostagemReversa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prazoPostagemReversaEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  codigoRastreioReverso?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  devolucaoRetornoConfirmadoEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  devolucaoRepasseCongelado?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  devolucaoRepasseCancelado?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  valorEstornoDevolucao?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  referenciaEstornoDevolucao?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  devolucaoObservacaoComprador?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   atualizadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   itens?: Prisma.ItemSubpedidoUncheckedUpdateManyWithoutSubpedidoNestedInput
@@ -1863,6 +2445,17 @@ export type SubpedidoUncheckedUpdateManyWithoutPedidoInput = {
   dataLimitePostagem?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dataPostagem?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   dataEntrega?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  devolucaoStatus?: Prisma.NullableEnumStatusDevolucaoCdcFieldUpdateOperationsInput | $Enums.StatusDevolucaoCdc | null
+  devolucaoSolicitadaEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  codigoPostagemReversa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prazoPostagemReversaEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  codigoRastreioReverso?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  devolucaoRetornoConfirmadoEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  devolucaoRepasseCongelado?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  devolucaoRepasseCancelado?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  valorEstornoDevolucao?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  referenciaEstornoDevolucao?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  devolucaoObservacaoComprador?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   atualizadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1918,6 +2511,17 @@ export type SubpedidoSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   dataLimitePostagem?: boolean
   dataPostagem?: boolean
   dataEntrega?: boolean
+  devolucaoStatus?: boolean
+  devolucaoSolicitadaEm?: boolean
+  codigoPostagemReversa?: boolean
+  prazoPostagemReversaEm?: boolean
+  codigoRastreioReverso?: boolean
+  devolucaoRetornoConfirmadoEm?: boolean
+  devolucaoRepasseCongelado?: boolean
+  devolucaoRepasseCancelado?: boolean
+  valorEstornoDevolucao?: boolean
+  referenciaEstornoDevolucao?: boolean
+  devolucaoObservacaoComprador?: boolean
   criadoEm?: boolean
   atualizadoEm?: boolean
   pedido?: boolean | Prisma.PedidoDefaultArgs<ExtArgs>
@@ -1949,6 +2553,17 @@ export type SubpedidoSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   dataLimitePostagem?: boolean
   dataPostagem?: boolean
   dataEntrega?: boolean
+  devolucaoStatus?: boolean
+  devolucaoSolicitadaEm?: boolean
+  codigoPostagemReversa?: boolean
+  prazoPostagemReversaEm?: boolean
+  codigoRastreioReverso?: boolean
+  devolucaoRetornoConfirmadoEm?: boolean
+  devolucaoRepasseCongelado?: boolean
+  devolucaoRepasseCancelado?: boolean
+  valorEstornoDevolucao?: boolean
+  referenciaEstornoDevolucao?: boolean
+  devolucaoObservacaoComprador?: boolean
   criadoEm?: boolean
   atualizadoEm?: boolean
   pedido?: boolean | Prisma.PedidoDefaultArgs<ExtArgs>
@@ -1976,6 +2591,17 @@ export type SubpedidoSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   dataLimitePostagem?: boolean
   dataPostagem?: boolean
   dataEntrega?: boolean
+  devolucaoStatus?: boolean
+  devolucaoSolicitadaEm?: boolean
+  codigoPostagemReversa?: boolean
+  prazoPostagemReversaEm?: boolean
+  codigoRastreioReverso?: boolean
+  devolucaoRetornoConfirmadoEm?: boolean
+  devolucaoRepasseCongelado?: boolean
+  devolucaoRepasseCancelado?: boolean
+  valorEstornoDevolucao?: boolean
+  referenciaEstornoDevolucao?: boolean
+  devolucaoObservacaoComprador?: boolean
   criadoEm?: boolean
   atualizadoEm?: boolean
   pedido?: boolean | Prisma.PedidoDefaultArgs<ExtArgs>
@@ -2003,11 +2629,22 @@ export type SubpedidoSelectScalar = {
   dataLimitePostagem?: boolean
   dataPostagem?: boolean
   dataEntrega?: boolean
+  devolucaoStatus?: boolean
+  devolucaoSolicitadaEm?: boolean
+  codigoPostagemReversa?: boolean
+  prazoPostagemReversaEm?: boolean
+  codigoRastreioReverso?: boolean
+  devolucaoRetornoConfirmadoEm?: boolean
+  devolucaoRepasseCongelado?: boolean
+  devolucaoRepasseCancelado?: boolean
+  valorEstornoDevolucao?: boolean
+  referenciaEstornoDevolucao?: boolean
+  devolucaoObservacaoComprador?: boolean
   criadoEm?: boolean
   atualizadoEm?: boolean
 }
 
-export type SubpedidoOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "pedidoId" | "atelieId" | "valorPecasSubpedido" | "valorFreteSubpedido" | "valorTotalSubpedido" | "contemPecaFragil" | "guiaFragilAceito" | "guiaFragilAceitoEm" | "guiaFragilAceitoPorUsuarioId" | "etiquetaCodigo" | "etiquetaValorSeguro" | "etiquetaEmitidaEm" | "statusLogistico" | "statusRepasse" | "codigoRastreio" | "dataLimitePostagem" | "dataPostagem" | "dataEntrega" | "criadoEm" | "atualizadoEm", ExtArgs["result"]["subpedido"]>
+export type SubpedidoOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "pedidoId" | "atelieId" | "valorPecasSubpedido" | "valorFreteSubpedido" | "valorTotalSubpedido" | "contemPecaFragil" | "guiaFragilAceito" | "guiaFragilAceitoEm" | "guiaFragilAceitoPorUsuarioId" | "etiquetaCodigo" | "etiquetaValorSeguro" | "etiquetaEmitidaEm" | "statusLogistico" | "statusRepasse" | "codigoRastreio" | "dataLimitePostagem" | "dataPostagem" | "dataEntrega" | "devolucaoStatus" | "devolucaoSolicitadaEm" | "codigoPostagemReversa" | "prazoPostagemReversaEm" | "codigoRastreioReverso" | "devolucaoRetornoConfirmadoEm" | "devolucaoRepasseCongelado" | "devolucaoRepasseCancelado" | "valorEstornoDevolucao" | "referenciaEstornoDevolucao" | "devolucaoObservacaoComprador" | "criadoEm" | "atualizadoEm", ExtArgs["result"]["subpedido"]>
 export type SubpedidoInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   pedido?: boolean | Prisma.PedidoDefaultArgs<ExtArgs>
   atelie?: boolean | Prisma.AtelieDefaultArgs<ExtArgs>
@@ -2058,6 +2695,17 @@ export type $SubpedidoPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     dataLimitePostagem: Date
     dataPostagem: Date | null
     dataEntrega: Date | null
+    devolucaoStatus: $Enums.StatusDevolucaoCdc | null
+    devolucaoSolicitadaEm: Date | null
+    codigoPostagemReversa: string | null
+    prazoPostagemReversaEm: Date | null
+    codigoRastreioReverso: string | null
+    devolucaoRetornoConfirmadoEm: Date | null
+    devolucaoRepasseCongelado: boolean
+    devolucaoRepasseCancelado: boolean
+    valorEstornoDevolucao: runtime.Decimal | null
+    referenciaEstornoDevolucao: string | null
+    devolucaoObservacaoComprador: string | null
     criadoEm: Date
     atualizadoEm: Date
   }, ExtArgs["result"]["subpedido"]>
@@ -2508,6 +3156,17 @@ export interface SubpedidoFieldRefs {
   readonly dataLimitePostagem: Prisma.FieldRef<"Subpedido", 'DateTime'>
   readonly dataPostagem: Prisma.FieldRef<"Subpedido", 'DateTime'>
   readonly dataEntrega: Prisma.FieldRef<"Subpedido", 'DateTime'>
+  readonly devolucaoStatus: Prisma.FieldRef<"Subpedido", 'StatusDevolucaoCdc'>
+  readonly devolucaoSolicitadaEm: Prisma.FieldRef<"Subpedido", 'DateTime'>
+  readonly codigoPostagemReversa: Prisma.FieldRef<"Subpedido", 'String'>
+  readonly prazoPostagemReversaEm: Prisma.FieldRef<"Subpedido", 'DateTime'>
+  readonly codigoRastreioReverso: Prisma.FieldRef<"Subpedido", 'String'>
+  readonly devolucaoRetornoConfirmadoEm: Prisma.FieldRef<"Subpedido", 'DateTime'>
+  readonly devolucaoRepasseCongelado: Prisma.FieldRef<"Subpedido", 'Boolean'>
+  readonly devolucaoRepasseCancelado: Prisma.FieldRef<"Subpedido", 'Boolean'>
+  readonly valorEstornoDevolucao: Prisma.FieldRef<"Subpedido", 'Decimal'>
+  readonly referenciaEstornoDevolucao: Prisma.FieldRef<"Subpedido", 'String'>
+  readonly devolucaoObservacaoComprador: Prisma.FieldRef<"Subpedido", 'String'>
   readonly criadoEm: Prisma.FieldRef<"Subpedido", 'DateTime'>
   readonly atualizadoEm: Prisma.FieldRef<"Subpedido", 'DateTime'>
 }

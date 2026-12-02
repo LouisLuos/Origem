@@ -7,6 +7,7 @@ import Link from 'next/link'
 import { Navigate } from '@/components/Navigate'
 import { AddressBook } from '@/components/AddressBook'
 import { ArtisanOnboardingForm } from '@/components/ArtisanOnboardingForm'
+import { DevolucaoArrependimentoSection } from '@/components/DevolucaoArrependimentoSection'
 import { DisputaAvariaSection } from '@/components/DisputaAvariaSection'
 import { Button, ButtonLink, Container, Input, currency } from '@/design-system'
 import { useAuth } from '@/context/AuthContext'
@@ -155,6 +156,10 @@ export function Account() {
               )}
             </form>
           </aside>
+        </div>
+
+        <div className="pt-10">
+          <DevolucaoArrependimentoSection />
         </div>
 
         <div className="pt-10">

@@ -2436,6 +2436,17 @@ export const SubpedidoScalarFieldEnum = {
   dataLimitePostagem: 'dataLimitePostagem',
   dataPostagem: 'dataPostagem',
   dataEntrega: 'dataEntrega',
+  devolucaoStatus: 'devolucaoStatus',
+  devolucaoSolicitadaEm: 'devolucaoSolicitadaEm',
+  codigoPostagemReversa: 'codigoPostagemReversa',
+  prazoPostagemReversaEm: 'prazoPostagemReversaEm',
+  codigoRastreioReverso: 'codigoRastreioReverso',
+  devolucaoRetornoConfirmadoEm: 'devolucaoRetornoConfirmadoEm',
+  devolucaoRepasseCongelado: 'devolucaoRepasseCongelado',
+  devolucaoRepasseCancelado: 'devolucaoRepasseCancelado',
+  valorEstornoDevolucao: 'valorEstornoDevolucao',
+  referenciaEstornoDevolucao: 'referenciaEstornoDevolucao',
+  devolucaoObservacaoComprador: 'devolucaoObservacaoComprador',
   criadoEm: 'criadoEm',
   atualizadoEm: 'atualizadoEm'
 } as const
@@ -2806,6 +2817,20 @@ export type EnumStatusRepasseCustodiaFieldRefInput<$PrismaModel> = FieldRefInput
  * Reference to a field of type 'StatusRepasseCustodia[]'
  */
 export type ListEnumStatusRepasseCustodiaFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StatusRepasseCustodia[]'>
+    
+
+
+/**
+ * Reference to a field of type 'StatusDevolucaoCdc'
+ */
+export type EnumStatusDevolucaoCdcFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StatusDevolucaoCdc'>
+    
+
+
+/**
+ * Reference to a field of type 'StatusDevolucaoCdc[]'
+ */
+export type ListEnumStatusDevolucaoCdcFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StatusDevolucaoCdc[]'>
     
 
 
