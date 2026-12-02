@@ -27,6 +27,12 @@ export function createDisputaRoutes(deps?: DisputaRoutesDeps): Router {
   router.get('/subpedidos-elegiveis', authenticate, controller.listarSubpedidosElegiveis);
   router.get('/', authenticate, controller.listarMinhas);
   router.post('/', authenticate, controller.abrir);
+
+  // Administrador: listagem global e arbitragem de laudo/estorno (T-DIS-03)
+  router.get('/admin/todas', authenticate, controller.listarTodasAdmin);
+  router.post('/:disputaId/arbitragem', authenticate, controller.arbitrar);
+
+  // Visualização detalhada de uma disputa (comprador titular ou administrador)
   router.get('/:disputaId', authenticate, controller.buscarPorId);
 
   return router;
