@@ -204,6 +204,7 @@ export type AtelieWhereInput = {
   pecas?: Prisma.PecaListRelationFilter
   subpedidos?: Prisma.SubpedidoListRelationFilter
   logsNotificacoes?: Prisma.LogNotificacaoListRelationFilter
+  repassesPix?: Prisma.RepassePixListRelationFilter
 }
 
 export type AtelieOrderByWithRelationInput = {
@@ -220,6 +221,7 @@ export type AtelieOrderByWithRelationInput = {
   pecas?: Prisma.PecaOrderByRelationAggregateInput
   subpedidos?: Prisma.SubpedidoOrderByRelationAggregateInput
   logsNotificacoes?: Prisma.LogNotificacaoOrderByRelationAggregateInput
+  repassesPix?: Prisma.RepassePixOrderByRelationAggregateInput
 }
 
 export type AtelieWhereUniqueInput = Prisma.AtLeast<{
@@ -239,6 +241,7 @@ export type AtelieWhereUniqueInput = Prisma.AtLeast<{
   pecas?: Prisma.PecaListRelationFilter
   subpedidos?: Prisma.SubpedidoListRelationFilter
   logsNotificacoes?: Prisma.LogNotificacaoListRelationFilter
+  repassesPix?: Prisma.RepassePixListRelationFilter
 }, "id" | "artesaoId">
 
 export type AtelieOrderByWithAggregationInput = {
@@ -280,6 +283,7 @@ export type AtelieCreateInput = {
   pecas?: Prisma.PecaCreateNestedManyWithoutAtelieInput
   subpedidos?: Prisma.SubpedidoCreateNestedManyWithoutAtelieInput
   logsNotificacoes?: Prisma.LogNotificacaoCreateNestedManyWithoutAtelieInput
+  repassesPix?: Prisma.RepassePixCreateNestedManyWithoutAtelieInput
 }
 
 export type AtelieUncheckedCreateInput = {
@@ -295,6 +299,7 @@ export type AtelieUncheckedCreateInput = {
   pecas?: Prisma.PecaUncheckedCreateNestedManyWithoutAtelieInput
   subpedidos?: Prisma.SubpedidoUncheckedCreateNestedManyWithoutAtelieInput
   logsNotificacoes?: Prisma.LogNotificacaoUncheckedCreateNestedManyWithoutAtelieInput
+  repassesPix?: Prisma.RepassePixUncheckedCreateNestedManyWithoutAtelieInput
 }
 
 export type AtelieUpdateInput = {
@@ -310,6 +315,7 @@ export type AtelieUpdateInput = {
   pecas?: Prisma.PecaUpdateManyWithoutAtelieNestedInput
   subpedidos?: Prisma.SubpedidoUpdateManyWithoutAtelieNestedInput
   logsNotificacoes?: Prisma.LogNotificacaoUpdateManyWithoutAtelieNestedInput
+  repassesPix?: Prisma.RepassePixUpdateManyWithoutAtelieNestedInput
 }
 
 export type AtelieUncheckedUpdateInput = {
@@ -325,6 +331,7 @@ export type AtelieUncheckedUpdateInput = {
   pecas?: Prisma.PecaUncheckedUpdateManyWithoutAtelieNestedInput
   subpedidos?: Prisma.SubpedidoUncheckedUpdateManyWithoutAtelieNestedInput
   logsNotificacoes?: Prisma.LogNotificacaoUncheckedUpdateManyWithoutAtelieNestedInput
+  repassesPix?: Prisma.RepassePixUncheckedUpdateManyWithoutAtelieNestedInput
 }
 
 export type AtelieCreateManyInput = {
@@ -502,6 +509,20 @@ export type AtelieUpdateOneRequiredWithoutSubpedidosNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.AtelieUpdateToOneWithWhereWithoutSubpedidosInput, Prisma.AtelieUpdateWithoutSubpedidosInput>, Prisma.AtelieUncheckedUpdateWithoutSubpedidosInput>
 }
 
+export type AtelieCreateNestedOneWithoutRepassesPixInput = {
+  create?: Prisma.XOR<Prisma.AtelieCreateWithoutRepassesPixInput, Prisma.AtelieUncheckedCreateWithoutRepassesPixInput>
+  connectOrCreate?: Prisma.AtelieCreateOrConnectWithoutRepassesPixInput
+  connect?: Prisma.AtelieWhereUniqueInput
+}
+
+export type AtelieUpdateOneRequiredWithoutRepassesPixNestedInput = {
+  create?: Prisma.XOR<Prisma.AtelieCreateWithoutRepassesPixInput, Prisma.AtelieUncheckedCreateWithoutRepassesPixInput>
+  connectOrCreate?: Prisma.AtelieCreateOrConnectWithoutRepassesPixInput
+  upsert?: Prisma.AtelieUpsertWithoutRepassesPixInput
+  connect?: Prisma.AtelieWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AtelieUpdateToOneWithWhereWithoutRepassesPixInput, Prisma.AtelieUpdateWithoutRepassesPixInput>, Prisma.AtelieUncheckedUpdateWithoutRepassesPixInput>
+}
+
 export type AtelieCreateWithoutArtesaoInput = {
   id?: string
   nomeComercial: string
@@ -514,6 +535,7 @@ export type AtelieCreateWithoutArtesaoInput = {
   pecas?: Prisma.PecaCreateNestedManyWithoutAtelieInput
   subpedidos?: Prisma.SubpedidoCreateNestedManyWithoutAtelieInput
   logsNotificacoes?: Prisma.LogNotificacaoCreateNestedManyWithoutAtelieInput
+  repassesPix?: Prisma.RepassePixCreateNestedManyWithoutAtelieInput
 }
 
 export type AtelieUncheckedCreateWithoutArtesaoInput = {
@@ -528,6 +550,7 @@ export type AtelieUncheckedCreateWithoutArtesaoInput = {
   pecas?: Prisma.PecaUncheckedCreateNestedManyWithoutAtelieInput
   subpedidos?: Prisma.SubpedidoUncheckedCreateNestedManyWithoutAtelieInput
   logsNotificacoes?: Prisma.LogNotificacaoUncheckedCreateNestedManyWithoutAtelieInput
+  repassesPix?: Prisma.RepassePixUncheckedCreateNestedManyWithoutAtelieInput
 }
 
 export type AtelieCreateOrConnectWithoutArtesaoInput = {
@@ -558,6 +581,7 @@ export type AtelieUpdateWithoutArtesaoInput = {
   pecas?: Prisma.PecaUpdateManyWithoutAtelieNestedInput
   subpedidos?: Prisma.SubpedidoUpdateManyWithoutAtelieNestedInput
   logsNotificacoes?: Prisma.LogNotificacaoUpdateManyWithoutAtelieNestedInput
+  repassesPix?: Prisma.RepassePixUpdateManyWithoutAtelieNestedInput
 }
 
 export type AtelieUncheckedUpdateWithoutArtesaoInput = {
@@ -572,6 +596,7 @@ export type AtelieUncheckedUpdateWithoutArtesaoInput = {
   pecas?: Prisma.PecaUncheckedUpdateManyWithoutAtelieNestedInput
   subpedidos?: Prisma.SubpedidoUncheckedUpdateManyWithoutAtelieNestedInput
   logsNotificacoes?: Prisma.LogNotificacaoUncheckedUpdateManyWithoutAtelieNestedInput
+  repassesPix?: Prisma.RepassePixUncheckedUpdateManyWithoutAtelieNestedInput
 }
 
 export type AtelieCreateWithoutCuradoresInput = {
@@ -586,6 +611,7 @@ export type AtelieCreateWithoutCuradoresInput = {
   pecas?: Prisma.PecaCreateNestedManyWithoutAtelieInput
   subpedidos?: Prisma.SubpedidoCreateNestedManyWithoutAtelieInput
   logsNotificacoes?: Prisma.LogNotificacaoCreateNestedManyWithoutAtelieInput
+  repassesPix?: Prisma.RepassePixCreateNestedManyWithoutAtelieInput
 }
 
 export type AtelieUncheckedCreateWithoutCuradoresInput = {
@@ -600,6 +626,7 @@ export type AtelieUncheckedCreateWithoutCuradoresInput = {
   pecas?: Prisma.PecaUncheckedCreateNestedManyWithoutAtelieInput
   subpedidos?: Prisma.SubpedidoUncheckedCreateNestedManyWithoutAtelieInput
   logsNotificacoes?: Prisma.LogNotificacaoUncheckedCreateNestedManyWithoutAtelieInput
+  repassesPix?: Prisma.RepassePixUncheckedCreateNestedManyWithoutAtelieInput
 }
 
 export type AtelieCreateOrConnectWithoutCuradoresInput = {
@@ -630,6 +657,7 @@ export type AtelieUpdateWithoutCuradoresInput = {
   pecas?: Prisma.PecaUpdateManyWithoutAtelieNestedInput
   subpedidos?: Prisma.SubpedidoUpdateManyWithoutAtelieNestedInput
   logsNotificacoes?: Prisma.LogNotificacaoUpdateManyWithoutAtelieNestedInput
+  repassesPix?: Prisma.RepassePixUpdateManyWithoutAtelieNestedInput
 }
 
 export type AtelieUncheckedUpdateWithoutCuradoresInput = {
@@ -644,6 +672,7 @@ export type AtelieUncheckedUpdateWithoutCuradoresInput = {
   pecas?: Prisma.PecaUncheckedUpdateManyWithoutAtelieNestedInput
   subpedidos?: Prisma.SubpedidoUncheckedUpdateManyWithoutAtelieNestedInput
   logsNotificacoes?: Prisma.LogNotificacaoUncheckedUpdateManyWithoutAtelieNestedInput
+  repassesPix?: Prisma.RepassePixUncheckedUpdateManyWithoutAtelieNestedInput
 }
 
 export type AtelieCreateWithoutEnderecoInput = {
@@ -658,6 +687,7 @@ export type AtelieCreateWithoutEnderecoInput = {
   pecas?: Prisma.PecaCreateNestedManyWithoutAtelieInput
   subpedidos?: Prisma.SubpedidoCreateNestedManyWithoutAtelieInput
   logsNotificacoes?: Prisma.LogNotificacaoCreateNestedManyWithoutAtelieInput
+  repassesPix?: Prisma.RepassePixCreateNestedManyWithoutAtelieInput
 }
 
 export type AtelieUncheckedCreateWithoutEnderecoInput = {
@@ -672,6 +702,7 @@ export type AtelieUncheckedCreateWithoutEnderecoInput = {
   pecas?: Prisma.PecaUncheckedCreateNestedManyWithoutAtelieInput
   subpedidos?: Prisma.SubpedidoUncheckedCreateNestedManyWithoutAtelieInput
   logsNotificacoes?: Prisma.LogNotificacaoUncheckedCreateNestedManyWithoutAtelieInput
+  repassesPix?: Prisma.RepassePixUncheckedCreateNestedManyWithoutAtelieInput
 }
 
 export type AtelieCreateOrConnectWithoutEnderecoInput = {
@@ -702,6 +733,7 @@ export type AtelieUpdateWithoutEnderecoInput = {
   pecas?: Prisma.PecaUpdateManyWithoutAtelieNestedInput
   subpedidos?: Prisma.SubpedidoUpdateManyWithoutAtelieNestedInput
   logsNotificacoes?: Prisma.LogNotificacaoUpdateManyWithoutAtelieNestedInput
+  repassesPix?: Prisma.RepassePixUpdateManyWithoutAtelieNestedInput
 }
 
 export type AtelieUncheckedUpdateWithoutEnderecoInput = {
@@ -716,6 +748,7 @@ export type AtelieUncheckedUpdateWithoutEnderecoInput = {
   pecas?: Prisma.PecaUncheckedUpdateManyWithoutAtelieNestedInput
   subpedidos?: Prisma.SubpedidoUncheckedUpdateManyWithoutAtelieNestedInput
   logsNotificacoes?: Prisma.LogNotificacaoUncheckedUpdateManyWithoutAtelieNestedInput
+  repassesPix?: Prisma.RepassePixUncheckedUpdateManyWithoutAtelieNestedInput
 }
 
 export type AtelieCreateWithoutPecasInput = {
@@ -730,6 +763,7 @@ export type AtelieCreateWithoutPecasInput = {
   curadores?: Prisma.AtelieCuradorCreateNestedManyWithoutAtelieInput
   subpedidos?: Prisma.SubpedidoCreateNestedManyWithoutAtelieInput
   logsNotificacoes?: Prisma.LogNotificacaoCreateNestedManyWithoutAtelieInput
+  repassesPix?: Prisma.RepassePixCreateNestedManyWithoutAtelieInput
 }
 
 export type AtelieUncheckedCreateWithoutPecasInput = {
@@ -744,6 +778,7 @@ export type AtelieUncheckedCreateWithoutPecasInput = {
   curadores?: Prisma.AtelieCuradorUncheckedCreateNestedManyWithoutAtelieInput
   subpedidos?: Prisma.SubpedidoUncheckedCreateNestedManyWithoutAtelieInput
   logsNotificacoes?: Prisma.LogNotificacaoUncheckedCreateNestedManyWithoutAtelieInput
+  repassesPix?: Prisma.RepassePixUncheckedCreateNestedManyWithoutAtelieInput
 }
 
 export type AtelieCreateOrConnectWithoutPecasInput = {
@@ -774,6 +809,7 @@ export type AtelieUpdateWithoutPecasInput = {
   curadores?: Prisma.AtelieCuradorUpdateManyWithoutAtelieNestedInput
   subpedidos?: Prisma.SubpedidoUpdateManyWithoutAtelieNestedInput
   logsNotificacoes?: Prisma.LogNotificacaoUpdateManyWithoutAtelieNestedInput
+  repassesPix?: Prisma.RepassePixUpdateManyWithoutAtelieNestedInput
 }
 
 export type AtelieUncheckedUpdateWithoutPecasInput = {
@@ -788,6 +824,7 @@ export type AtelieUncheckedUpdateWithoutPecasInput = {
   curadores?: Prisma.AtelieCuradorUncheckedUpdateManyWithoutAtelieNestedInput
   subpedidos?: Prisma.SubpedidoUncheckedUpdateManyWithoutAtelieNestedInput
   logsNotificacoes?: Prisma.LogNotificacaoUncheckedUpdateManyWithoutAtelieNestedInput
+  repassesPix?: Prisma.RepassePixUncheckedUpdateManyWithoutAtelieNestedInput
 }
 
 export type AtelieCreateWithoutLogsNotificacoesInput = {
@@ -802,6 +839,7 @@ export type AtelieCreateWithoutLogsNotificacoesInput = {
   curadores?: Prisma.AtelieCuradorCreateNestedManyWithoutAtelieInput
   pecas?: Prisma.PecaCreateNestedManyWithoutAtelieInput
   subpedidos?: Prisma.SubpedidoCreateNestedManyWithoutAtelieInput
+  repassesPix?: Prisma.RepassePixCreateNestedManyWithoutAtelieInput
 }
 
 export type AtelieUncheckedCreateWithoutLogsNotificacoesInput = {
@@ -816,6 +854,7 @@ export type AtelieUncheckedCreateWithoutLogsNotificacoesInput = {
   curadores?: Prisma.AtelieCuradorUncheckedCreateNestedManyWithoutAtelieInput
   pecas?: Prisma.PecaUncheckedCreateNestedManyWithoutAtelieInput
   subpedidos?: Prisma.SubpedidoUncheckedCreateNestedManyWithoutAtelieInput
+  repassesPix?: Prisma.RepassePixUncheckedCreateNestedManyWithoutAtelieInput
 }
 
 export type AtelieCreateOrConnectWithoutLogsNotificacoesInput = {
@@ -846,6 +885,7 @@ export type AtelieUpdateWithoutLogsNotificacoesInput = {
   curadores?: Prisma.AtelieCuradorUpdateManyWithoutAtelieNestedInput
   pecas?: Prisma.PecaUpdateManyWithoutAtelieNestedInput
   subpedidos?: Prisma.SubpedidoUpdateManyWithoutAtelieNestedInput
+  repassesPix?: Prisma.RepassePixUpdateManyWithoutAtelieNestedInput
 }
 
 export type AtelieUncheckedUpdateWithoutLogsNotificacoesInput = {
@@ -860,6 +900,7 @@ export type AtelieUncheckedUpdateWithoutLogsNotificacoesInput = {
   curadores?: Prisma.AtelieCuradorUncheckedUpdateManyWithoutAtelieNestedInput
   pecas?: Prisma.PecaUncheckedUpdateManyWithoutAtelieNestedInput
   subpedidos?: Prisma.SubpedidoUncheckedUpdateManyWithoutAtelieNestedInput
+  repassesPix?: Prisma.RepassePixUncheckedUpdateManyWithoutAtelieNestedInput
 }
 
 export type AtelieCreateWithoutSubpedidosInput = {
@@ -874,6 +915,7 @@ export type AtelieCreateWithoutSubpedidosInput = {
   curadores?: Prisma.AtelieCuradorCreateNestedManyWithoutAtelieInput
   pecas?: Prisma.PecaCreateNestedManyWithoutAtelieInput
   logsNotificacoes?: Prisma.LogNotificacaoCreateNestedManyWithoutAtelieInput
+  repassesPix?: Prisma.RepassePixCreateNestedManyWithoutAtelieInput
 }
 
 export type AtelieUncheckedCreateWithoutSubpedidosInput = {
@@ -888,6 +930,7 @@ export type AtelieUncheckedCreateWithoutSubpedidosInput = {
   curadores?: Prisma.AtelieCuradorUncheckedCreateNestedManyWithoutAtelieInput
   pecas?: Prisma.PecaUncheckedCreateNestedManyWithoutAtelieInput
   logsNotificacoes?: Prisma.LogNotificacaoUncheckedCreateNestedManyWithoutAtelieInput
+  repassesPix?: Prisma.RepassePixUncheckedCreateNestedManyWithoutAtelieInput
 }
 
 export type AtelieCreateOrConnectWithoutSubpedidosInput = {
@@ -918,6 +961,7 @@ export type AtelieUpdateWithoutSubpedidosInput = {
   curadores?: Prisma.AtelieCuradorUpdateManyWithoutAtelieNestedInput
   pecas?: Prisma.PecaUpdateManyWithoutAtelieNestedInput
   logsNotificacoes?: Prisma.LogNotificacaoUpdateManyWithoutAtelieNestedInput
+  repassesPix?: Prisma.RepassePixUpdateManyWithoutAtelieNestedInput
 }
 
 export type AtelieUncheckedUpdateWithoutSubpedidosInput = {
@@ -932,6 +976,83 @@ export type AtelieUncheckedUpdateWithoutSubpedidosInput = {
   curadores?: Prisma.AtelieCuradorUncheckedUpdateManyWithoutAtelieNestedInput
   pecas?: Prisma.PecaUncheckedUpdateManyWithoutAtelieNestedInput
   logsNotificacoes?: Prisma.LogNotificacaoUncheckedUpdateManyWithoutAtelieNestedInput
+  repassesPix?: Prisma.RepassePixUncheckedUpdateManyWithoutAtelieNestedInput
+}
+
+export type AtelieCreateWithoutRepassesPixInput = {
+  id?: string
+  nomeComercial: string
+  poloCultural: string
+  status?: string
+  criadoEm?: Date | string
+  atualizadoEm?: Date | string
+  artesao: Prisma.ArtesaoCreateNestedOneWithoutAtelieInput
+  endereco?: Prisma.EnderecoCreateNestedOneWithoutAtelieInput
+  curadores?: Prisma.AtelieCuradorCreateNestedManyWithoutAtelieInput
+  pecas?: Prisma.PecaCreateNestedManyWithoutAtelieInput
+  subpedidos?: Prisma.SubpedidoCreateNestedManyWithoutAtelieInput
+  logsNotificacoes?: Prisma.LogNotificacaoCreateNestedManyWithoutAtelieInput
+}
+
+export type AtelieUncheckedCreateWithoutRepassesPixInput = {
+  id?: string
+  artesaoId: string
+  nomeComercial: string
+  poloCultural: string
+  status?: string
+  criadoEm?: Date | string
+  atualizadoEm?: Date | string
+  endereco?: Prisma.EnderecoUncheckedCreateNestedOneWithoutAtelieInput
+  curadores?: Prisma.AtelieCuradorUncheckedCreateNestedManyWithoutAtelieInput
+  pecas?: Prisma.PecaUncheckedCreateNestedManyWithoutAtelieInput
+  subpedidos?: Prisma.SubpedidoUncheckedCreateNestedManyWithoutAtelieInput
+  logsNotificacoes?: Prisma.LogNotificacaoUncheckedCreateNestedManyWithoutAtelieInput
+}
+
+export type AtelieCreateOrConnectWithoutRepassesPixInput = {
+  where: Prisma.AtelieWhereUniqueInput
+  create: Prisma.XOR<Prisma.AtelieCreateWithoutRepassesPixInput, Prisma.AtelieUncheckedCreateWithoutRepassesPixInput>
+}
+
+export type AtelieUpsertWithoutRepassesPixInput = {
+  update: Prisma.XOR<Prisma.AtelieUpdateWithoutRepassesPixInput, Prisma.AtelieUncheckedUpdateWithoutRepassesPixInput>
+  create: Prisma.XOR<Prisma.AtelieCreateWithoutRepassesPixInput, Prisma.AtelieUncheckedCreateWithoutRepassesPixInput>
+  where?: Prisma.AtelieWhereInput
+}
+
+export type AtelieUpdateToOneWithWhereWithoutRepassesPixInput = {
+  where?: Prisma.AtelieWhereInput
+  data: Prisma.XOR<Prisma.AtelieUpdateWithoutRepassesPixInput, Prisma.AtelieUncheckedUpdateWithoutRepassesPixInput>
+}
+
+export type AtelieUpdateWithoutRepassesPixInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  nomeComercial?: Prisma.StringFieldUpdateOperationsInput | string
+  poloCultural?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  atualizadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  artesao?: Prisma.ArtesaoUpdateOneRequiredWithoutAtelieNestedInput
+  endereco?: Prisma.EnderecoUpdateOneWithoutAtelieNestedInput
+  curadores?: Prisma.AtelieCuradorUpdateManyWithoutAtelieNestedInput
+  pecas?: Prisma.PecaUpdateManyWithoutAtelieNestedInput
+  subpedidos?: Prisma.SubpedidoUpdateManyWithoutAtelieNestedInput
+  logsNotificacoes?: Prisma.LogNotificacaoUpdateManyWithoutAtelieNestedInput
+}
+
+export type AtelieUncheckedUpdateWithoutRepassesPixInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  artesaoId?: Prisma.StringFieldUpdateOperationsInput | string
+  nomeComercial?: Prisma.StringFieldUpdateOperationsInput | string
+  poloCultural?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  atualizadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endereco?: Prisma.EnderecoUncheckedUpdateOneWithoutAtelieNestedInput
+  curadores?: Prisma.AtelieCuradorUncheckedUpdateManyWithoutAtelieNestedInput
+  pecas?: Prisma.PecaUncheckedUpdateManyWithoutAtelieNestedInput
+  subpedidos?: Prisma.SubpedidoUncheckedUpdateManyWithoutAtelieNestedInput
+  logsNotificacoes?: Prisma.LogNotificacaoUncheckedUpdateManyWithoutAtelieNestedInput
 }
 
 
@@ -944,6 +1065,7 @@ export type AtelieCountOutputType = {
   pecas: number
   subpedidos: number
   logsNotificacoes: number
+  repassesPix: number
 }
 
 export type AtelieCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -951,6 +1073,7 @@ export type AtelieCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions
   pecas?: boolean | AtelieCountOutputTypeCountPecasArgs
   subpedidos?: boolean | AtelieCountOutputTypeCountSubpedidosArgs
   logsNotificacoes?: boolean | AtelieCountOutputTypeCountLogsNotificacoesArgs
+  repassesPix?: boolean | AtelieCountOutputTypeCountRepassesPixArgs
 }
 
 /**
@@ -991,6 +1114,13 @@ export type AtelieCountOutputTypeCountLogsNotificacoesArgs<ExtArgs extends runti
   where?: Prisma.LogNotificacaoWhereInput
 }
 
+/**
+ * AtelieCountOutputType without action
+ */
+export type AtelieCountOutputTypeCountRepassesPixArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RepassePixWhereInput
+}
+
 
 export type AtelieSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1006,6 +1136,7 @@ export type AtelieSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   pecas?: boolean | Prisma.Atelie$pecasArgs<ExtArgs>
   subpedidos?: boolean | Prisma.Atelie$subpedidosArgs<ExtArgs>
   logsNotificacoes?: boolean | Prisma.Atelie$logsNotificacoesArgs<ExtArgs>
+  repassesPix?: boolean | Prisma.Atelie$repassesPixArgs<ExtArgs>
   _count?: boolean | Prisma.AtelieCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["atelie"]>
 
@@ -1049,6 +1180,7 @@ export type AtelieInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   pecas?: boolean | Prisma.Atelie$pecasArgs<ExtArgs>
   subpedidos?: boolean | Prisma.Atelie$subpedidosArgs<ExtArgs>
   logsNotificacoes?: boolean | Prisma.Atelie$logsNotificacoesArgs<ExtArgs>
+  repassesPix?: boolean | Prisma.Atelie$repassesPixArgs<ExtArgs>
   _count?: boolean | Prisma.AtelieCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type AtelieIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1067,6 +1199,7 @@ export type $AteliePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     pecas: Prisma.$PecaPayload<ExtArgs>[]
     subpedidos: Prisma.$SubpedidoPayload<ExtArgs>[]
     logsNotificacoes: Prisma.$LogNotificacaoPayload<ExtArgs>[]
+    repassesPix: Prisma.$RepassePixPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1476,6 +1609,7 @@ export interface Prisma__AtelieClient<T, Null = never, ExtArgs extends runtime.T
   pecas<T extends Prisma.Atelie$pecasArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Atelie$pecasArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PecaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   subpedidos<T extends Prisma.Atelie$subpedidosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Atelie$subpedidosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SubpedidoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   logsNotificacoes<T extends Prisma.Atelie$logsNotificacoesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Atelie$logsNotificacoesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LogNotificacaoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  repassesPix<T extends Prisma.Atelie$repassesPixArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Atelie$repassesPixArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RepassePixPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2025,6 +2159,30 @@ export type Atelie$logsNotificacoesArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   distinct?: Prisma.LogNotificacaoScalarFieldEnum | Prisma.LogNotificacaoScalarFieldEnum[]
+}
+
+/**
+ * Atelie.repassesPix
+ */
+export type Atelie$repassesPixArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RepassePix
+   */
+  select?: Prisma.RepassePixSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RepassePix
+   */
+  omit?: Prisma.RepassePixOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RepassePixInclude<ExtArgs> | null
+  where?: Prisma.RepassePixWhereInput
+  orderBy?: Prisma.RepassePixOrderByWithRelationInput | Prisma.RepassePixOrderByWithRelationInput[]
+  cursor?: Prisma.RepassePixWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RepassePixScalarFieldEnum | Prisma.RepassePixScalarFieldEnum[]
 }
 
 /**

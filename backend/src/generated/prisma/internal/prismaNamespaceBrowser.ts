@@ -71,6 +71,7 @@ export const ModelName = {
   OutboxEventoNotificacao: 'OutboxEventoNotificacao',
   Subpedido: 'Subpedido',
   ItemSubpedido: 'ItemSubpedido',
+  RepassePix: 'RepassePix',
   Disputa: 'Disputa'
 } as const
 
@@ -421,6 +422,17 @@ export const SubpedidoScalarFieldEnum = {
   dataLimitePostagem: 'dataLimitePostagem',
   dataPostagem: 'dataPostagem',
   dataEntrega: 'dataEntrega',
+  devolucaoStatus: 'devolucaoStatus',
+  devolucaoSolicitadaEm: 'devolucaoSolicitadaEm',
+  codigoPostagemReversa: 'codigoPostagemReversa',
+  prazoPostagemReversaEm: 'prazoPostagemReversaEm',
+  codigoRastreioReverso: 'codigoRastreioReverso',
+  devolucaoRetornoConfirmadoEm: 'devolucaoRetornoConfirmadoEm',
+  devolucaoRepasseCongelado: 'devolucaoRepasseCongelado',
+  devolucaoRepasseCancelado: 'devolucaoRepasseCancelado',
+  valorEstornoDevolucao: 'valorEstornoDevolucao',
+  referenciaEstornoDevolucao: 'referenciaEstornoDevolucao',
+  devolucaoObservacaoComprador: 'devolucaoObservacaoComprador',
   criadoEm: 'criadoEm',
   atualizadoEm: 'atualizadoEm'
 } as const
@@ -441,6 +453,32 @@ export const ItemSubpedidoScalarFieldEnum = {
 } as const
 
 export type ItemSubpedidoScalarFieldEnum = (typeof ItemSubpedidoScalarFieldEnum)[keyof typeof ItemSubpedidoScalarFieldEnum]
+
+
+export const RepassePixScalarFieldEnum = {
+  id: 'id',
+  subpedidoId: 'subpedidoId',
+  atelieId: 'atelieId',
+  artesaoId: 'artesaoId',
+  valorBrutoPecas: 'valorBrutoPecas',
+  taxaComissaoPercentual: 'taxaComissaoPercentual',
+  valorComissaoPlataforma: 'valorComissaoPlataforma',
+  valorLiquidoArtesao: 'valorLiquidoArtesao',
+  tipoChavePixSnapshot: 'tipoChavePixSnapshot',
+  chavePixCriptografadaSnapshot: 'chavePixCriptografadaSnapshot',
+  status: 'status',
+  dataEntregaConfirmada: 'dataEntregaConfirmada',
+  dataPrevisaoLiberacao: 'dataPrevisaoLiberacao',
+  idempotencyKey: 'idempotencyKey',
+  codigoEndToEndBacen: 'codigoEndToEndBacen',
+  liquidadoEm: 'liquidadoEm',
+  motivoCongelamento: 'motivoCongelamento',
+  congeladoEm: 'congeladoEm',
+  criadoEm: 'criadoEm',
+  atualizadoEm: 'atualizadoEm'
+} as const
+
+export type RepassePixScalarFieldEnum = (typeof RepassePixScalarFieldEnum)[keyof typeof RepassePixScalarFieldEnum]
 
 
 export const DisputaScalarFieldEnum = {

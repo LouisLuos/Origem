@@ -417,6 +417,7 @@ export const ModelName = {
   OutboxEventoNotificacao: 'OutboxEventoNotificacao',
   Subpedido: 'Subpedido',
   ItemSubpedido: 'ItemSubpedido',
+  RepassePix: 'RepassePix',
   Disputa: 'Disputa'
 } as const
 
@@ -433,7 +434,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "usuario" | "artesao" | "atelie" | "atelieCurador" | "endereco" | "peca" | "fotoPeca" | "usuarioPapel" | "authLoginAttempt" | "recuperacaoSenha" | "auditoriaSeguranca" | "reservaGrupo" | "reserva" | "logNotificacao" | "pedido" | "pagamento" | "webhookPagamento" | "outboxEventoNotificacao" | "subpedido" | "itemSubpedido" | "disputa"
+    modelProps: "usuario" | "artesao" | "atelie" | "atelieCurador" | "endereco" | "peca" | "fotoPeca" | "usuarioPapel" | "authLoginAttempt" | "recuperacaoSenha" | "auditoriaSeguranca" | "reservaGrupo" | "reserva" | "logNotificacao" | "pedido" | "pagamento" | "webhookPagamento" | "outboxEventoNotificacao" | "subpedido" | "itemSubpedido" | "repassePix" | "disputa"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1917,6 +1918,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    RepassePix: {
+      payload: Prisma.$RepassePixPayload<ExtArgs>
+      fields: Prisma.RepassePixFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.RepassePixFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RepassePixPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.RepassePixFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RepassePixPayload>
+        }
+        findFirst: {
+          args: Prisma.RepassePixFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RepassePixPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.RepassePixFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RepassePixPayload>
+        }
+        findMany: {
+          args: Prisma.RepassePixFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RepassePixPayload>[]
+        }
+        create: {
+          args: Prisma.RepassePixCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RepassePixPayload>
+        }
+        createMany: {
+          args: Prisma.RepassePixCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.RepassePixCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RepassePixPayload>[]
+        }
+        delete: {
+          args: Prisma.RepassePixDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RepassePixPayload>
+        }
+        update: {
+          args: Prisma.RepassePixUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RepassePixPayload>
+        }
+        deleteMany: {
+          args: Prisma.RepassePixDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.RepassePixUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.RepassePixUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RepassePixPayload>[]
+        }
+        upsert: {
+          args: Prisma.RepassePixUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RepassePixPayload>
+        }
+        aggregate: {
+          args: Prisma.RepassePixAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRepassePix>
+        }
+        groupBy: {
+          args: Prisma.RepassePixGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RepassePixGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.RepassePixCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RepassePixCountAggregateOutputType> | number
+        }
+      }
+    }
     Disputa: {
       payload: Prisma.$DisputaPayload<ExtArgs>
       fields: Prisma.DisputaFieldRefs
@@ -2361,6 +2436,17 @@ export const SubpedidoScalarFieldEnum = {
   dataLimitePostagem: 'dataLimitePostagem',
   dataPostagem: 'dataPostagem',
   dataEntrega: 'dataEntrega',
+  devolucaoStatus: 'devolucaoStatus',
+  devolucaoSolicitadaEm: 'devolucaoSolicitadaEm',
+  codigoPostagemReversa: 'codigoPostagemReversa',
+  prazoPostagemReversaEm: 'prazoPostagemReversaEm',
+  codigoRastreioReverso: 'codigoRastreioReverso',
+  devolucaoRetornoConfirmadoEm: 'devolucaoRetornoConfirmadoEm',
+  devolucaoRepasseCongelado: 'devolucaoRepasseCongelado',
+  devolucaoRepasseCancelado: 'devolucaoRepasseCancelado',
+  valorEstornoDevolucao: 'valorEstornoDevolucao',
+  referenciaEstornoDevolucao: 'referenciaEstornoDevolucao',
+  devolucaoObservacaoComprador: 'devolucaoObservacaoComprador',
   criadoEm: 'criadoEm',
   atualizadoEm: 'atualizadoEm'
 } as const
@@ -2381,6 +2467,32 @@ export const ItemSubpedidoScalarFieldEnum = {
 } as const
 
 export type ItemSubpedidoScalarFieldEnum = (typeof ItemSubpedidoScalarFieldEnum)[keyof typeof ItemSubpedidoScalarFieldEnum]
+
+
+export const RepassePixScalarFieldEnum = {
+  id: 'id',
+  subpedidoId: 'subpedidoId',
+  atelieId: 'atelieId',
+  artesaoId: 'artesaoId',
+  valorBrutoPecas: 'valorBrutoPecas',
+  taxaComissaoPercentual: 'taxaComissaoPercentual',
+  valorComissaoPlataforma: 'valorComissaoPlataforma',
+  valorLiquidoArtesao: 'valorLiquidoArtesao',
+  tipoChavePixSnapshot: 'tipoChavePixSnapshot',
+  chavePixCriptografadaSnapshot: 'chavePixCriptografadaSnapshot',
+  status: 'status',
+  dataEntregaConfirmada: 'dataEntregaConfirmada',
+  dataPrevisaoLiberacao: 'dataPrevisaoLiberacao',
+  idempotencyKey: 'idempotencyKey',
+  codigoEndToEndBacen: 'codigoEndToEndBacen',
+  liquidadoEm: 'liquidadoEm',
+  motivoCongelamento: 'motivoCongelamento',
+  congeladoEm: 'congeladoEm',
+  criadoEm: 'criadoEm',
+  atualizadoEm: 'atualizadoEm'
+} as const
+
+export type RepassePixScalarFieldEnum = (typeof RepassePixScalarFieldEnum)[keyof typeof RepassePixScalarFieldEnum]
 
 
 export const DisputaScalarFieldEnum = {
@@ -2709,6 +2821,34 @@ export type ListEnumStatusRepasseCustodiaFieldRefInput<$PrismaModel> = FieldRefI
 
 
 /**
+ * Reference to a field of type 'StatusDevolucaoCdc'
+ */
+export type EnumStatusDevolucaoCdcFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StatusDevolucaoCdc'>
+    
+
+
+/**
+ * Reference to a field of type 'StatusDevolucaoCdc[]'
+ */
+export type ListEnumStatusDevolucaoCdcFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StatusDevolucaoCdc[]'>
+    
+
+
+/**
+ * Reference to a field of type 'StatusRepassePix'
+ */
+export type EnumStatusRepassePixFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StatusRepassePix'>
+    
+
+
+/**
+ * Reference to a field of type 'StatusRepassePix[]'
+ */
+export type ListEnumStatusRepassePixFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StatusRepassePix[]'>
+    
+
+
+/**
  * Reference to a field of type 'StatusDisputa'
  */
 export type EnumStatusDisputaFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StatusDisputa'>
@@ -2906,6 +3046,7 @@ export type GlobalOmitConfig = {
   outboxEventoNotificacao?: Prisma.OutboxEventoNotificacaoOmit
   subpedido?: Prisma.SubpedidoOmit
   itemSubpedido?: Prisma.ItemSubpedidoOmit
+  repassePix?: Prisma.RepassePixOmit
   disputa?: Prisma.DisputaOmit
 }
 
