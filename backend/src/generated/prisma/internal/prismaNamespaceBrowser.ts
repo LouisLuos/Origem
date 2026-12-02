@@ -70,7 +70,8 @@ export const ModelName = {
   WebhookPagamento: 'WebhookPagamento',
   OutboxEventoNotificacao: 'OutboxEventoNotificacao',
   Subpedido: 'Subpedido',
-  ItemSubpedido: 'ItemSubpedido'
+  ItemSubpedido: 'ItemSubpedido',
+  Disputa: 'Disputa'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -415,6 +416,7 @@ export const SubpedidoScalarFieldEnum = {
   etiquetaValorSeguro: 'etiquetaValorSeguro',
   etiquetaEmitidaEm: 'etiquetaEmitidaEm',
   statusLogistico: 'statusLogistico',
+  statusRepasse: 'statusRepasse',
   codigoRastreio: 'codigoRastreio',
   dataLimitePostagem: 'dataLimitePostagem',
   dataPostagem: 'dataPostagem',
@@ -439,6 +441,32 @@ export const ItemSubpedidoScalarFieldEnum = {
 } as const
 
 export type ItemSubpedidoScalarFieldEnum = (typeof ItemSubpedidoScalarFieldEnum)[keyof typeof ItemSubpedidoScalarFieldEnum]
+
+
+export const DisputaScalarFieldEnum = {
+  id: 'id',
+  subpedidoId: 'subpedidoId',
+  compradorId: 'compradorId',
+  motivo: 'motivo',
+  descricao: 'descricao',
+  fotosEvidencia: 'fotosEvidencia',
+  status: 'status',
+  prazoLimiteHoras: 'prazoLimiteHoras',
+  abertaEm: 'abertaEm',
+  laudoAdministrativo: 'laudoAdministrativo',
+  embalagemAdequada: 'embalagemAdequada',
+  danoTransportadora: 'danoTransportadora',
+  arbitradaPorUsuarioId: 'arbitradaPorUsuarioId',
+  arbitradaEm: 'arbitradaEm',
+  valorReembolsoComprador: 'valorReembolsoComprador',
+  statusReembolsoGateway: 'statusReembolsoGateway',
+  referenciaEstornoGateway: 'referenciaEstornoGateway',
+  cobertoPorSeguroCarga: 'cobertoPorSeguroCarga',
+  criadoEm: 'criadoEm',
+  atualizadoEm: 'atualizadoEm'
+} as const
+
+export type DisputaScalarFieldEnum = (typeof DisputaScalarFieldEnum)[keyof typeof DisputaScalarFieldEnum]
 
 
 export const SortOrder = {

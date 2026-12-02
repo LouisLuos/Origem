@@ -150,3 +150,8 @@ export type Subpedido = Prisma.SubpedidoModel
  * Snapshot histórico imutável de cada peça pertencente a um subpedido (HU-12 Cenário 2).
  */
 export type ItemSubpedido = Prisma.ItemSubpedidoModel
+/**
+ * Model Disputa
+ * Registro de avaria em transporte (48h) e arbitragem administrativa de sinistro (HU-15 / TC14).
+ */
+export type Disputa = Prisma.DisputaModel
