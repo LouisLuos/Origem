@@ -57,7 +57,7 @@ export const atelierService = {
 
   async get(atelieId: string): Promise<AtelierDetails> {
     return apiRequest<AtelierDetails>(
-      `/atelies/${encodeURIComponent(atelieId)}`,
+      `/atelies/${encodeURIComponent(atelieId)}/dados`,
       {},
       'Não foi possível carregar os dados do ateliê.',
     )
@@ -65,7 +65,7 @@ export const atelierService = {
 
   async update(atelieId: string, payload: CreateAtelierPayload): Promise<AtelierDetails> {
     return apiRequest<AtelierDetails>(
-      `/atelies/${encodeURIComponent(atelieId)}`,
+      `/atelies/${encodeURIComponent(atelieId)}/dados`,
       { method: 'PATCH', body: JSON.stringify(payload) },
       'Não foi possível atualizar o ateliê.',
     )
