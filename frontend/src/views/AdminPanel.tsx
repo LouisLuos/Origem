@@ -2,8 +2,9 @@
 
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { Eye, EyeOff, LayoutDashboard, Package, ShoppingBag, Trash2, Users } from 'lucide-react'
+import { Eye, EyeOff, LayoutDashboard, Package, ShieldAlert, ShoppingBag, Trash2, Users } from 'lucide-react'
 import { Navigate } from '@/components/Navigate'
+import { AdminDisputasSection } from '@/components/AdminDisputasSection'
 import { Container, cn, currency } from '@/design-system'
 import { useAuth } from '@/context/AuthContext'
 import { ResourceGate } from '@/components/AsyncState'
@@ -14,13 +15,14 @@ import { useResource } from '@/hooks/useResource'
 import { authService } from '@/services/authService'
 import type { User } from '@/services/authService'
 
-type SectionId = 'overview' | 'users' | 'orders' | 'catalog'
+type SectionId = 'overview' | 'users' | 'orders' | 'catalog' | 'disputes'
 
 const sections: { id: SectionId; label: string; icon: typeof Users }[] = [
   { id: 'overview', label: 'Visão geral', icon: LayoutDashboard },
   { id: 'users', label: 'Usuários', icon: Users },
   { id: 'orders', label: 'Pedidos', icon: ShoppingBag },
   { id: 'catalog', label: 'Catálogo', icon: Package },
+  { id: 'disputes', label: 'Sinistros', icon: ShieldAlert },
 ]
 
 const roleLabels: Record<NonNullable<User['role']>, string> = {
@@ -239,6 +241,8 @@ export function AdminPanel() {
                   ))}
                 </Table>
               ))}
+
+            {section === 'disputes' && <AdminDisputasSection />}
 
             {actionError && (
               <p role="alert" className="pt-4 text-sm text-danger">
