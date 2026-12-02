@@ -11,7 +11,13 @@ import {
   unconfiguredPecaRepository,
   unconfiguredProcessadorImagemPeca,
 } from '../repositories/unconfiguredPecas.repository.js';
-import type { AtualizarEstoquePecaDados, CriarPecaDados } from '../validators/peca.validator.js';
+import {
+  PECA_DADOS_INVALIDOS_CODE,
+  type AtualizarEstoquePecaDados,
+  type AtualizarPecaDados,
+  type CriarPecaDados,
+  type FotoPecaValidada,
+} from '../validators/peca.validator.js';
 import { AppError } from '../utils/AppError.js';
 import { criarArmazenamentoFotosPeca } from '../config/fotosStorage.js';
 import { prismaPecaRepository } from '../repositories/prismaPeca.repository.js';
@@ -34,6 +40,8 @@ export interface PecaService {
     pecaId: string,
     dados: AtualizarEstoquePecaDados,
   ): Promise<PecaPersistida>;
+  /** Edita título, descrição, tipologia, preço, cubagem e fragilidade de uma peça do ateliê. */
+  atualizarDados(atelieId: string, pecaId: string, dados: AtualizarPecaDados): Promise<PecaPersistida>;
 }
 
 /**
@@ -61,31 +69,38 @@ export function createPecaService(deps?: PecaServiceDeps): PecaService {
     }
   }
 
-  return {
-    async criar(atelieId, dados) {
-      const otimizadas = [];
-      for (const foto of dados.fotos) {
-        otimizadas.push(
-          await processadorImagem.otimizar({ conteudo: foto.conteudo, tipoMime: foto.tipoMime }),
+  /** Otimiza todas as fotos antes de gravar qualquer uma; se um upload falhar, remove os anteriores. */
+  async function otimizarEArmazenar(
+    atelieId: string,
+    fotos: readonly FotoPecaValidada[],
+  ): Promise<ArquivoArmazenado[]> {
+    const otimizadas = [];
+    for (const foto of fotos) {
+      otimizadas.push(await processadorImagem.otimizar({ conteudo: foto.conteudo, tipoMime: foto.tipoMime }));
+    }
+
+    const armazenadas: ArquivoArmazenado[] = [];
+    try {
+      for (const imagem of otimizadas) {
+        armazenadas.push(
+          await armazenamento.salvar({
+            atelieId,
+            conteudo: imagem.conteudo,
+            tipoMime: imagem.tipoMime,
+            extensao: imagem.extensao,
+          }),
         );
       }
+    } catch (err) {
+      await removerSemPropagar(armazenadas);
+      throw err;
+    }
+    return armazenadas;
+  }
 
-      const armazenadas: ArquivoArmazenado[] = [];
-      try {
-        for (const imagem of otimizadas) {
-          armazenadas.push(
-            await armazenamento.salvar({
-              atelieId,
-              conteudo: imagem.conteudo,
-              tipoMime: imagem.tipoMime,
-              extensao: imagem.extensao,
-            }),
-          );
-        }
-      } catch (err) {
-        await removerSemPropagar(armazenadas);
-        throw err;
-      }
+  return {
+    async criar(atelieId, dados) {
+      const armazenadas = await otimizarEArmazenar(atelieId, dados.fotos);
 
       try {
         return await repository.criarComFotos({
@@ -140,6 +155,68 @@ export function createPecaService(deps?: PecaServiceDeps): PecaService {
       if (!atualizada) {
         throw new AppError('Peça não encontrada neste ateliê.', 404);
       }
+      return atualizada;
+    },
+
+    async atualizarDados(atelieId, pecaId, dados) {
+      if (!repository.atualizarDados || (dados.fotos && !repository.listarFotos)) {
+        throw new AppError(
+          "Persistência indisponível para 'PecaRepository.atualizarDados'.",
+          503,
+          FOTO_PECA_ERROR_CODES.PERSISTENCIA_INDISPONIVEL,
+        );
+      }
+      const { fotos, indiceFotoPrincipal, ...campos } = dados;
+      const naoEncontrada = () => new AppError('Peça não encontrada neste ateliê.', 404);
+
+      if (!fotos) {
+        const atualizada = await repository.atualizarDados({ atelieId, pecaId, ...campos });
+        if (!atualizada) throw naoEncontrada();
+        return atualizada;
+      }
+
+      const atuais = await repository.listarFotos!(atelieId, pecaId);
+      if (!atuais) throw naoEncontrada();
+      const atuaisPorId = new Map(atuais.map((foto) => [foto.id, foto]));
+      for (const foto of fotos) {
+        if (foto.tipo === 'EXISTENTE' && !atuaisPorId.has(foto.id)) {
+          throw new AppError('Uma das fotos mantidas não pertence a esta peça.', 422, PECA_DADOS_INVALIDOS_CODE);
+        }
+      }
+
+      const novas = await otimizarEArmazenar(
+        atelieId,
+        fotos.flatMap((foto) => (foto.tipo === 'NOVA' ? [foto.foto] : [])),
+      );
+
+      let proximaNova = 0;
+      const listaFinal = fotos.map((foto, index) => {
+        const arquivo =
+          foto.tipo === 'EXISTENTE'
+            ? { url: atuaisPorId.get(foto.id)!.url, caminho: atuaisPorId.get(foto.id)!.caminhoArmazenamento }
+            : novas[proximaNova++]!;
+        return { url: arquivo.url, caminhoArmazenamento: arquivo.caminho, isPrincipal: index === indiceFotoPrincipal };
+      });
+
+      let atualizada: PecaPersistida | null;
+      try {
+        atualizada = await repository.atualizarDados({ atelieId, pecaId, ...campos, fotos: listaFinal });
+      } catch (err) {
+        await removerSemPropagar(novas);
+        throw err;
+      }
+      if (!atualizada) {
+        await removerSemPropagar(novas);
+        throw naoEncontrada();
+      }
+
+      // Só depois de gravar: apaga do Storage os arquivos das fotos que saíram da peça.
+      const mantidas = new Set(fotos.flatMap((foto) => (foto.tipo === 'EXISTENTE' ? [foto.id] : [])));
+      await removerSemPropagar(
+        atuais
+          .filter((foto) => !mantidas.has(foto.id))
+          .map((foto) => ({ url: foto.url, caminho: foto.caminhoArmazenamento })),
+      );
       return atualizada;
     },
   };

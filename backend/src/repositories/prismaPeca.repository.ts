@@ -2,7 +2,9 @@ import { prisma } from '../config/database.js';
 import { AppError } from '../utils/AppError.js';
 import { isUuid } from '../utils/uuid.util.js';
 import type {
+  AtualizarDadosPecaPersistidaInput,
   AtualizarEstoquePecaPersistidaInput,
+  FotoPecaArmazenada,
   PecaPersistida,
   PecaRepository,
   StatusPeca,
@@ -88,6 +90,60 @@ export const prismaPecaRepository: PecaRepository = {
       orderBy: { criadoEm: 'desc' },
     });
     return pecas.map(mapPecaPersistida);
+  },
+
+  async listarFotos(atelieId: string, pecaId: string): Promise<FotoPecaArmazenada[] | null> {
+    if (!isUuid(atelieId) || !isUuid(pecaId)) return null;
+    const peca = await prisma.peca.findFirst({
+      where: { id: pecaId, atelieId },
+      select: {
+        fotos: { select: { id: true, url: true, caminhoArmazenamento: true }, orderBy: { ordem: 'asc' } },
+      },
+    });
+    return peca ? peca.fotos : null;
+  },
+
+  async atualizarDados(dados: AtualizarDadosPecaPersistidaInput): Promise<PecaPersistida | null> {
+    if (!isUuid(dados.atelieId) || !isUuid(dados.pecaId)) return null;
+
+    return prisma.$transaction(async (tx) => {
+      // O filtro por ateliê impede editar peça de outro ateliê mesmo com o id correto.
+      const { count } = await tx.peca.updateMany({
+        where: { id: dados.pecaId, atelieId: dados.atelieId },
+        data: {
+          titulo: dados.titulo,
+          descricao: dados.descricao,
+          tipologia: dados.tipologia,
+          preco: dados.preco,
+          pesoGramas: dados.pesoGramas,
+          comprimentoCm: dados.comprimentoCm,
+          larguraCm: dados.larguraCm,
+          alturaCm: dados.alturaCm,
+          isFragil: dados.isFragil,
+        },
+      });
+      if (count === 0) return null;
+
+      if (dados.fotos) {
+        // Regrava a lista inteira: apagar antes evita conflito nos índices únicos de ordem e capa.
+        await tx.fotoPeca.deleteMany({ where: { pecaId: dados.pecaId } });
+        await tx.fotoPeca.createMany({
+          data: dados.fotos.map((foto, ordem) => ({
+            pecaId: dados.pecaId,
+            url: foto.url,
+            caminhoArmazenamento: foto.caminhoArmazenamento,
+            isPrincipal: foto.isPrincipal,
+            ordem,
+          })),
+        });
+      }
+
+      const atualizada = await tx.peca.findUniqueOrThrow({
+        where: { id: dados.pecaId },
+        include: { fotos: { orderBy: { ordem: 'asc' } } },
+      });
+      return mapPecaPersistida(atualizada);
+    });
   },
 
   async atualizarEstoque(dados: AtualizarEstoquePecaPersistidaInput): Promise<PecaPersistida | null> {

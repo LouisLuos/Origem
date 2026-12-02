@@ -4,6 +4,7 @@ import { AppError } from '../utils/AppError.js';
 import {
   pecaIdParamSchema,
   validarAtualizacaoEstoquePeca,
+  validarAtualizacaoPeca,
   validarCriacaoPeca,
 } from '../validators/peca.validator.js';
 
@@ -36,6 +37,23 @@ export function createPecaController(service: PecaService = pecaService) {
         const dados = validarCriacaoPeca(req.body);
         const peca = await service.criar(atelieId, dados);
         res.status(201).json(peca);
+      } catch (err) {
+        next(err);
+      }
+    },
+
+    /** PATCH /api/v1/atelies/:atelieId/pecas/:pecaId — edita os dados descritivos e a cubagem. */
+    async atualizar(req: Request, res: Response, next: NextFunction): Promise<void> {
+      try {
+        const atelieId = req.atelierAccess?.atelieId;
+        if (!atelieId) {
+          throw new AppError('Contexto de ateliê não autorizado para esta operação.', 403);
+        }
+
+        const { pecaId } = pecaIdParamSchema.parse(req.params);
+        const dados = validarAtualizacaoPeca(req.body);
+        const peca = await service.atualizarDados(atelieId, pecaId, dados);
+        res.status(200).json(peca);
       } catch (err) {
         next(err);
       }
