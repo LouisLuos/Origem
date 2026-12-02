@@ -14,7 +14,7 @@ import { PECAS_ROUTE_PATH, createPecaRoutes, pecaJsonBodyParser } from '../../sr
 import { createPecaService } from '../../src/services/peca.service.js';
 import type { SecurityAuditService } from '../../src/utils/securityAudit.util.js';
 import { MENSAGEM_PESO_MINIMO } from '../../src/validators/peca.validator.js';
-import { corpoPecaValido } from './fixtures.js';
+import { FOTO_PNG, corpoPecaValido } from './fixtures.js';
 
 /**
  * Vínculos simulados (uso exclusivo em teste):
@@ -67,15 +67,40 @@ function criarApp(opcoes: { configurarInfra: boolean; autorizacao?: AtelieAutori
         fotos: dados.fotos.map((foto, index) => ({ id: `foto-${index}`, url: foto.url, isPrincipal: foto.isPrincipal })),
       };
     },
+    async atualizarDados(dados) {
+      // Só a peça `peca-1` existe, e apenas no atelie-a.
+      if (dados.pecaId !== 'peca-1' || dados.atelieId !== 'atelie-a') return null;
+      persistidas.push(dados);
+      const { pecaId, fotos, ...campos } = dados;
+      return {
+        ...campos,
+        id: pecaId,
+        quantidadeEstoque: 4,
+        status: 'DISPONIVEL',
+        fotos: (fotos ?? []).map((foto, index) => ({ id: `nova-${index}`, url: foto.url, isPrincipal: foto.isPrincipal })),
+      };
+    },
+    async listarFotos(atelieId, pecaId) {
+      if (pecaId !== 'peca-1' || atelieId !== 'atelie-a') return null;
+      return [
+        { id: 'foto-a', url: 'https://storage.test/a.webp', caminhoArmazenamento: 'atelie-a/a.webp' },
+        { id: 'foto-b', url: 'https://storage.test/b.webp', caminhoArmazenamento: 'atelie-a/b.webp' },
+      ];
+    },
   };
 
+  const removidos: string[] = [];
+  let uploads = 0;
   const pecaService = opcoes.configurarInfra
     ? createPecaService({
         repository,
         processadorImagem: { async otimizar({ conteudo }) { return { conteudo, tipoMime: 'image/webp', extensao: 'webp' }; } },
         armazenamento: {
-          async salvar({ atelieId }) { return { url: `https://storage.test/${atelieId}/x.webp`, caminho: `${atelieId}/x.webp` }; },
-          async remover() {},
+          async salvar({ atelieId }) {
+            uploads += 1;
+            return { url: `https://storage.test/${atelieId}/x${uploads}.webp`, caminho: `${atelieId}/x${uploads}.webp` };
+          },
+          async remover(caminhos) { removidos.push(...caminhos); },
         },
       })
     : createPecaService();
@@ -93,7 +118,7 @@ function criarApp(opcoes: { configurarInfra: boolean; autorizacao?: AtelieAutori
     }),
   );
   app.use((err: unknown, req: Request, res: Response, next: NextFunction) => errorHandler(err, req, res, next));
-  return { app, persistidas, auditoria };
+  return { app, persistidas, auditoria, removidos };
 }
 
 async function comServidor(app: express.Express, executar: (baseUrl: string) => Promise<void>) {
@@ -214,6 +239,134 @@ describe('POST /api/v1/atelies/:atelieId/pecas (HTTP com dublês)', () => {
       const enorme = await postarPeca(baseUrl, 'atelie-a', { lixo: 'a'.repeat(40 * 1024 * 1024) }, 'titular');
       assert.equal(enorme.status, 413);
     });
+  });
+});
+
+function corpoEdicaoValido(): Record<string, unknown> {
+  const { fotos: _fotos, ...dados } = corpoPecaValido();
+  return { ...dados, titulo: 'Casal de Feira (edição revisada)', preco: 210, isFragil: false };
+}
+
+async function editarPeca(baseUrl: string, atelieId: string, pecaId: string, corpo: unknown, usuario?: string) {
+  const res = await fetch(`${baseUrl}/api/v1/atelies/${atelieId}/pecas/${pecaId}`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(usuario ? { Authorization: `Bearer tok:${usuario}` } : {}),
+    },
+    body: JSON.stringify(corpo),
+  });
+  return { status: res.status, body: (await res.json()) as Record<string, unknown> };
+}
+
+describe('PATCH /api/v1/atelies/:atelieId/pecas/:pecaId (HTTP com dublês)', () => {
+  it('200: titular e curador vinculado editam dados e cubagem; estoque e status não mudam', async () => {
+    const { app, persistidas } = criarApp({ configurarInfra: true });
+    await comServidor(app, async (baseUrl) => {
+      const titular = await editarPeca(baseUrl, 'atelie-a', 'peca-1', corpoEdicaoValido(), 'titular');
+      assert.equal(titular.status, 200);
+      assert.equal(titular.body.titulo, 'Casal de Feira (edição revisada)');
+      assert.equal(titular.body.preco, 210);
+      assert.equal(titular.body.isFragil, false);
+      assert.equal(titular.body.quantidadeEstoque, 4);
+
+      const curador = await editarPeca(baseUrl, 'atelie-a', 'peca-1', corpoEdicaoValido(), 'curador');
+      assert.equal(curador.status, 200);
+    });
+    assert.equal(persistidas.length, 2);
+    // Campos fora do escopo da edição não chegam à persistência.
+    assert.ok(!('quantidadeEstoque' in (persistidas[0] as object)));
+    assert.ok(!('status' in (persistidas[0] as object)));
+  });
+
+  it('422: mantém a Invariante 2 (peso mínimo) e exige todos os campos', async () => {
+    const { app, persistidas } = criarApp({ configurarInfra: true });
+    await comServidor(app, async (baseUrl) => {
+      const peso = await editarPeca(baseUrl, 'atelie-a', 'peca-1', { ...corpoEdicaoValido(), pesoGramas: 30 }, 'titular');
+      assert.equal(peso.status, 422);
+      assert.equal(peso.body.erro, MENSAGEM_PESO_MINIMO);
+
+      const { isFragil: _isFragil, ...semFragilidade } = corpoEdicaoValido();
+      const fragil = await editarPeca(baseUrl, 'atelie-a', 'peca-1', semFragilidade, 'titular');
+      assert.equal(fragil.status, 422);
+    });
+    assert.equal(persistidas.length, 0);
+  });
+
+  it('200: sem `fotos` no corpo, as fotos da peça não são tocadas', async () => {
+    const { app, persistidas, removidos } = criarApp({ configurarInfra: true });
+    await comServidor(app, async (baseUrl) => {
+      assert.equal((await editarPeca(baseUrl, 'atelie-a', 'peca-1', corpoEdicaoValido(), 'titular')).status, 200);
+    });
+    assert.equal((persistidas[0] as { fotos?: unknown }).fotos, undefined);
+    assert.deepEqual(removidos, []);
+  });
+
+  it('200: mantém, remove e adiciona fotos na ordem enviada, com a capa indicada', async () => {
+    const { app, persistidas, removidos } = criarApp({ configurarInfra: true });
+    await comServidor(app, async (baseUrl) => {
+      const res = await editarPeca(
+        baseUrl,
+        'atelie-a',
+        'peca-1',
+        { ...corpoEdicaoValido(), fotos: [FOTO_PNG, { id: 'foto-a' }], indiceFotoPrincipal: 1 },
+        'titular',
+      );
+      assert.equal(res.status, 200);
+    });
+    const { fotos } = persistidas[0] as { fotos: { url: string; caminhoArmazenamento: string; isPrincipal: boolean }[] };
+    assert.deepEqual(fotos, [
+      { url: 'https://storage.test/atelie-a/x1.webp', caminhoArmazenamento: 'atelie-a/x1.webp', isPrincipal: false },
+      { url: 'https://storage.test/a.webp', caminhoArmazenamento: 'atelie-a/a.webp', isPrincipal: true },
+    ]);
+    // A foto-b saiu da peça: o arquivo é apagado do Storage depois de gravar.
+    assert.deepEqual(removidos, ['atelie-a/b.webp']);
+  });
+
+  it('422: menos de 2 fotos, foto de outra peça ou id repetido — nada é gravado', async () => {
+    const { app, persistidas, removidos } = criarApp({ configurarInfra: true });
+    await comServidor(app, async (baseUrl) => {
+      const poucas = await editarPeca(baseUrl, 'atelie-a', 'peca-1', { ...corpoEdicaoValido(), fotos: [{ id: 'foto-a' }] }, 'titular');
+      assert.equal(poucas.status, 422);
+
+      const alheia = await editarPeca(
+        baseUrl,
+        'atelie-a',
+        'peca-1',
+        { ...corpoEdicaoValido(), fotos: [{ id: 'foto-a' }, { id: 'foto-de-outra-peca' }] },
+        'titular',
+      );
+      assert.equal(alheia.status, 422);
+
+      const repetida = await editarPeca(
+        baseUrl,
+        'atelie-a',
+        'peca-1',
+        { ...corpoEdicaoValido(), fotos: [{ id: 'foto-a' }, { id: 'foto-a' }] },
+        'titular',
+      );
+      assert.equal(repetida.status, 422);
+    });
+    assert.equal(persistidas.length, 0);
+    assert.deepEqual(removidos, []);
+  });
+
+  it('404: peça inexistente no ateliê', async () => {
+    const { app } = criarApp({ configurarInfra: true });
+    await comServidor(app, async (baseUrl) => {
+      const res = await editarPeca(baseUrl, 'atelie-a', 'peca-inexistente', corpoEdicaoValido(), 'titular');
+      assert.equal(res.status, 404);
+    });
+  });
+
+  it('401 sem credencial e 403 sem vínculo ou em ateliê SUSPENSO', async () => {
+    const { app, persistidas } = criarApp({ configurarInfra: true });
+    await comServidor(app, async (baseUrl) => {
+      assert.equal((await editarPeca(baseUrl, 'atelie-a', 'peca-1', corpoEdicaoValido())).status, 401);
+      assert.equal((await editarPeca(baseUrl, 'atelie-a', 'peca-1', corpoEdicaoValido(), 'comprador')).status, 403);
+      assert.equal((await editarPeca(baseUrl, 'atelie-s', 'peca-1', corpoEdicaoValido(), 'curador')).status, 403);
+    });
+    assert.equal(persistidas.length, 0);
   });
 });
 

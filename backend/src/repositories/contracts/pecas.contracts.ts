@@ -73,6 +73,32 @@ export type AtualizarEstoquePecaPersistidaInput = {
   | { readonly modo: 'DELTA'; readonly delta: number }
 );
 
+/** Foto já gravada, com o caminho no Storage (necessário para removê-la). */
+export interface FotoPecaArmazenada {
+  readonly id: string;
+  readonly url: string;
+  readonly caminhoArmazenamento: string;
+}
+
+/**
+ * Dados editáveis de uma peça (estoque e status ficam de fora). Quando `fotos` é informado, ele
+ * substitui por completo a lista de fotos da peça, na ordem dada.
+ */
+export interface AtualizarDadosPecaPersistidaInput {
+  readonly atelieId: string;
+  readonly pecaId: string;
+  readonly titulo: string;
+  readonly descricao: string;
+  readonly tipologia: string;
+  readonly preco: number;
+  readonly pesoGramas: number;
+  readonly comprimentoCm: number;
+  readonly larguraCm: number;
+  readonly alturaCm: number;
+  readonly isFragil: boolean;
+  readonly fotos?: readonly FotoPecaParaPersistir[];
+}
+
 /**
  * Contrato de persistência de peças.
  * A implementação real deve gravar `pecas` e `fotos_peca` em uma única transação (pendência P4).
@@ -81,6 +107,10 @@ export interface PecaRepository {
   criarComFotos(dados: CriarPecaPersistenciaInput): Promise<PecaPersistida>;
   listarPorAtelie?(atelieId: string): Promise<PecaPersistida[]>;
   atualizarEstoque?(dados: AtualizarEstoquePecaPersistidaInput): Promise<PecaPersistida | null>;
+  /** Retorna `null` quando a peça não existe ou não pertence ao ateliê. */
+  atualizarDados?(dados: AtualizarDadosPecaPersistidaInput): Promise<PecaPersistida | null>;
+  /** Fotos atuais da peça; `null` quando a peça não existe ou não pertence ao ateliê. */
+  listarFotos?(atelieId: string, pecaId: string): Promise<FotoPecaArmazenada[] | null>;
 }
 
 /** Imagem já otimizada para a web. */

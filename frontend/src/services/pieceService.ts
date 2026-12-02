@@ -44,6 +44,15 @@ export interface CreatePiecePayload {
   indiceFotoPrincipal: number
 }
 
+/**
+ * Corpo de `PATCH /atelies/:atelieId/pecas/:pecaId` (estoque e status ficam de fora). `fotos` é a
+ * lista final, em ordem: `{ id }` mantém uma foto já gravada; os demais itens são fotos novas.
+ */
+export type UpdatePiecePayload = Omit<CreatePiecePayload, 'quantidadeEstoque' | 'fotos' | 'indiceFotoPrincipal'> & {
+  fotos?: Array<{ id: string } | PiecePhotoPayload>
+  indiceFotoPrincipal?: number
+}
+
 export interface CreatedPiece {
   id: string
   atelieId: string
@@ -147,6 +156,15 @@ export const pieceService = {
       `/atelies/${encodeURIComponent(atelieId)}/pecas`,
       { method: 'POST', body: JSON.stringify(payload) },
       'Não foi possível publicar a peça.',
+    )
+  },
+
+  /** Edita título, descrição, tipologia, preço, cubagem e fragilidade de uma peça do ateliê. */
+  async update(atelieId: string, pecaId: string, payload: UpdatePiecePayload): Promise<StudioPiece> {
+    return apiRequest<StudioPiece>(
+      `/atelies/${encodeURIComponent(atelieId)}/pecas/${encodeURIComponent(pecaId)}`,
+      { method: 'PATCH', body: JSON.stringify(payload) },
+      'Não foi possível salvar as alterações da peça.',
     )
   },
 

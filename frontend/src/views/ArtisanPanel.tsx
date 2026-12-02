@@ -95,6 +95,7 @@ export function ArtisanPanel() {
   const [stockAdjustError, setStockAdjustError] = useState<string | null>(null)
   const [updatingStockPieceId, setUpdatingStockPieceId] = useState<string | null>(null)
   const [stockInputs, setStockInputs] = useState<Record<string, string>>({})
+  const [editingPiece, setEditingPiece] = useState<StudioPiece | null>(null)
 
   const userEmail = user?.email ?? null
 
@@ -220,6 +221,7 @@ export function ArtisanPanel() {
 
   const handleSelectAtelier = (nextAtelieId: string) => {
     setSelectedAtelieId(nextAtelieId)
+    setEditingPiece(null)
     setAtelierEditData(null)
     setAtelierEditError(null)
     const nextCtx = atelierLinks.find((item) => item.atelieId === nextAtelieId)
@@ -282,6 +284,20 @@ export function ArtisanPanel() {
     )
   }
 
+  const openPieceEditor = (piece: StudioPiece) => {
+    setEditingId(null)
+    setPublishedNotice(null)
+    setEditingPiece(piece)
+  }
+
+  const handlePieceUpdated = (updated: StudioPiece) => {
+    setEditingPiece(null)
+    setStudioPieces((prev) => prev.map((item) => (item.id === updated.id ? updated : item)))
+    // A vitrine também reflete os novos dados (GET /produtos lê o banco)
+    reload()
+    setPublishedNotice(`Alterações da peça “${updated.titulo}” salvas.`)
+  }
+
   const handleAdjustRealStock = async (
     pieceId: string,
     payload: { quantidadeEstoque: number } | { delta: number },
@@ -304,6 +320,7 @@ export function ArtisanPanel() {
   const openForm = (item?: CatalogItem) => {
     setError(null)
     setPublishedNotice(null)
+    setEditingPiece(null)
     setEditingId(item ? item.id : 'new')
     setForm(
       item
@@ -637,6 +654,18 @@ export function ArtisanPanel() {
                   />
                 )}
 
+                {editingPiece && (
+                  <PieceCatalogForm
+                    key={editingPiece.id}
+                    atelieId={catalogAtelieId}
+                    unavailableReason={catalogUnavailableReason}
+                    piece={editingPiece}
+                    onCancel={() => setEditingPiece(null)}
+                    onPublished={() => setEditingPiece(null)}
+                    onUpdated={handlePieceUpdated}
+                  />
+                )}
+
                 {editingId && editingId !== 'new' && (
                   <form
                     onSubmit={handleSubmit}
@@ -797,9 +826,9 @@ export function ArtisanPanel() {
                           return (
                             <li
                               key={piece.id}
-                              className="flex flex-wrap items-center justify-between gap-4 py-4 first:pt-0 last:pb-0"
+                              className="@container flex flex-col gap-3 py-4 first:pt-0 last:pb-0"
                             >
-                              <div className="flex min-w-56 flex-1 items-center gap-4">
+                              <div className="flex items-center gap-4">
                                 {coverUrl ? (
                                   <img src={coverUrl} alt={piece.titulo} className="h-16 w-16 shrink-0 object-cover" />
                                 ) : (
@@ -819,8 +848,9 @@ export function ArtisanPanel() {
                                 </div>
                               </div>
 
-                              <div className="flex flex-wrap items-center gap-3">
-                                <div className="flex flex-col items-start gap-1">
+                              {/* Card estreito: controles em linhas. Card largo (@3xl): tudo lado a lado. */}
+                              <div className="flex w-full flex-col gap-2 @3xl:flex-row @3xl:items-center @3xl:gap-3">
+                                <div className="flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-1 @3xl:w-auto @3xl:justify-start">
                                   <div className="flex h-9 items-center border border-border">
                                     <button
                                       type="button"
@@ -856,8 +886,19 @@ export function ArtisanPanel() {
                                   </span>
                                 </div>
 
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => openPieceEditor(piece)}
+                                  aria-label={`Editar ${piece.titulo}`}
+                                  className="w-full @3xl:ml-auto @3xl:w-auto"
+                                >
+                                  <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                                  Editar
+                                </Button>
                                 <form
-                                  className="flex items-center gap-2"
+                                  className="flex w-full items-center gap-2 @3xl:w-auto"
                                   onSubmit={(event) => {
                                     event.preventDefault()
                                     const parsed = Number(rawInput.trim())
@@ -879,7 +920,7 @@ export function ArtisanPanel() {
                                     onChange={(event) =>
                                       setStockInputs((prev) => ({ ...prev, [piece.id]: event.target.value }))
                                     }
-                                    className="h-9 w-20 border border-border bg-surface px-2 text-center text-sm text-ink focus:border-terracota"
+                                    className="h-9 min-w-0 flex-1 border border-border bg-surface px-2 text-center text-sm text-ink focus:border-terracota @3xl:w-20 @3xl:flex-none"
                                   />
                                   <Button type="submit" variant="outline" size="sm" disabled={isBusy}>
                                     Aplicar

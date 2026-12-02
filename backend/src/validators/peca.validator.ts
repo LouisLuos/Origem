@@ -351,6 +351,82 @@ export function validarCriacaoPeca(input: unknown): CriarPecaDados {
   return resultado.data;
 }
 
+/** Na edição, cada foto é uma já gravada (pelo `id`) ou uma nova (mesmo formato da criação). */
+export type FotoEdicaoPeca =
+  | { readonly tipo: 'EXISTENTE'; readonly id: string }
+  | { readonly tipo: 'NOVA'; readonly foto: FotoPecaValidada };
+
+const fotosEdicaoSchema = z.unknown().optional().transform((val, ctx): FotoEdicaoPeca[] | undefined => {
+  if (val === undefined) return undefined;
+  if (!Array.isArray(val) || val.length < FOTOS_PECA_MIN) {
+    ctx.addIssue({ code: 'custom', message: MENSAGEM_FOTOS_MINIMAS });
+    return z.NEVER;
+  }
+  if (val.length > FOTOS_PECA_MAX) {
+    ctx.addIssue({ code: 'custom', message: `Envie no máximo ${FOTOS_PECA_MAX} fotos por peça.` });
+    return z.NEVER;
+  }
+
+  const fotos: FotoEdicaoPeca[] = [];
+  const idsVistos = new Set<string>();
+  val.forEach((item, index) => {
+    const id = typeof item === 'object' && item !== null ? (item as Record<string, unknown>).id : undefined;
+    if (id === undefined) {
+      const foto = validarFoto(item, index + 1, ctx);
+      if (foto) fotos.push({ tipo: 'NOVA', foto });
+      return;
+    }
+    if (typeof id !== 'string' || id.trim().length === 0 || idsVistos.has(id)) {
+      ctx.addIssue({ code: 'custom', message: `Foto ${index + 1}: identificador inválido ou repetido.` });
+      return;
+    }
+    idsVistos.add(id);
+    fotos.push({ tipo: 'EXISTENTE', id });
+  });
+
+  return fotos.length === val.length ? fotos : z.NEVER;
+});
+
+/**
+ * Edição da peça: mesmos campos e regras da criação (inclusive a Invariante 2), exceto estoque
+ * (rota própria) e status. As fotos são opcionais: ausentes, ficam como estão; informadas,
+ * substituem a lista inteira (mínimo e máximo da criação).
+ */
+export const atualizarPecaBodySchema = z
+  .object(
+    {
+      titulo: textoObrigatorio('O título da peça é obrigatório.', 'O título', TITULO_PECA_MAX),
+      descricao: textoObrigatorio('A descrição da peça é obrigatória.', 'A descrição', DESCRICAO_PECA_MAX),
+      tipologia: tipologiaSchema,
+      ...cubagemPrecoFields,
+      isFragil: isFragilSchema,
+      fotos: fotosEdicaoSchema,
+      indiceFotoPrincipal: indiceFotoPrincipalSchema,
+    },
+    { error: 'Os dados da peça devem ser enviados como um objeto JSON.' },
+  )
+  .transform((dados, ctx) => {
+    if (dados.fotos && dados.indiceFotoPrincipal >= dados.fotos.length) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'A foto principal indicada não corresponde a nenhuma das fotos enviadas.',
+      });
+      return z.NEVER;
+    }
+    return dados;
+  });
+
+export type AtualizarPecaDados = z.infer<typeof atualizarPecaBodySchema>;
+
+export function validarAtualizacaoPeca(input: unknown): AtualizarPecaDados {
+  const resultado = atualizarPecaBodySchema.safeParse(input);
+  if (!resultado.success) {
+    const mensagem = resultado.error.issues.map((issue) => issue.message).join('; ');
+    throw new AppError(mensagem, 422, PECA_DADOS_INVALIDOS_CODE);
+  }
+  return resultado.data;
+}
+
 export type AtualizarEstoquePecaDados =
   | { readonly modo: 'ABSOLUTO'; readonly quantidadeEstoque: number }
   | { readonly modo: 'DELTA'; readonly delta: number };

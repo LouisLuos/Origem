@@ -70,6 +70,9 @@ export function createPecaRoutes(deps?: PecaRoutesDeps): Router {
   // POST /api/v1/atelies/:atelieId/pecas
   router.post('/', authenticate, requireAtelierPermission('GERENCIAR_CATALOGO'), controller.criar);
 
+  // PATCH /api/v1/atelies/:atelieId/pecas/:pecaId
+  router.patch('/:pecaId', authenticate, requireAtelierPermission('GERENCIAR_CATALOGO'), controller.atualizar);
+
   // PATCH /api/v1/atelies/:atelieId/pecas/:pecaId/estoque
   router.patch(
     '/:pecaId/estoque',
