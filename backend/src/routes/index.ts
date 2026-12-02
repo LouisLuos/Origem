@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { healthRoutes } from './health.routes.js';
 import { produtoRoutes } from './produto.routes.js';
+import { catalogoRoutes } from './catalogo.routes.js';
 import { artesaoRoutes } from './artesao.routes.js';
 import { atelieRoutes } from './atelie.routes.js';
 import { authRoutes } from './auth.routes.js';
@@ -11,6 +12,7 @@ import { notificacaoRoutes } from './notificacao.routes.js';
 import { pagamentoRoutes } from './pagamento.routes.js';
 import { pedidoRoutes } from './pedido.routes.js';
 import { enderecoRoutes } from './endereco.routes.js';
+import { SUBPEDIDOS_ROUTE_PATH, subpedidoRoutes } from './subpedido.routes.js';
 
 export const routes = Router();
 
@@ -22,6 +24,9 @@ routes.use('/health', healthRoutes);
 
 // Endpoints de catálogo e produtos
 routes.use('/produtos', produtoRoutes);
+
+// Busca textual FTS com índice GIN e ts_rank no PostgreSQL (HU-07 / TC06)
+routes.use('/catalogo', catalogoRoutes);
 
 // Endpoints de mestres e artesãos
 routes.use('/artesaos', artesaoRoutes);
@@ -49,3 +54,6 @@ routes.use('/pagamentos', pagamentoRoutes);
 
 // Livro de endereços de entrega do comprador (HU-11).
 routes.use('/enderecos', enderecoRoutes);
+
+// Subpedidos e emissão de etiquetas com trava de peças frágeis (HU-12 / TC05 / TC11).
+routes.use(SUBPEDIDOS_ROUTE_PATH, subpedidoRoutes);

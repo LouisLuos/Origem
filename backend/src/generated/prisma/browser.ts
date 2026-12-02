@@ -115,3 +115,14 @@ export type WebhookPagamento = Prisma.WebhookPagamentoModel
  * na mesma transação ACID da aprovação financeira, consumido pelo relay da HU-17.
  */
 export type OutboxEventoNotificacao = Prisma.OutboxEventoNotificacaoModel
+/**
+ * Model Subpedido
+ * Subpedido desmembrado por ateliê após aprovação do pagamento (HU-12 / TC05 / TC11).
+ * Valores financeiros históricos são protegidos contra mutação por trigger SQL.
+ */
+export type Subpedido = Prisma.SubpedidoModel
+/**
+ * Model ItemSubpedido
+ * Snapshot histórico imutável de cada peça pertencente a um subpedido (HU-12 Cenário 2).
+ */
+export type ItemSubpedido = Prisma.ItemSubpedidoModel

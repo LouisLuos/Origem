@@ -354,6 +354,7 @@ export type PedidoWhereInput = {
   reservaGrupo?: Prisma.XOR<Prisma.ReservaGrupoScalarRelationFilter, Prisma.ReservaGrupoWhereInput>
   enderecoEntrega?: Prisma.XOR<Prisma.EnderecoNullableScalarRelationFilter, Prisma.EnderecoWhereInput> | null
   pagamentos?: Prisma.PagamentoListRelationFilter
+  subpedidos?: Prisma.SubpedidoListRelationFilter
 }
 
 export type PedidoOrderByWithRelationInput = {
@@ -383,6 +384,7 @@ export type PedidoOrderByWithRelationInput = {
   reservaGrupo?: Prisma.ReservaGrupoOrderByWithRelationInput
   enderecoEntrega?: Prisma.EnderecoOrderByWithRelationInput
   pagamentos?: Prisma.PagamentoOrderByRelationAggregateInput
+  subpedidos?: Prisma.SubpedidoOrderByRelationAggregateInput
 }
 
 export type PedidoWhereUniqueInput = Prisma.AtLeast<{
@@ -416,6 +418,7 @@ export type PedidoWhereUniqueInput = Prisma.AtLeast<{
   reservaGrupo?: Prisma.XOR<Prisma.ReservaGrupoScalarRelationFilter, Prisma.ReservaGrupoWhereInput>
   enderecoEntrega?: Prisma.XOR<Prisma.EnderecoNullableScalarRelationFilter, Prisma.EnderecoWhereInput> | null
   pagamentos?: Prisma.PagamentoListRelationFilter
+  subpedidos?: Prisma.SubpedidoListRelationFilter
 }, "id" | "codigoPedido" | "usuarioId_idempotencyKey">
 
 export type PedidoOrderByWithAggregationInput = {
@@ -500,6 +503,7 @@ export type PedidoCreateInput = {
   reservaGrupo: Prisma.ReservaGrupoCreateNestedOneWithoutPedidosInput
   enderecoEntrega?: Prisma.EnderecoCreateNestedOneWithoutPedidosInput
   pagamentos?: Prisma.PagamentoCreateNestedManyWithoutPedidoInput
+  subpedidos?: Prisma.SubpedidoCreateNestedManyWithoutPedidoInput
 }
 
 export type PedidoUncheckedCreateInput = {
@@ -526,6 +530,7 @@ export type PedidoUncheckedCreateInput = {
   criadoEm?: Date | string
   atualizadoEm?: Date | string
   pagamentos?: Prisma.PagamentoUncheckedCreateNestedManyWithoutPedidoInput
+  subpedidos?: Prisma.SubpedidoUncheckedCreateNestedManyWithoutPedidoInput
 }
 
 export type PedidoUpdateInput = {
@@ -552,6 +557,7 @@ export type PedidoUpdateInput = {
   reservaGrupo?: Prisma.ReservaGrupoUpdateOneRequiredWithoutPedidosNestedInput
   enderecoEntrega?: Prisma.EnderecoUpdateOneWithoutPedidosNestedInput
   pagamentos?: Prisma.PagamentoUpdateManyWithoutPedidoNestedInput
+  subpedidos?: Prisma.SubpedidoUpdateManyWithoutPedidoNestedInput
 }
 
 export type PedidoUncheckedUpdateInput = {
@@ -578,6 +584,7 @@ export type PedidoUncheckedUpdateInput = {
   criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   atualizadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pagamentos?: Prisma.PagamentoUncheckedUpdateManyWithoutPedidoNestedInput
+  subpedidos?: Prisma.SubpedidoUncheckedUpdateManyWithoutPedidoNestedInput
 }
 
 export type PedidoCreateManyInput = {
@@ -901,6 +908,20 @@ export type PedidoUpdateOneRequiredWithoutPagamentosNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.PedidoUpdateToOneWithWhereWithoutPagamentosInput, Prisma.PedidoUpdateWithoutPagamentosInput>, Prisma.PedidoUncheckedUpdateWithoutPagamentosInput>
 }
 
+export type PedidoCreateNestedOneWithoutSubpedidosInput = {
+  create?: Prisma.XOR<Prisma.PedidoCreateWithoutSubpedidosInput, Prisma.PedidoUncheckedCreateWithoutSubpedidosInput>
+  connectOrCreate?: Prisma.PedidoCreateOrConnectWithoutSubpedidosInput
+  connect?: Prisma.PedidoWhereUniqueInput
+}
+
+export type PedidoUpdateOneRequiredWithoutSubpedidosNestedInput = {
+  create?: Prisma.XOR<Prisma.PedidoCreateWithoutSubpedidosInput, Prisma.PedidoUncheckedCreateWithoutSubpedidosInput>
+  connectOrCreate?: Prisma.PedidoCreateOrConnectWithoutSubpedidosInput
+  upsert?: Prisma.PedidoUpsertWithoutSubpedidosInput
+  connect?: Prisma.PedidoWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PedidoUpdateToOneWithWhereWithoutSubpedidosInput, Prisma.PedidoUpdateWithoutSubpedidosInput>, Prisma.PedidoUncheckedUpdateWithoutSubpedidosInput>
+}
+
 export type PedidoCreateWithoutUsuarioInput = {
   id?: string
   codigoPedido: string
@@ -924,6 +945,7 @@ export type PedidoCreateWithoutUsuarioInput = {
   reservaGrupo: Prisma.ReservaGrupoCreateNestedOneWithoutPedidosInput
   enderecoEntrega?: Prisma.EnderecoCreateNestedOneWithoutPedidosInput
   pagamentos?: Prisma.PagamentoCreateNestedManyWithoutPedidoInput
+  subpedidos?: Prisma.SubpedidoCreateNestedManyWithoutPedidoInput
 }
 
 export type PedidoUncheckedCreateWithoutUsuarioInput = {
@@ -949,6 +971,7 @@ export type PedidoUncheckedCreateWithoutUsuarioInput = {
   criadoEm?: Date | string
   atualizadoEm?: Date | string
   pagamentos?: Prisma.PagamentoUncheckedCreateNestedManyWithoutPedidoInput
+  subpedidos?: Prisma.SubpedidoUncheckedCreateNestedManyWithoutPedidoInput
 }
 
 export type PedidoCreateOrConnectWithoutUsuarioInput = {
@@ -1028,6 +1051,7 @@ export type PedidoCreateWithoutEnderecoEntregaInput = {
   usuario: Prisma.UsuarioCreateNestedOneWithoutPedidosInput
   reservaGrupo: Prisma.ReservaGrupoCreateNestedOneWithoutPedidosInput
   pagamentos?: Prisma.PagamentoCreateNestedManyWithoutPedidoInput
+  subpedidos?: Prisma.SubpedidoCreateNestedManyWithoutPedidoInput
 }
 
 export type PedidoUncheckedCreateWithoutEnderecoEntregaInput = {
@@ -1053,6 +1077,7 @@ export type PedidoUncheckedCreateWithoutEnderecoEntregaInput = {
   criadoEm?: Date | string
   atualizadoEm?: Date | string
   pagamentos?: Prisma.PagamentoUncheckedCreateNestedManyWithoutPedidoInput
+  subpedidos?: Prisma.SubpedidoUncheckedCreateNestedManyWithoutPedidoInput
 }
 
 export type PedidoCreateOrConnectWithoutEnderecoEntregaInput = {
@@ -1104,6 +1129,7 @@ export type PedidoCreateWithoutReservaGrupoInput = {
   usuario: Prisma.UsuarioCreateNestedOneWithoutPedidosInput
   enderecoEntrega?: Prisma.EnderecoCreateNestedOneWithoutPedidosInput
   pagamentos?: Prisma.PagamentoCreateNestedManyWithoutPedidoInput
+  subpedidos?: Prisma.SubpedidoCreateNestedManyWithoutPedidoInput
 }
 
 export type PedidoUncheckedCreateWithoutReservaGrupoInput = {
@@ -1129,6 +1155,7 @@ export type PedidoUncheckedCreateWithoutReservaGrupoInput = {
   criadoEm?: Date | string
   atualizadoEm?: Date | string
   pagamentos?: Prisma.PagamentoUncheckedCreateNestedManyWithoutPedidoInput
+  subpedidos?: Prisma.SubpedidoUncheckedCreateNestedManyWithoutPedidoInput
 }
 
 export type PedidoCreateOrConnectWithoutReservaGrupoInput = {
@@ -1180,6 +1207,7 @@ export type PedidoCreateWithoutPagamentosInput = {
   usuario: Prisma.UsuarioCreateNestedOneWithoutPedidosInput
   reservaGrupo: Prisma.ReservaGrupoCreateNestedOneWithoutPedidosInput
   enderecoEntrega?: Prisma.EnderecoCreateNestedOneWithoutPedidosInput
+  subpedidos?: Prisma.SubpedidoCreateNestedManyWithoutPedidoInput
 }
 
 export type PedidoUncheckedCreateWithoutPagamentosInput = {
@@ -1205,6 +1233,7 @@ export type PedidoUncheckedCreateWithoutPagamentosInput = {
   reconciliacaoMotivo?: string | null
   criadoEm?: Date | string
   atualizadoEm?: Date | string
+  subpedidos?: Prisma.SubpedidoUncheckedCreateNestedManyWithoutPedidoInput
 }
 
 export type PedidoCreateOrConnectWithoutPagamentosInput = {
@@ -1246,6 +1275,7 @@ export type PedidoUpdateWithoutPagamentosInput = {
   usuario?: Prisma.UsuarioUpdateOneRequiredWithoutPedidosNestedInput
   reservaGrupo?: Prisma.ReservaGrupoUpdateOneRequiredWithoutPedidosNestedInput
   enderecoEntrega?: Prisma.EnderecoUpdateOneWithoutPedidosNestedInput
+  subpedidos?: Prisma.SubpedidoUpdateManyWithoutPedidoNestedInput
 }
 
 export type PedidoUncheckedUpdateWithoutPagamentosInput = {
@@ -1271,6 +1301,127 @@ export type PedidoUncheckedUpdateWithoutPagamentosInput = {
   reconciliacaoMotivo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   atualizadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  subpedidos?: Prisma.SubpedidoUncheckedUpdateManyWithoutPedidoNestedInput
+}
+
+export type PedidoCreateWithoutSubpedidosInput = {
+  id?: string
+  codigoPedido: string
+  enderecoEntregaSnapshot: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fretesPorOrigem: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  itensSnapshot: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  valorTotalPecas: runtime.Decimal | runtime.DecimalJsLike | number | string
+  valorTotalFrete: runtime.Decimal | runtime.DecimalJsLike | number | string
+  valorTotalPedido: runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: $Enums.StatusPedido
+  metodoPagamento: $Enums.MetodoPagamento
+  idempotencyKey: string
+  payloadHash: string
+  subpedidosGerados?: boolean
+  subpedidosGeradosEm?: Date | string | null
+  pagoEm?: Date | string | null
+  canceladoEm?: Date | string | null
+  reconciliacaoMotivo?: string | null
+  criadoEm?: Date | string
+  atualizadoEm?: Date | string
+  usuario: Prisma.UsuarioCreateNestedOneWithoutPedidosInput
+  reservaGrupo: Prisma.ReservaGrupoCreateNestedOneWithoutPedidosInput
+  enderecoEntrega?: Prisma.EnderecoCreateNestedOneWithoutPedidosInput
+  pagamentos?: Prisma.PagamentoCreateNestedManyWithoutPedidoInput
+}
+
+export type PedidoUncheckedCreateWithoutSubpedidosInput = {
+  id?: string
+  codigoPedido: string
+  usuarioId: string
+  reservaGrupoId: string
+  enderecoEntregaId?: string | null
+  enderecoEntregaSnapshot: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fretesPorOrigem: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  itensSnapshot: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  valorTotalPecas: runtime.Decimal | runtime.DecimalJsLike | number | string
+  valorTotalFrete: runtime.Decimal | runtime.DecimalJsLike | number | string
+  valorTotalPedido: runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: $Enums.StatusPedido
+  metodoPagamento: $Enums.MetodoPagamento
+  idempotencyKey: string
+  payloadHash: string
+  subpedidosGerados?: boolean
+  subpedidosGeradosEm?: Date | string | null
+  pagoEm?: Date | string | null
+  canceladoEm?: Date | string | null
+  reconciliacaoMotivo?: string | null
+  criadoEm?: Date | string
+  atualizadoEm?: Date | string
+  pagamentos?: Prisma.PagamentoUncheckedCreateNestedManyWithoutPedidoInput
+}
+
+export type PedidoCreateOrConnectWithoutSubpedidosInput = {
+  where: Prisma.PedidoWhereUniqueInput
+  create: Prisma.XOR<Prisma.PedidoCreateWithoutSubpedidosInput, Prisma.PedidoUncheckedCreateWithoutSubpedidosInput>
+}
+
+export type PedidoUpsertWithoutSubpedidosInput = {
+  update: Prisma.XOR<Prisma.PedidoUpdateWithoutSubpedidosInput, Prisma.PedidoUncheckedUpdateWithoutSubpedidosInput>
+  create: Prisma.XOR<Prisma.PedidoCreateWithoutSubpedidosInput, Prisma.PedidoUncheckedCreateWithoutSubpedidosInput>
+  where?: Prisma.PedidoWhereInput
+}
+
+export type PedidoUpdateToOneWithWhereWithoutSubpedidosInput = {
+  where?: Prisma.PedidoWhereInput
+  data: Prisma.XOR<Prisma.PedidoUpdateWithoutSubpedidosInput, Prisma.PedidoUncheckedUpdateWithoutSubpedidosInput>
+}
+
+export type PedidoUpdateWithoutSubpedidosInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  codigoPedido?: Prisma.StringFieldUpdateOperationsInput | string
+  enderecoEntregaSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fretesPorOrigem?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  itensSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  valorTotalPecas?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  valorTotalFrete?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  valorTotalPedido?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: Prisma.EnumStatusPedidoFieldUpdateOperationsInput | $Enums.StatusPedido
+  metodoPagamento?: Prisma.EnumMetodoPagamentoFieldUpdateOperationsInput | $Enums.MetodoPagamento
+  idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
+  payloadHash?: Prisma.StringFieldUpdateOperationsInput | string
+  subpedidosGerados?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  subpedidosGeradosEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pagoEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  canceladoEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reconciliacaoMotivo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  atualizadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usuario?: Prisma.UsuarioUpdateOneRequiredWithoutPedidosNestedInput
+  reservaGrupo?: Prisma.ReservaGrupoUpdateOneRequiredWithoutPedidosNestedInput
+  enderecoEntrega?: Prisma.EnderecoUpdateOneWithoutPedidosNestedInput
+  pagamentos?: Prisma.PagamentoUpdateManyWithoutPedidoNestedInput
+}
+
+export type PedidoUncheckedUpdateWithoutSubpedidosInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  codigoPedido?: Prisma.StringFieldUpdateOperationsInput | string
+  usuarioId?: Prisma.StringFieldUpdateOperationsInput | string
+  reservaGrupoId?: Prisma.StringFieldUpdateOperationsInput | string
+  enderecoEntregaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  enderecoEntregaSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fretesPorOrigem?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  itensSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  valorTotalPecas?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  valorTotalFrete?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  valorTotalPedido?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: Prisma.EnumStatusPedidoFieldUpdateOperationsInput | $Enums.StatusPedido
+  metodoPagamento?: Prisma.EnumMetodoPagamentoFieldUpdateOperationsInput | $Enums.MetodoPagamento
+  idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
+  payloadHash?: Prisma.StringFieldUpdateOperationsInput | string
+  subpedidosGerados?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  subpedidosGeradosEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pagoEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  canceladoEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reconciliacaoMotivo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  atualizadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pagamentos?: Prisma.PagamentoUncheckedUpdateManyWithoutPedidoNestedInput
 }
 
 export type PedidoCreateManyUsuarioInput = {
@@ -1320,6 +1471,7 @@ export type PedidoUpdateWithoutUsuarioInput = {
   reservaGrupo?: Prisma.ReservaGrupoUpdateOneRequiredWithoutPedidosNestedInput
   enderecoEntrega?: Prisma.EnderecoUpdateOneWithoutPedidosNestedInput
   pagamentos?: Prisma.PagamentoUpdateManyWithoutPedidoNestedInput
+  subpedidos?: Prisma.SubpedidoUpdateManyWithoutPedidoNestedInput
 }
 
 export type PedidoUncheckedUpdateWithoutUsuarioInput = {
@@ -1345,6 +1497,7 @@ export type PedidoUncheckedUpdateWithoutUsuarioInput = {
   criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   atualizadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pagamentos?: Prisma.PagamentoUncheckedUpdateManyWithoutPedidoNestedInput
+  subpedidos?: Prisma.SubpedidoUncheckedUpdateManyWithoutPedidoNestedInput
 }
 
 export type PedidoUncheckedUpdateManyWithoutUsuarioInput = {
@@ -1418,6 +1571,7 @@ export type PedidoUpdateWithoutEnderecoEntregaInput = {
   usuario?: Prisma.UsuarioUpdateOneRequiredWithoutPedidosNestedInput
   reservaGrupo?: Prisma.ReservaGrupoUpdateOneRequiredWithoutPedidosNestedInput
   pagamentos?: Prisma.PagamentoUpdateManyWithoutPedidoNestedInput
+  subpedidos?: Prisma.SubpedidoUpdateManyWithoutPedidoNestedInput
 }
 
 export type PedidoUncheckedUpdateWithoutEnderecoEntregaInput = {
@@ -1443,6 +1597,7 @@ export type PedidoUncheckedUpdateWithoutEnderecoEntregaInput = {
   criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   atualizadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pagamentos?: Prisma.PagamentoUncheckedUpdateManyWithoutPedidoNestedInput
+  subpedidos?: Prisma.SubpedidoUncheckedUpdateManyWithoutPedidoNestedInput
 }
 
 export type PedidoUncheckedUpdateManyWithoutEnderecoEntregaInput = {
@@ -1516,6 +1671,7 @@ export type PedidoUpdateWithoutReservaGrupoInput = {
   usuario?: Prisma.UsuarioUpdateOneRequiredWithoutPedidosNestedInput
   enderecoEntrega?: Prisma.EnderecoUpdateOneWithoutPedidosNestedInput
   pagamentos?: Prisma.PagamentoUpdateManyWithoutPedidoNestedInput
+  subpedidos?: Prisma.SubpedidoUpdateManyWithoutPedidoNestedInput
 }
 
 export type PedidoUncheckedUpdateWithoutReservaGrupoInput = {
@@ -1541,6 +1697,7 @@ export type PedidoUncheckedUpdateWithoutReservaGrupoInput = {
   criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   atualizadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pagamentos?: Prisma.PagamentoUncheckedUpdateManyWithoutPedidoNestedInput
+  subpedidos?: Prisma.SubpedidoUncheckedUpdateManyWithoutPedidoNestedInput
 }
 
 export type PedidoUncheckedUpdateManyWithoutReservaGrupoInput = {
@@ -1574,10 +1731,12 @@ export type PedidoUncheckedUpdateManyWithoutReservaGrupoInput = {
 
 export type PedidoCountOutputType = {
   pagamentos: number
+  subpedidos: number
 }
 
 export type PedidoCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   pagamentos?: boolean | PedidoCountOutputTypeCountPagamentosArgs
+  subpedidos?: boolean | PedidoCountOutputTypeCountSubpedidosArgs
 }
 
 /**
@@ -1595,6 +1754,13 @@ export type PedidoCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Exten
  */
 export type PedidoCountOutputTypeCountPagamentosArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.PagamentoWhereInput
+}
+
+/**
+ * PedidoCountOutputType without action
+ */
+export type PedidoCountOutputTypeCountSubpedidosArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SubpedidoWhereInput
 }
 
 
@@ -1625,6 +1791,7 @@ export type PedidoSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   reservaGrupo?: boolean | Prisma.ReservaGrupoDefaultArgs<ExtArgs>
   enderecoEntrega?: boolean | Prisma.Pedido$enderecoEntregaArgs<ExtArgs>
   pagamentos?: boolean | Prisma.Pedido$pagamentosArgs<ExtArgs>
+  subpedidos?: boolean | Prisma.Pedido$subpedidosArgs<ExtArgs>
   _count?: boolean | Prisma.PedidoCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["pedido"]>
 
@@ -1715,6 +1882,7 @@ export type PedidoInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   reservaGrupo?: boolean | Prisma.ReservaGrupoDefaultArgs<ExtArgs>
   enderecoEntrega?: boolean | Prisma.Pedido$enderecoEntregaArgs<ExtArgs>
   pagamentos?: boolean | Prisma.Pedido$pagamentosArgs<ExtArgs>
+  subpedidos?: boolean | Prisma.Pedido$subpedidosArgs<ExtArgs>
   _count?: boolean | Prisma.PedidoCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type PedidoIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1735,6 +1903,7 @@ export type $PedidoPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     reservaGrupo: Prisma.$ReservaGrupoPayload<ExtArgs>
     enderecoEntrega: Prisma.$EnderecoPayload<ExtArgs> | null
     pagamentos: Prisma.$PagamentoPayload<ExtArgs>[]
+    subpedidos: Prisma.$SubpedidoPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2157,6 +2326,7 @@ export interface Prisma__PedidoClient<T, Null = never, ExtArgs extends runtime.T
   reservaGrupo<T extends Prisma.ReservaGrupoDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ReservaGrupoDefaultArgs<ExtArgs>>): Prisma.Prisma__ReservaGrupoClient<runtime.Types.Result.GetResult<Prisma.$ReservaGrupoPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   enderecoEntrega<T extends Prisma.Pedido$enderecoEntregaArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Pedido$enderecoEntregaArgs<ExtArgs>>): Prisma.Prisma__EnderecoClient<runtime.Types.Result.GetResult<Prisma.$EnderecoPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   pagamentos<T extends Prisma.Pedido$pagamentosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Pedido$pagamentosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PagamentoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  subpedidos<T extends Prisma.Pedido$subpedidosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Pedido$subpedidosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SubpedidoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2649,6 +2819,30 @@ export type Pedido$pagamentosArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   distinct?: Prisma.PagamentoScalarFieldEnum | Prisma.PagamentoScalarFieldEnum[]
+}
+
+/**
+ * Pedido.subpedidos
+ */
+export type Pedido$subpedidosArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Subpedido
+   */
+  select?: Prisma.SubpedidoSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Subpedido
+   */
+  omit?: Prisma.SubpedidoOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SubpedidoInclude<ExtArgs> | null
+  where?: Prisma.SubpedidoWhereInput
+  orderBy?: Prisma.SubpedidoOrderByWithRelationInput | Prisma.SubpedidoOrderByWithRelationInput[]
+  cursor?: Prisma.SubpedidoWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SubpedidoScalarFieldEnum | Prisma.SubpedidoScalarFieldEnum[]
 }
 
 /**

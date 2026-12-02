@@ -7,6 +7,7 @@ import { useSearchParams } from 'next/navigation'
 import { Navigate } from '@/components/Navigate'
 import { Button, Container, Input, cn } from '@/design-system'
 import { useAuth } from '@/context/AuthContext'
+import { validateLogin, validateRegistration } from '@/utils/authValidation'
 
 type Mode = 'login' | 'register'
 
@@ -58,28 +59,13 @@ export function Login() {
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault()
-    if (mode === 'register' && !name.trim()) return setError('Informe seu nome.')
-    if (!/^\S+@\S+\.\S+$/.test(email)) return setError('E-mail inválido.')
-    if (mode === 'register') {
-      const document = cpfCnpj.replace(/[^0-9A-Z]/gi, '')
-      const phoneDigits = whatsapp.replace(/\D/g, '')
-      if (document.length !== 11 && document.length !== 14) return setError('Informe um CPF ou CNPJ válido.')
-      if (phoneDigits.length !== 10 && phoneDigits.length !== 11) return setError('Informe um WhatsApp com DDD.')
-      if (password.length < 8 || !/[A-Z]/.test(password) || !/\d/.test(password) || !/[^A-Za-z0-9]/.test(password)) {
-        return setError('A senha deve ter ao menos 8 caracteres, uma letra maiúscula, um número e um símbolo.')
-      }
-    } else if (password.length === 0) {
-      return setError('Informe sua senha.')
-    }
+    const registration = { name, email, cpfCnpj, whatsapp, password }
+    const validationError = mode === 'login' ? validateLogin(email, password) : validateRegistration(registration)
+    if (validationError) return setError(validationError)
 
     setError(null)
     setIsSubmitting(true)
-    let result: string | null
-    if (mode === 'login') {
-      result = await login(email, password)
-    } else {
-      result = await register(name, email, cpfCnpj, whatsapp, password)
-    }
+    const result = mode === 'login' ? await login(email, password) : await register(registration)
     setIsSubmitting(false)
     setError(result)
   }

@@ -223,6 +223,7 @@ export type UsuarioWhereInput = {
   reservas?: Prisma.ReservaListRelationFilter
   logsNotificacoes?: Prisma.LogNotificacaoListRelationFilter
   pedidos?: Prisma.PedidoListRelationFilter
+  subpedidosGuiaAceitos?: Prisma.SubpedidoListRelationFilter
 }
 
 export type UsuarioOrderByWithRelationInput = {
@@ -244,6 +245,7 @@ export type UsuarioOrderByWithRelationInput = {
   reservas?: Prisma.ReservaOrderByRelationAggregateInput
   logsNotificacoes?: Prisma.LogNotificacaoOrderByRelationAggregateInput
   pedidos?: Prisma.PedidoOrderByRelationAggregateInput
+  subpedidosGuiaAceitos?: Prisma.SubpedidoOrderByRelationAggregateInput
 }
 
 export type UsuarioWhereUniqueInput = Prisma.AtLeast<{
@@ -268,6 +270,7 @@ export type UsuarioWhereUniqueInput = Prisma.AtLeast<{
   reservas?: Prisma.ReservaListRelationFilter
   logsNotificacoes?: Prisma.LogNotificacaoListRelationFilter
   pedidos?: Prisma.PedidoListRelationFilter
+  subpedidosGuiaAceitos?: Prisma.SubpedidoListRelationFilter
 }, "id" | "email" | "cpfCnpj">
 
 export type UsuarioOrderByWithAggregationInput = {
@@ -319,6 +322,7 @@ export type UsuarioCreateInput = {
   reservas?: Prisma.ReservaCreateNestedManyWithoutUsuarioInput
   logsNotificacoes?: Prisma.LogNotificacaoCreateNestedManyWithoutUsuarioInput
   pedidos?: Prisma.PedidoCreateNestedManyWithoutUsuarioInput
+  subpedidosGuiaAceitos?: Prisma.SubpedidoCreateNestedManyWithoutGuiaFragilAceitoPorUsuarioInput
 }
 
 export type UsuarioUncheckedCreateInput = {
@@ -340,6 +344,7 @@ export type UsuarioUncheckedCreateInput = {
   reservas?: Prisma.ReservaUncheckedCreateNestedManyWithoutUsuarioInput
   logsNotificacoes?: Prisma.LogNotificacaoUncheckedCreateNestedManyWithoutUsuarioInput
   pedidos?: Prisma.PedidoUncheckedCreateNestedManyWithoutUsuarioInput
+  subpedidosGuiaAceitos?: Prisma.SubpedidoUncheckedCreateNestedManyWithoutGuiaFragilAceitoPorUsuarioInput
 }
 
 export type UsuarioUpdateInput = {
@@ -361,6 +366,7 @@ export type UsuarioUpdateInput = {
   reservas?: Prisma.ReservaUpdateManyWithoutUsuarioNestedInput
   logsNotificacoes?: Prisma.LogNotificacaoUpdateManyWithoutUsuarioNestedInput
   pedidos?: Prisma.PedidoUpdateManyWithoutUsuarioNestedInput
+  subpedidosGuiaAceitos?: Prisma.SubpedidoUpdateManyWithoutGuiaFragilAceitoPorUsuarioNestedInput
 }
 
 export type UsuarioUncheckedUpdateInput = {
@@ -382,6 +388,7 @@ export type UsuarioUncheckedUpdateInput = {
   reservas?: Prisma.ReservaUncheckedUpdateManyWithoutUsuarioNestedInput
   logsNotificacoes?: Prisma.LogNotificacaoUncheckedUpdateManyWithoutUsuarioNestedInput
   pedidos?: Prisma.PedidoUncheckedUpdateManyWithoutUsuarioNestedInput
+  subpedidosGuiaAceitos?: Prisma.SubpedidoUncheckedUpdateManyWithoutGuiaFragilAceitoPorUsuarioNestedInput
 }
 
 export type UsuarioCreateManyInput = {
@@ -608,6 +615,22 @@ export type UsuarioUpdateOneRequiredWithoutPedidosNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UsuarioUpdateToOneWithWhereWithoutPedidosInput, Prisma.UsuarioUpdateWithoutPedidosInput>, Prisma.UsuarioUncheckedUpdateWithoutPedidosInput>
 }
 
+export type UsuarioCreateNestedOneWithoutSubpedidosGuiaAceitosInput = {
+  create?: Prisma.XOR<Prisma.UsuarioCreateWithoutSubpedidosGuiaAceitosInput, Prisma.UsuarioUncheckedCreateWithoutSubpedidosGuiaAceitosInput>
+  connectOrCreate?: Prisma.UsuarioCreateOrConnectWithoutSubpedidosGuiaAceitosInput
+  connect?: Prisma.UsuarioWhereUniqueInput
+}
+
+export type UsuarioUpdateOneWithoutSubpedidosGuiaAceitosNestedInput = {
+  create?: Prisma.XOR<Prisma.UsuarioCreateWithoutSubpedidosGuiaAceitosInput, Prisma.UsuarioUncheckedCreateWithoutSubpedidosGuiaAceitosInput>
+  connectOrCreate?: Prisma.UsuarioCreateOrConnectWithoutSubpedidosGuiaAceitosInput
+  upsert?: Prisma.UsuarioUpsertWithoutSubpedidosGuiaAceitosInput
+  disconnect?: Prisma.UsuarioWhereInput | boolean
+  delete?: Prisma.UsuarioWhereInput | boolean
+  connect?: Prisma.UsuarioWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UsuarioUpdateToOneWithWhereWithoutSubpedidosGuiaAceitosInput, Prisma.UsuarioUpdateWithoutSubpedidosGuiaAceitosInput>, Prisma.UsuarioUncheckedUpdateWithoutSubpedidosGuiaAceitosInput>
+}
+
 export type UsuarioCreateWithoutArtesaoInput = {
   id?: string
   nome: string
@@ -626,6 +649,7 @@ export type UsuarioCreateWithoutArtesaoInput = {
   reservas?: Prisma.ReservaCreateNestedManyWithoutUsuarioInput
   logsNotificacoes?: Prisma.LogNotificacaoCreateNestedManyWithoutUsuarioInput
   pedidos?: Prisma.PedidoCreateNestedManyWithoutUsuarioInput
+  subpedidosGuiaAceitos?: Prisma.SubpedidoCreateNestedManyWithoutGuiaFragilAceitoPorUsuarioInput
 }
 
 export type UsuarioUncheckedCreateWithoutArtesaoInput = {
@@ -646,6 +670,7 @@ export type UsuarioUncheckedCreateWithoutArtesaoInput = {
   reservas?: Prisma.ReservaUncheckedCreateNestedManyWithoutUsuarioInput
   logsNotificacoes?: Prisma.LogNotificacaoUncheckedCreateNestedManyWithoutUsuarioInput
   pedidos?: Prisma.PedidoUncheckedCreateNestedManyWithoutUsuarioInput
+  subpedidosGuiaAceitos?: Prisma.SubpedidoUncheckedCreateNestedManyWithoutGuiaFragilAceitoPorUsuarioInput
 }
 
 export type UsuarioCreateOrConnectWithoutArtesaoInput = {
@@ -682,6 +707,7 @@ export type UsuarioUpdateWithoutArtesaoInput = {
   reservas?: Prisma.ReservaUpdateManyWithoutUsuarioNestedInput
   logsNotificacoes?: Prisma.LogNotificacaoUpdateManyWithoutUsuarioNestedInput
   pedidos?: Prisma.PedidoUpdateManyWithoutUsuarioNestedInput
+  subpedidosGuiaAceitos?: Prisma.SubpedidoUpdateManyWithoutGuiaFragilAceitoPorUsuarioNestedInput
 }
 
 export type UsuarioUncheckedUpdateWithoutArtesaoInput = {
@@ -702,6 +728,7 @@ export type UsuarioUncheckedUpdateWithoutArtesaoInput = {
   reservas?: Prisma.ReservaUncheckedUpdateManyWithoutUsuarioNestedInput
   logsNotificacoes?: Prisma.LogNotificacaoUncheckedUpdateManyWithoutUsuarioNestedInput
   pedidos?: Prisma.PedidoUncheckedUpdateManyWithoutUsuarioNestedInput
+  subpedidosGuiaAceitos?: Prisma.SubpedidoUncheckedUpdateManyWithoutGuiaFragilAceitoPorUsuarioNestedInput
 }
 
 export type UsuarioCreateWithoutCuradoriasInput = {
@@ -722,6 +749,7 @@ export type UsuarioCreateWithoutCuradoriasInput = {
   reservas?: Prisma.ReservaCreateNestedManyWithoutUsuarioInput
   logsNotificacoes?: Prisma.LogNotificacaoCreateNestedManyWithoutUsuarioInput
   pedidos?: Prisma.PedidoCreateNestedManyWithoutUsuarioInput
+  subpedidosGuiaAceitos?: Prisma.SubpedidoCreateNestedManyWithoutGuiaFragilAceitoPorUsuarioInput
 }
 
 export type UsuarioUncheckedCreateWithoutCuradoriasInput = {
@@ -742,6 +770,7 @@ export type UsuarioUncheckedCreateWithoutCuradoriasInput = {
   reservas?: Prisma.ReservaUncheckedCreateNestedManyWithoutUsuarioInput
   logsNotificacoes?: Prisma.LogNotificacaoUncheckedCreateNestedManyWithoutUsuarioInput
   pedidos?: Prisma.PedidoUncheckedCreateNestedManyWithoutUsuarioInput
+  subpedidosGuiaAceitos?: Prisma.SubpedidoUncheckedCreateNestedManyWithoutGuiaFragilAceitoPorUsuarioInput
 }
 
 export type UsuarioCreateOrConnectWithoutCuradoriasInput = {
@@ -778,6 +807,7 @@ export type UsuarioUpdateWithoutCuradoriasInput = {
   reservas?: Prisma.ReservaUpdateManyWithoutUsuarioNestedInput
   logsNotificacoes?: Prisma.LogNotificacaoUpdateManyWithoutUsuarioNestedInput
   pedidos?: Prisma.PedidoUpdateManyWithoutUsuarioNestedInput
+  subpedidosGuiaAceitos?: Prisma.SubpedidoUpdateManyWithoutGuiaFragilAceitoPorUsuarioNestedInput
 }
 
 export type UsuarioUncheckedUpdateWithoutCuradoriasInput = {
@@ -798,6 +828,7 @@ export type UsuarioUncheckedUpdateWithoutCuradoriasInput = {
   reservas?: Prisma.ReservaUncheckedUpdateManyWithoutUsuarioNestedInput
   logsNotificacoes?: Prisma.LogNotificacaoUncheckedUpdateManyWithoutUsuarioNestedInput
   pedidos?: Prisma.PedidoUncheckedUpdateManyWithoutUsuarioNestedInput
+  subpedidosGuiaAceitos?: Prisma.SubpedidoUncheckedUpdateManyWithoutGuiaFragilAceitoPorUsuarioNestedInput
 }
 
 export type UsuarioCreateWithoutEnderecosInput = {
@@ -818,6 +849,7 @@ export type UsuarioCreateWithoutEnderecosInput = {
   reservas?: Prisma.ReservaCreateNestedManyWithoutUsuarioInput
   logsNotificacoes?: Prisma.LogNotificacaoCreateNestedManyWithoutUsuarioInput
   pedidos?: Prisma.PedidoCreateNestedManyWithoutUsuarioInput
+  subpedidosGuiaAceitos?: Prisma.SubpedidoCreateNestedManyWithoutGuiaFragilAceitoPorUsuarioInput
 }
 
 export type UsuarioUncheckedCreateWithoutEnderecosInput = {
@@ -838,6 +870,7 @@ export type UsuarioUncheckedCreateWithoutEnderecosInput = {
   reservas?: Prisma.ReservaUncheckedCreateNestedManyWithoutUsuarioInput
   logsNotificacoes?: Prisma.LogNotificacaoUncheckedCreateNestedManyWithoutUsuarioInput
   pedidos?: Prisma.PedidoUncheckedCreateNestedManyWithoutUsuarioInput
+  subpedidosGuiaAceitos?: Prisma.SubpedidoUncheckedCreateNestedManyWithoutGuiaFragilAceitoPorUsuarioInput
 }
 
 export type UsuarioCreateOrConnectWithoutEnderecosInput = {
@@ -874,6 +907,7 @@ export type UsuarioUpdateWithoutEnderecosInput = {
   reservas?: Prisma.ReservaUpdateManyWithoutUsuarioNestedInput
   logsNotificacoes?: Prisma.LogNotificacaoUpdateManyWithoutUsuarioNestedInput
   pedidos?: Prisma.PedidoUpdateManyWithoutUsuarioNestedInput
+  subpedidosGuiaAceitos?: Prisma.SubpedidoUpdateManyWithoutGuiaFragilAceitoPorUsuarioNestedInput
 }
 
 export type UsuarioUncheckedUpdateWithoutEnderecosInput = {
@@ -894,6 +928,7 @@ export type UsuarioUncheckedUpdateWithoutEnderecosInput = {
   reservas?: Prisma.ReservaUncheckedUpdateManyWithoutUsuarioNestedInput
   logsNotificacoes?: Prisma.LogNotificacaoUncheckedUpdateManyWithoutUsuarioNestedInput
   pedidos?: Prisma.PedidoUncheckedUpdateManyWithoutUsuarioNestedInput
+  subpedidosGuiaAceitos?: Prisma.SubpedidoUncheckedUpdateManyWithoutGuiaFragilAceitoPorUsuarioNestedInput
 }
 
 export type UsuarioCreateWithoutPapeisInput = {
@@ -914,6 +949,7 @@ export type UsuarioCreateWithoutPapeisInput = {
   reservas?: Prisma.ReservaCreateNestedManyWithoutUsuarioInput
   logsNotificacoes?: Prisma.LogNotificacaoCreateNestedManyWithoutUsuarioInput
   pedidos?: Prisma.PedidoCreateNestedManyWithoutUsuarioInput
+  subpedidosGuiaAceitos?: Prisma.SubpedidoCreateNestedManyWithoutGuiaFragilAceitoPorUsuarioInput
 }
 
 export type UsuarioUncheckedCreateWithoutPapeisInput = {
@@ -934,6 +970,7 @@ export type UsuarioUncheckedCreateWithoutPapeisInput = {
   reservas?: Prisma.ReservaUncheckedCreateNestedManyWithoutUsuarioInput
   logsNotificacoes?: Prisma.LogNotificacaoUncheckedCreateNestedManyWithoutUsuarioInput
   pedidos?: Prisma.PedidoUncheckedCreateNestedManyWithoutUsuarioInput
+  subpedidosGuiaAceitos?: Prisma.SubpedidoUncheckedCreateNestedManyWithoutGuiaFragilAceitoPorUsuarioInput
 }
 
 export type UsuarioCreateOrConnectWithoutPapeisInput = {
@@ -970,6 +1007,7 @@ export type UsuarioUpdateWithoutPapeisInput = {
   reservas?: Prisma.ReservaUpdateManyWithoutUsuarioNestedInput
   logsNotificacoes?: Prisma.LogNotificacaoUpdateManyWithoutUsuarioNestedInput
   pedidos?: Prisma.PedidoUpdateManyWithoutUsuarioNestedInput
+  subpedidosGuiaAceitos?: Prisma.SubpedidoUpdateManyWithoutGuiaFragilAceitoPorUsuarioNestedInput
 }
 
 export type UsuarioUncheckedUpdateWithoutPapeisInput = {
@@ -990,6 +1028,7 @@ export type UsuarioUncheckedUpdateWithoutPapeisInput = {
   reservas?: Prisma.ReservaUncheckedUpdateManyWithoutUsuarioNestedInput
   logsNotificacoes?: Prisma.LogNotificacaoUncheckedUpdateManyWithoutUsuarioNestedInput
   pedidos?: Prisma.PedidoUncheckedUpdateManyWithoutUsuarioNestedInput
+  subpedidosGuiaAceitos?: Prisma.SubpedidoUncheckedUpdateManyWithoutGuiaFragilAceitoPorUsuarioNestedInput
 }
 
 export type UsuarioCreateWithoutRecuperacoesSenhaInput = {
@@ -1010,6 +1049,7 @@ export type UsuarioCreateWithoutRecuperacoesSenhaInput = {
   reservas?: Prisma.ReservaCreateNestedManyWithoutUsuarioInput
   logsNotificacoes?: Prisma.LogNotificacaoCreateNestedManyWithoutUsuarioInput
   pedidos?: Prisma.PedidoCreateNestedManyWithoutUsuarioInput
+  subpedidosGuiaAceitos?: Prisma.SubpedidoCreateNestedManyWithoutGuiaFragilAceitoPorUsuarioInput
 }
 
 export type UsuarioUncheckedCreateWithoutRecuperacoesSenhaInput = {
@@ -1030,6 +1070,7 @@ export type UsuarioUncheckedCreateWithoutRecuperacoesSenhaInput = {
   reservas?: Prisma.ReservaUncheckedCreateNestedManyWithoutUsuarioInput
   logsNotificacoes?: Prisma.LogNotificacaoUncheckedCreateNestedManyWithoutUsuarioInput
   pedidos?: Prisma.PedidoUncheckedCreateNestedManyWithoutUsuarioInput
+  subpedidosGuiaAceitos?: Prisma.SubpedidoUncheckedCreateNestedManyWithoutGuiaFragilAceitoPorUsuarioInput
 }
 
 export type UsuarioCreateOrConnectWithoutRecuperacoesSenhaInput = {
@@ -1066,6 +1107,7 @@ export type UsuarioUpdateWithoutRecuperacoesSenhaInput = {
   reservas?: Prisma.ReservaUpdateManyWithoutUsuarioNestedInput
   logsNotificacoes?: Prisma.LogNotificacaoUpdateManyWithoutUsuarioNestedInput
   pedidos?: Prisma.PedidoUpdateManyWithoutUsuarioNestedInput
+  subpedidosGuiaAceitos?: Prisma.SubpedidoUpdateManyWithoutGuiaFragilAceitoPorUsuarioNestedInput
 }
 
 export type UsuarioUncheckedUpdateWithoutRecuperacoesSenhaInput = {
@@ -1086,6 +1128,7 @@ export type UsuarioUncheckedUpdateWithoutRecuperacoesSenhaInput = {
   reservas?: Prisma.ReservaUncheckedUpdateManyWithoutUsuarioNestedInput
   logsNotificacoes?: Prisma.LogNotificacaoUncheckedUpdateManyWithoutUsuarioNestedInput
   pedidos?: Prisma.PedidoUncheckedUpdateManyWithoutUsuarioNestedInput
+  subpedidosGuiaAceitos?: Prisma.SubpedidoUncheckedUpdateManyWithoutGuiaFragilAceitoPorUsuarioNestedInput
 }
 
 export type UsuarioCreateWithoutReservasGruposInput = {
@@ -1106,6 +1149,7 @@ export type UsuarioCreateWithoutReservasGruposInput = {
   reservas?: Prisma.ReservaCreateNestedManyWithoutUsuarioInput
   logsNotificacoes?: Prisma.LogNotificacaoCreateNestedManyWithoutUsuarioInput
   pedidos?: Prisma.PedidoCreateNestedManyWithoutUsuarioInput
+  subpedidosGuiaAceitos?: Prisma.SubpedidoCreateNestedManyWithoutGuiaFragilAceitoPorUsuarioInput
 }
 
 export type UsuarioUncheckedCreateWithoutReservasGruposInput = {
@@ -1126,6 +1170,7 @@ export type UsuarioUncheckedCreateWithoutReservasGruposInput = {
   reservas?: Prisma.ReservaUncheckedCreateNestedManyWithoutUsuarioInput
   logsNotificacoes?: Prisma.LogNotificacaoUncheckedCreateNestedManyWithoutUsuarioInput
   pedidos?: Prisma.PedidoUncheckedCreateNestedManyWithoutUsuarioInput
+  subpedidosGuiaAceitos?: Prisma.SubpedidoUncheckedCreateNestedManyWithoutGuiaFragilAceitoPorUsuarioInput
 }
 
 export type UsuarioCreateOrConnectWithoutReservasGruposInput = {
@@ -1162,6 +1207,7 @@ export type UsuarioUpdateWithoutReservasGruposInput = {
   reservas?: Prisma.ReservaUpdateManyWithoutUsuarioNestedInput
   logsNotificacoes?: Prisma.LogNotificacaoUpdateManyWithoutUsuarioNestedInput
   pedidos?: Prisma.PedidoUpdateManyWithoutUsuarioNestedInput
+  subpedidosGuiaAceitos?: Prisma.SubpedidoUpdateManyWithoutGuiaFragilAceitoPorUsuarioNestedInput
 }
 
 export type UsuarioUncheckedUpdateWithoutReservasGruposInput = {
@@ -1182,6 +1228,7 @@ export type UsuarioUncheckedUpdateWithoutReservasGruposInput = {
   reservas?: Prisma.ReservaUncheckedUpdateManyWithoutUsuarioNestedInput
   logsNotificacoes?: Prisma.LogNotificacaoUncheckedUpdateManyWithoutUsuarioNestedInput
   pedidos?: Prisma.PedidoUncheckedUpdateManyWithoutUsuarioNestedInput
+  subpedidosGuiaAceitos?: Prisma.SubpedidoUncheckedUpdateManyWithoutGuiaFragilAceitoPorUsuarioNestedInput
 }
 
 export type UsuarioCreateWithoutReservasInput = {
@@ -1202,6 +1249,7 @@ export type UsuarioCreateWithoutReservasInput = {
   reservasGrupos?: Prisma.ReservaGrupoCreateNestedManyWithoutUsuarioInput
   logsNotificacoes?: Prisma.LogNotificacaoCreateNestedManyWithoutUsuarioInput
   pedidos?: Prisma.PedidoCreateNestedManyWithoutUsuarioInput
+  subpedidosGuiaAceitos?: Prisma.SubpedidoCreateNestedManyWithoutGuiaFragilAceitoPorUsuarioInput
 }
 
 export type UsuarioUncheckedCreateWithoutReservasInput = {
@@ -1222,6 +1270,7 @@ export type UsuarioUncheckedCreateWithoutReservasInput = {
   reservasGrupos?: Prisma.ReservaGrupoUncheckedCreateNestedManyWithoutUsuarioInput
   logsNotificacoes?: Prisma.LogNotificacaoUncheckedCreateNestedManyWithoutUsuarioInput
   pedidos?: Prisma.PedidoUncheckedCreateNestedManyWithoutUsuarioInput
+  subpedidosGuiaAceitos?: Prisma.SubpedidoUncheckedCreateNestedManyWithoutGuiaFragilAceitoPorUsuarioInput
 }
 
 export type UsuarioCreateOrConnectWithoutReservasInput = {
@@ -1258,6 +1307,7 @@ export type UsuarioUpdateWithoutReservasInput = {
   reservasGrupos?: Prisma.ReservaGrupoUpdateManyWithoutUsuarioNestedInput
   logsNotificacoes?: Prisma.LogNotificacaoUpdateManyWithoutUsuarioNestedInput
   pedidos?: Prisma.PedidoUpdateManyWithoutUsuarioNestedInput
+  subpedidosGuiaAceitos?: Prisma.SubpedidoUpdateManyWithoutGuiaFragilAceitoPorUsuarioNestedInput
 }
 
 export type UsuarioUncheckedUpdateWithoutReservasInput = {
@@ -1278,6 +1328,7 @@ export type UsuarioUncheckedUpdateWithoutReservasInput = {
   reservasGrupos?: Prisma.ReservaGrupoUncheckedUpdateManyWithoutUsuarioNestedInput
   logsNotificacoes?: Prisma.LogNotificacaoUncheckedUpdateManyWithoutUsuarioNestedInput
   pedidos?: Prisma.PedidoUncheckedUpdateManyWithoutUsuarioNestedInput
+  subpedidosGuiaAceitos?: Prisma.SubpedidoUncheckedUpdateManyWithoutGuiaFragilAceitoPorUsuarioNestedInput
 }
 
 export type UsuarioCreateWithoutLogsNotificacoesInput = {
@@ -1298,6 +1349,7 @@ export type UsuarioCreateWithoutLogsNotificacoesInput = {
   reservasGrupos?: Prisma.ReservaGrupoCreateNestedManyWithoutUsuarioInput
   reservas?: Prisma.ReservaCreateNestedManyWithoutUsuarioInput
   pedidos?: Prisma.PedidoCreateNestedManyWithoutUsuarioInput
+  subpedidosGuiaAceitos?: Prisma.SubpedidoCreateNestedManyWithoutGuiaFragilAceitoPorUsuarioInput
 }
 
 export type UsuarioUncheckedCreateWithoutLogsNotificacoesInput = {
@@ -1318,6 +1370,7 @@ export type UsuarioUncheckedCreateWithoutLogsNotificacoesInput = {
   reservasGrupos?: Prisma.ReservaGrupoUncheckedCreateNestedManyWithoutUsuarioInput
   reservas?: Prisma.ReservaUncheckedCreateNestedManyWithoutUsuarioInput
   pedidos?: Prisma.PedidoUncheckedCreateNestedManyWithoutUsuarioInput
+  subpedidosGuiaAceitos?: Prisma.SubpedidoUncheckedCreateNestedManyWithoutGuiaFragilAceitoPorUsuarioInput
 }
 
 export type UsuarioCreateOrConnectWithoutLogsNotificacoesInput = {
@@ -1354,6 +1407,7 @@ export type UsuarioUpdateWithoutLogsNotificacoesInput = {
   reservasGrupos?: Prisma.ReservaGrupoUpdateManyWithoutUsuarioNestedInput
   reservas?: Prisma.ReservaUpdateManyWithoutUsuarioNestedInput
   pedidos?: Prisma.PedidoUpdateManyWithoutUsuarioNestedInput
+  subpedidosGuiaAceitos?: Prisma.SubpedidoUpdateManyWithoutGuiaFragilAceitoPorUsuarioNestedInput
 }
 
 export type UsuarioUncheckedUpdateWithoutLogsNotificacoesInput = {
@@ -1374,6 +1428,7 @@ export type UsuarioUncheckedUpdateWithoutLogsNotificacoesInput = {
   reservasGrupos?: Prisma.ReservaGrupoUncheckedUpdateManyWithoutUsuarioNestedInput
   reservas?: Prisma.ReservaUncheckedUpdateManyWithoutUsuarioNestedInput
   pedidos?: Prisma.PedidoUncheckedUpdateManyWithoutUsuarioNestedInput
+  subpedidosGuiaAceitos?: Prisma.SubpedidoUncheckedUpdateManyWithoutGuiaFragilAceitoPorUsuarioNestedInput
 }
 
 export type UsuarioCreateWithoutPedidosInput = {
@@ -1394,6 +1449,7 @@ export type UsuarioCreateWithoutPedidosInput = {
   reservasGrupos?: Prisma.ReservaGrupoCreateNestedManyWithoutUsuarioInput
   reservas?: Prisma.ReservaCreateNestedManyWithoutUsuarioInput
   logsNotificacoes?: Prisma.LogNotificacaoCreateNestedManyWithoutUsuarioInput
+  subpedidosGuiaAceitos?: Prisma.SubpedidoCreateNestedManyWithoutGuiaFragilAceitoPorUsuarioInput
 }
 
 export type UsuarioUncheckedCreateWithoutPedidosInput = {
@@ -1414,6 +1470,7 @@ export type UsuarioUncheckedCreateWithoutPedidosInput = {
   reservasGrupos?: Prisma.ReservaGrupoUncheckedCreateNestedManyWithoutUsuarioInput
   reservas?: Prisma.ReservaUncheckedCreateNestedManyWithoutUsuarioInput
   logsNotificacoes?: Prisma.LogNotificacaoUncheckedCreateNestedManyWithoutUsuarioInput
+  subpedidosGuiaAceitos?: Prisma.SubpedidoUncheckedCreateNestedManyWithoutGuiaFragilAceitoPorUsuarioInput
 }
 
 export type UsuarioCreateOrConnectWithoutPedidosInput = {
@@ -1450,6 +1507,7 @@ export type UsuarioUpdateWithoutPedidosInput = {
   reservasGrupos?: Prisma.ReservaGrupoUpdateManyWithoutUsuarioNestedInput
   reservas?: Prisma.ReservaUpdateManyWithoutUsuarioNestedInput
   logsNotificacoes?: Prisma.LogNotificacaoUpdateManyWithoutUsuarioNestedInput
+  subpedidosGuiaAceitos?: Prisma.SubpedidoUpdateManyWithoutGuiaFragilAceitoPorUsuarioNestedInput
 }
 
 export type UsuarioUncheckedUpdateWithoutPedidosInput = {
@@ -1470,6 +1528,107 @@ export type UsuarioUncheckedUpdateWithoutPedidosInput = {
   reservasGrupos?: Prisma.ReservaGrupoUncheckedUpdateManyWithoutUsuarioNestedInput
   reservas?: Prisma.ReservaUncheckedUpdateManyWithoutUsuarioNestedInput
   logsNotificacoes?: Prisma.LogNotificacaoUncheckedUpdateManyWithoutUsuarioNestedInput
+  subpedidosGuiaAceitos?: Prisma.SubpedidoUncheckedUpdateManyWithoutGuiaFragilAceitoPorUsuarioNestedInput
+}
+
+export type UsuarioCreateWithoutSubpedidosGuiaAceitosInput = {
+  id?: string
+  nome: string
+  email: string
+  cpfCnpj: string
+  telefoneWhatsapp: string
+  senhaHash: string
+  status?: string
+  criadoEm?: Date | string
+  sessoesValidasDesde?: Date | string | null
+  recuperacoesSenha?: Prisma.RecuperacaoSenhaCreateNestedManyWithoutUsuarioInput
+  papeis?: Prisma.UsuarioPapelCreateNestedManyWithoutUsuarioInput
+  artesao?: Prisma.ArtesaoCreateNestedOneWithoutUsuarioInput
+  curadorias?: Prisma.AtelieCuradorCreateNestedManyWithoutUsuarioInput
+  enderecos?: Prisma.EnderecoCreateNestedManyWithoutUsuarioInput
+  reservasGrupos?: Prisma.ReservaGrupoCreateNestedManyWithoutUsuarioInput
+  reservas?: Prisma.ReservaCreateNestedManyWithoutUsuarioInput
+  logsNotificacoes?: Prisma.LogNotificacaoCreateNestedManyWithoutUsuarioInput
+  pedidos?: Prisma.PedidoCreateNestedManyWithoutUsuarioInput
+}
+
+export type UsuarioUncheckedCreateWithoutSubpedidosGuiaAceitosInput = {
+  id?: string
+  nome: string
+  email: string
+  cpfCnpj: string
+  telefoneWhatsapp: string
+  senhaHash: string
+  status?: string
+  criadoEm?: Date | string
+  sessoesValidasDesde?: Date | string | null
+  recuperacoesSenha?: Prisma.RecuperacaoSenhaUncheckedCreateNestedManyWithoutUsuarioInput
+  papeis?: Prisma.UsuarioPapelUncheckedCreateNestedManyWithoutUsuarioInput
+  artesao?: Prisma.ArtesaoUncheckedCreateNestedOneWithoutUsuarioInput
+  curadorias?: Prisma.AtelieCuradorUncheckedCreateNestedManyWithoutUsuarioInput
+  enderecos?: Prisma.EnderecoUncheckedCreateNestedManyWithoutUsuarioInput
+  reservasGrupos?: Prisma.ReservaGrupoUncheckedCreateNestedManyWithoutUsuarioInput
+  reservas?: Prisma.ReservaUncheckedCreateNestedManyWithoutUsuarioInput
+  logsNotificacoes?: Prisma.LogNotificacaoUncheckedCreateNestedManyWithoutUsuarioInput
+  pedidos?: Prisma.PedidoUncheckedCreateNestedManyWithoutUsuarioInput
+}
+
+export type UsuarioCreateOrConnectWithoutSubpedidosGuiaAceitosInput = {
+  where: Prisma.UsuarioWhereUniqueInput
+  create: Prisma.XOR<Prisma.UsuarioCreateWithoutSubpedidosGuiaAceitosInput, Prisma.UsuarioUncheckedCreateWithoutSubpedidosGuiaAceitosInput>
+}
+
+export type UsuarioUpsertWithoutSubpedidosGuiaAceitosInput = {
+  update: Prisma.XOR<Prisma.UsuarioUpdateWithoutSubpedidosGuiaAceitosInput, Prisma.UsuarioUncheckedUpdateWithoutSubpedidosGuiaAceitosInput>
+  create: Prisma.XOR<Prisma.UsuarioCreateWithoutSubpedidosGuiaAceitosInput, Prisma.UsuarioUncheckedCreateWithoutSubpedidosGuiaAceitosInput>
+  where?: Prisma.UsuarioWhereInput
+}
+
+export type UsuarioUpdateToOneWithWhereWithoutSubpedidosGuiaAceitosInput = {
+  where?: Prisma.UsuarioWhereInput
+  data: Prisma.XOR<Prisma.UsuarioUpdateWithoutSubpedidosGuiaAceitosInput, Prisma.UsuarioUncheckedUpdateWithoutSubpedidosGuiaAceitosInput>
+}
+
+export type UsuarioUpdateWithoutSubpedidosGuiaAceitosInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  nome?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  cpfCnpj?: Prisma.StringFieldUpdateOperationsInput | string
+  telefoneWhatsapp?: Prisma.StringFieldUpdateOperationsInput | string
+  senhaHash?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessoesValidasDesde?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  recuperacoesSenha?: Prisma.RecuperacaoSenhaUpdateManyWithoutUsuarioNestedInput
+  papeis?: Prisma.UsuarioPapelUpdateManyWithoutUsuarioNestedInput
+  artesao?: Prisma.ArtesaoUpdateOneWithoutUsuarioNestedInput
+  curadorias?: Prisma.AtelieCuradorUpdateManyWithoutUsuarioNestedInput
+  enderecos?: Prisma.EnderecoUpdateManyWithoutUsuarioNestedInput
+  reservasGrupos?: Prisma.ReservaGrupoUpdateManyWithoutUsuarioNestedInput
+  reservas?: Prisma.ReservaUpdateManyWithoutUsuarioNestedInput
+  logsNotificacoes?: Prisma.LogNotificacaoUpdateManyWithoutUsuarioNestedInput
+  pedidos?: Prisma.PedidoUpdateManyWithoutUsuarioNestedInput
+}
+
+export type UsuarioUncheckedUpdateWithoutSubpedidosGuiaAceitosInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  nome?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  cpfCnpj?: Prisma.StringFieldUpdateOperationsInput | string
+  telefoneWhatsapp?: Prisma.StringFieldUpdateOperationsInput | string
+  senhaHash?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessoesValidasDesde?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  recuperacoesSenha?: Prisma.RecuperacaoSenhaUncheckedUpdateManyWithoutUsuarioNestedInput
+  papeis?: Prisma.UsuarioPapelUncheckedUpdateManyWithoutUsuarioNestedInput
+  artesao?: Prisma.ArtesaoUncheckedUpdateOneWithoutUsuarioNestedInput
+  curadorias?: Prisma.AtelieCuradorUncheckedUpdateManyWithoutUsuarioNestedInput
+  enderecos?: Prisma.EnderecoUncheckedUpdateManyWithoutUsuarioNestedInput
+  reservasGrupos?: Prisma.ReservaGrupoUncheckedUpdateManyWithoutUsuarioNestedInput
+  reservas?: Prisma.ReservaUncheckedUpdateManyWithoutUsuarioNestedInput
+  logsNotificacoes?: Prisma.LogNotificacaoUncheckedUpdateManyWithoutUsuarioNestedInput
+  pedidos?: Prisma.PedidoUncheckedUpdateManyWithoutUsuarioNestedInput
 }
 
 
@@ -1486,6 +1645,7 @@ export type UsuarioCountOutputType = {
   reservas: number
   logsNotificacoes: number
   pedidos: number
+  subpedidosGuiaAceitos: number
 }
 
 export type UsuarioCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1497,6 +1657,7 @@ export type UsuarioCountOutputTypeSelect<ExtArgs extends runtime.Types.Extension
   reservas?: boolean | UsuarioCountOutputTypeCountReservasArgs
   logsNotificacoes?: boolean | UsuarioCountOutputTypeCountLogsNotificacoesArgs
   pedidos?: boolean | UsuarioCountOutputTypeCountPedidosArgs
+  subpedidosGuiaAceitos?: boolean | UsuarioCountOutputTypeCountSubpedidosGuiaAceitosArgs
 }
 
 /**
@@ -1565,6 +1726,13 @@ export type UsuarioCountOutputTypeCountPedidosArgs<ExtArgs extends runtime.Types
   where?: Prisma.PedidoWhereInput
 }
 
+/**
+ * UsuarioCountOutputType without action
+ */
+export type UsuarioCountOutputTypeCountSubpedidosGuiaAceitosArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SubpedidoWhereInput
+}
+
 
 export type UsuarioSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1585,6 +1753,7 @@ export type UsuarioSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   reservas?: boolean | Prisma.Usuario$reservasArgs<ExtArgs>
   logsNotificacoes?: boolean | Prisma.Usuario$logsNotificacoesArgs<ExtArgs>
   pedidos?: boolean | Prisma.Usuario$pedidosArgs<ExtArgs>
+  subpedidosGuiaAceitos?: boolean | Prisma.Usuario$subpedidosGuiaAceitosArgs<ExtArgs>
   _count?: boolean | Prisma.UsuarioCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["usuario"]>
 
@@ -1635,6 +1804,7 @@ export type UsuarioInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   reservas?: boolean | Prisma.Usuario$reservasArgs<ExtArgs>
   logsNotificacoes?: boolean | Prisma.Usuario$logsNotificacoesArgs<ExtArgs>
   pedidos?: boolean | Prisma.Usuario$pedidosArgs<ExtArgs>
+  subpedidosGuiaAceitos?: boolean | Prisma.Usuario$subpedidosGuiaAceitosArgs<ExtArgs>
   _count?: boolean | Prisma.UsuarioCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UsuarioIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1652,6 +1822,7 @@ export type $UsuarioPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     reservas: Prisma.$ReservaPayload<ExtArgs>[]
     logsNotificacoes: Prisma.$LogNotificacaoPayload<ExtArgs>[]
     pedidos: Prisma.$PedidoPayload<ExtArgs>[]
+    subpedidosGuiaAceitos: Prisma.$SubpedidoPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2066,6 +2237,7 @@ export interface Prisma__UsuarioClient<T, Null = never, ExtArgs extends runtime.
   reservas<T extends Prisma.Usuario$reservasArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Usuario$reservasArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReservaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   logsNotificacoes<T extends Prisma.Usuario$logsNotificacoesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Usuario$logsNotificacoesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LogNotificacaoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   pedidos<T extends Prisma.Usuario$pedidosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Usuario$pedidosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PedidoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  subpedidosGuiaAceitos<T extends Prisma.Usuario$subpedidosGuiaAceitosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Usuario$subpedidosGuiaAceitosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SubpedidoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2705,6 +2877,30 @@ export type Usuario$pedidosArgs<ExtArgs extends runtime.Types.Extensions.Interna
   take?: number
   skip?: number
   distinct?: Prisma.PedidoScalarFieldEnum | Prisma.PedidoScalarFieldEnum[]
+}
+
+/**
+ * Usuario.subpedidosGuiaAceitos
+ */
+export type Usuario$subpedidosGuiaAceitosArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Subpedido
+   */
+  select?: Prisma.SubpedidoSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Subpedido
+   */
+  omit?: Prisma.SubpedidoOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SubpedidoInclude<ExtArgs> | null
+  where?: Prisma.SubpedidoWhereInput
+  orderBy?: Prisma.SubpedidoOrderByWithRelationInput | Prisma.SubpedidoOrderByWithRelationInput[]
+  cursor?: Prisma.SubpedidoWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SubpedidoScalarFieldEnum | Prisma.SubpedidoScalarFieldEnum[]
 }
 
 /**

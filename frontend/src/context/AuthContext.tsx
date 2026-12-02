@@ -3,10 +3,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { authService } from '@/services/authService'
-import type { User, UserRole } from '@/services/authService'
+import type { RegistrationData, User, UserRole } from '@/services/authService'
 import { errorMessage } from '@/utils/errors'
 
-export type { User, UserRole }
+export type { RegistrationData, User, UserRole }
 
 export interface AuthContextValue {
   user: User | null
@@ -15,7 +15,7 @@ export interface AuthContextValue {
   initializationError: string | null
   /** Retornam uma mensagem de erro, ou `null` em caso de sucesso. */
   login: (email: string, password: string) => Promise<string | null>
-  register: (name: string, email: string, cpfCnpj: string, whatsapp: string, password: string) => Promise<string | null>
+  register: (data: RegistrationData) => Promise<string | null>
   logout: () => Promise<string | null>
   updateName: (name: string) => Promise<string | null>
   /** Recarrega a sessão do servidor (ex.: após a habilitação de artesão alterar o papel). */
@@ -59,17 +59,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  const register = useCallback(
-    async (name: string, email: string, cpfCnpj: string, whatsapp: string, password: string) => {
-      try {
-        setUser(await authService.register(name, email, cpfCnpj, whatsapp, password))
-        return null
-      } catch (reason) {
-        return messageOf(reason)
-      }
-    },
-    [],
-  )
+  const register = useCallback(async (data: RegistrationData) => {
+    try {
+      setUser(await authService.register(data))
+      return null
+    } catch (reason) {
+      return messageOf(reason)
+    }
+  }, [])
 
   const logout = useCallback(async () => {
     try {

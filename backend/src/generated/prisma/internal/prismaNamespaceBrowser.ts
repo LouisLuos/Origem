@@ -68,7 +68,9 @@ export const ModelName = {
   Pedido: 'Pedido',
   Pagamento: 'Pagamento',
   WebhookPagamento: 'WebhookPagamento',
-  OutboxEventoNotificacao: 'OutboxEventoNotificacao'
+  OutboxEventoNotificacao: 'OutboxEventoNotificacao',
+  Subpedido: 'Subpedido',
+  ItemSubpedido: 'ItemSubpedido'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -396,6 +398,47 @@ export const OutboxEventoNotificacaoScalarFieldEnum = {
 } as const
 
 export type OutboxEventoNotificacaoScalarFieldEnum = (typeof OutboxEventoNotificacaoScalarFieldEnum)[keyof typeof OutboxEventoNotificacaoScalarFieldEnum]
+
+
+export const SubpedidoScalarFieldEnum = {
+  id: 'id',
+  pedidoId: 'pedidoId',
+  atelieId: 'atelieId',
+  valorPecasSubpedido: 'valorPecasSubpedido',
+  valorFreteSubpedido: 'valorFreteSubpedido',
+  valorTotalSubpedido: 'valorTotalSubpedido',
+  contemPecaFragil: 'contemPecaFragil',
+  guiaFragilAceito: 'guiaFragilAceito',
+  guiaFragilAceitoEm: 'guiaFragilAceitoEm',
+  guiaFragilAceitoPorUsuarioId: 'guiaFragilAceitoPorUsuarioId',
+  etiquetaCodigo: 'etiquetaCodigo',
+  etiquetaValorSeguro: 'etiquetaValorSeguro',
+  etiquetaEmitidaEm: 'etiquetaEmitidaEm',
+  statusLogistico: 'statusLogistico',
+  codigoRastreio: 'codigoRastreio',
+  dataLimitePostagem: 'dataLimitePostagem',
+  dataPostagem: 'dataPostagem',
+  dataEntrega: 'dataEntrega',
+  criadoEm: 'criadoEm',
+  atualizadoEm: 'atualizadoEm'
+} as const
+
+export type SubpedidoScalarFieldEnum = (typeof SubpedidoScalarFieldEnum)[keyof typeof SubpedidoScalarFieldEnum]
+
+
+export const ItemSubpedidoScalarFieldEnum = {
+  id: 'id',
+  subpedidoId: 'subpedidoId',
+  pecaId: 'pecaId',
+  tituloHistorico: 'tituloHistorico',
+  quantidade: 'quantidade',
+  isFragilHistorico: 'isFragilHistorico',
+  precoUnitarioHistorico: 'precoUnitarioHistorico',
+  comissaoPlataformaHistorica: 'comissaoPlataformaHistorica',
+  criadoEm: 'criadoEm'
+} as const
+
+export type ItemSubpedidoScalarFieldEnum = (typeof ItemSubpedidoScalarFieldEnum)[keyof typeof ItemSubpedidoScalarFieldEnum]
 
 
 export const SortOrder = {

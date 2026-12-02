@@ -39,6 +39,7 @@ import {
 import { sanitizarErroProvedor } from '../utils/notificationPrivacy.util.js';
 import { isUuid } from '../utils/uuid.util.js';
 import { eventoPagamentoAprovadoSchema } from '../validators/notificacao.validator.js';
+import { desmembrarPedidoAprovadoNaTransacao } from '../services/subpedidoDesmembramento.service.js';
 import { RESERVA_ERROR_CODES } from './contracts/reservas.contracts.js';
 
 const CHECKOUT_TX_OPTIONS = {
@@ -349,6 +350,16 @@ async function aplicarAprovacaoNaTransacao(params: {
     Array.isArray(pedido.fretesPorOrigem) ? pedido.fretesPorOrigem : []
   ) as unknown as readonly CotacaoFretePorOrigem[];
   const enderecoSnapshot = pedido.enderecoEntregaSnapshot as unknown as EnderecoEntregaSnapshot;
+
+  // HU-12 / TC05: desmembra o pedido aprovado em subpedidos independentes por ateliê
+  // com valores históricos congelados na mesma transação ACID da aprovação financeira.
+  await desmembrarPedidoAprovadoNaTransacao({
+    tx,
+    pedidoId: pedido.id,
+    itensSnapshot,
+    fretesPorOrigem,
+    aprovadoEm: agora,
+  });
 
   const atelieIds = Array.from(new Set(itensSnapshot.map((i) => i.atelieId)));
   const ateliesDb = await tx.atelie.findMany({
