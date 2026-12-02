@@ -14,6 +14,7 @@ import { pedidoRoutes } from './pedido.routes.js';
 import { enderecoRoutes } from './endereco.routes.js';
 import { SUBPEDIDOS_ROUTE_PATH, subpedidoRoutes } from './subpedido.routes.js';
 import { REPASSES_PIX_ROUTE_PATH, repassePixRoutes } from './repassePix.routes.js';
+import { DISPUTAS_ROUTE_PATH, disputaRoutes } from './disputa.routes.js';
 
 export const routes = Router();
 
@@ -61,3 +62,5 @@ routes.use(SUBPEDIDOS_ROUTE_PATH, subpedidoRoutes);
 
 // Custódia pós-entrega (D+7) e liquidação automatizada via Pix (HU-14 / TC13).
 routes.use(REPASSES_PIX_ROUTE_PATH, repassePixRoutes);
+// Registro de avaria em até 48h e arbitragem administrativa de sinistros (HU-15 / TC14).
+routes.use(DISPUTAS_ROUTE_PATH, disputaRoutes);

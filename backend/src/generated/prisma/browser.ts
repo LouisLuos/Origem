@@ -132,3 +132,8 @@ export type ItemSubpedido = Prisma.ItemSubpedidoModel
  * Snapshot da chave Pix e valores de comissão são imutáveis após a criação via trigger SQL.
  */
 export type RepassePix = Prisma.RepassePixModel
+/**
+ * Model Disputa
+ * Registro de avaria em transporte (48h) e arbitragem administrativa de sinistro (HU-15 / TC14).
+ */
+export type Disputa = Prisma.DisputaModel

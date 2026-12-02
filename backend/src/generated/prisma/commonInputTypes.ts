@@ -573,6 +573,13 @@ export type EnumStatusLogisticoFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumStatusLogisticoFilter<$PrismaModel> | $Enums.StatusLogistico
 }
 
+export type EnumStatusRepasseCustodiaFilter<$PrismaModel = never> = {
+  equals?: $Enums.StatusRepasseCustodia | Prisma.EnumStatusRepasseCustodiaFieldRefInput<$PrismaModel>
+  in?: $Enums.StatusRepasseCustodia[] | Prisma.ListEnumStatusRepasseCustodiaFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StatusRepasseCustodia[] | Prisma.ListEnumStatusRepasseCustodiaFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStatusRepasseCustodiaFilter<$PrismaModel> | $Enums.StatusRepasseCustodia
+}
+
 export type DecimalNullableWithAggregatesFilter<$PrismaModel = never> = {
   equals?: runtime.Decimal | runtime.DecimalJsLike | number | string | Prisma.DecimalFieldRefInput<$PrismaModel> | null
   in?: runtime.Decimal[] | runtime.DecimalJsLike[] | number[] | string[] | Prisma.ListDecimalFieldRefInput<$PrismaModel> | null
@@ -599,6 +606,16 @@ export type EnumStatusLogisticoWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumStatusLogisticoFilter<$PrismaModel>
 }
 
+export type EnumStatusRepasseCustodiaWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.StatusRepasseCustodia | Prisma.EnumStatusRepasseCustodiaFieldRefInput<$PrismaModel>
+  in?: $Enums.StatusRepasseCustodia[] | Prisma.ListEnumStatusRepasseCustodiaFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StatusRepasseCustodia[] | Prisma.ListEnumStatusRepasseCustodiaFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStatusRepasseCustodiaWithAggregatesFilter<$PrismaModel> | $Enums.StatusRepasseCustodia
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumStatusRepasseCustodiaFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumStatusRepasseCustodiaFilter<$PrismaModel>
+}
+
 export type EnumStatusRepassePixFilter<$PrismaModel = never> = {
   equals?: $Enums.StatusRepassePix | Prisma.EnumStatusRepassePixFieldRefInput<$PrismaModel>
   in?: $Enums.StatusRepassePix[] | Prisma.ListEnumStatusRepassePixFieldRefInput<$PrismaModel>
@@ -614,6 +631,36 @@ export type EnumStatusRepassePixWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumStatusRepassePixFilter<$PrismaModel>
   _max?: Prisma.NestedEnumStatusRepassePixFilter<$PrismaModel>
+}
+
+export type EnumStatusDisputaFilter<$PrismaModel = never> = {
+  equals?: $Enums.StatusDisputa | Prisma.EnumStatusDisputaFieldRefInput<$PrismaModel>
+  in?: $Enums.StatusDisputa[] | Prisma.ListEnumStatusDisputaFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StatusDisputa[] | Prisma.ListEnumStatusDisputaFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStatusDisputaFilter<$PrismaModel> | $Enums.StatusDisputa
+}
+
+export type BoolNullableFilter<$PrismaModel = never> = {
+  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedBoolNullableFilter<$PrismaModel> | boolean | null
+}
+
+export type EnumStatusDisputaWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.StatusDisputa | Prisma.EnumStatusDisputaFieldRefInput<$PrismaModel>
+  in?: $Enums.StatusDisputa[] | Prisma.ListEnumStatusDisputaFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StatusDisputa[] | Prisma.ListEnumStatusDisputaFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStatusDisputaWithAggregatesFilter<$PrismaModel> | $Enums.StatusDisputa
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumStatusDisputaFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumStatusDisputaFilter<$PrismaModel>
+}
+
+export type BoolNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedBoolNullableWithAggregatesFilter<$PrismaModel> | boolean | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedBoolNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedBoolNullableFilter<$PrismaModel>
 }
 
 export type NestedUuidFilter<$PrismaModel = never> = {
@@ -1130,6 +1177,13 @@ export type NestedEnumStatusLogisticoFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumStatusLogisticoFilter<$PrismaModel> | $Enums.StatusLogistico
 }
 
+export type NestedEnumStatusRepasseCustodiaFilter<$PrismaModel = never> = {
+  equals?: $Enums.StatusRepasseCustodia | Prisma.EnumStatusRepasseCustodiaFieldRefInput<$PrismaModel>
+  in?: $Enums.StatusRepasseCustodia[] | Prisma.ListEnumStatusRepasseCustodiaFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StatusRepasseCustodia[] | Prisma.ListEnumStatusRepasseCustodiaFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStatusRepasseCustodiaFilter<$PrismaModel> | $Enums.StatusRepasseCustodia
+}
+
 export type NestedDecimalNullableWithAggregatesFilter<$PrismaModel = never> = {
   equals?: runtime.Decimal | runtime.DecimalJsLike | number | string | Prisma.DecimalFieldRefInput<$PrismaModel> | null
   in?: runtime.Decimal[] | runtime.DecimalJsLike[] | number[] | string[] | Prisma.ListDecimalFieldRefInput<$PrismaModel> | null
@@ -1156,6 +1210,16 @@ export type NestedEnumStatusLogisticoWithAggregatesFilter<$PrismaModel = never> 
   _max?: Prisma.NestedEnumStatusLogisticoFilter<$PrismaModel>
 }
 
+export type NestedEnumStatusRepasseCustodiaWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.StatusRepasseCustodia | Prisma.EnumStatusRepasseCustodiaFieldRefInput<$PrismaModel>
+  in?: $Enums.StatusRepasseCustodia[] | Prisma.ListEnumStatusRepasseCustodiaFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StatusRepasseCustodia[] | Prisma.ListEnumStatusRepasseCustodiaFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStatusRepasseCustodiaWithAggregatesFilter<$PrismaModel> | $Enums.StatusRepasseCustodia
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumStatusRepasseCustodiaFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumStatusRepasseCustodiaFilter<$PrismaModel>
+}
+
 export type NestedEnumStatusRepassePixFilter<$PrismaModel = never> = {
   equals?: $Enums.StatusRepassePix | Prisma.EnumStatusRepassePixFieldRefInput<$PrismaModel>
   in?: $Enums.StatusRepassePix[] | Prisma.ListEnumStatusRepassePixFieldRefInput<$PrismaModel>
@@ -1171,6 +1235,36 @@ export type NestedEnumStatusRepassePixWithAggregatesFilter<$PrismaModel = never>
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumStatusRepassePixFilter<$PrismaModel>
   _max?: Prisma.NestedEnumStatusRepassePixFilter<$PrismaModel>
+}
+
+export type NestedEnumStatusDisputaFilter<$PrismaModel = never> = {
+  equals?: $Enums.StatusDisputa | Prisma.EnumStatusDisputaFieldRefInput<$PrismaModel>
+  in?: $Enums.StatusDisputa[] | Prisma.ListEnumStatusDisputaFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StatusDisputa[] | Prisma.ListEnumStatusDisputaFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStatusDisputaFilter<$PrismaModel> | $Enums.StatusDisputa
+}
+
+export type NestedBoolNullableFilter<$PrismaModel = never> = {
+  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedBoolNullableFilter<$PrismaModel> | boolean | null
+}
+
+export type NestedEnumStatusDisputaWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.StatusDisputa | Prisma.EnumStatusDisputaFieldRefInput<$PrismaModel>
+  in?: $Enums.StatusDisputa[] | Prisma.ListEnumStatusDisputaFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StatusDisputa[] | Prisma.ListEnumStatusDisputaFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStatusDisputaWithAggregatesFilter<$PrismaModel> | $Enums.StatusDisputa
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumStatusDisputaFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumStatusDisputaFilter<$PrismaModel>
+}
+
+export type NestedBoolNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedBoolNullableWithAggregatesFilter<$PrismaModel> | boolean | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedBoolNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedBoolNullableFilter<$PrismaModel>
 }
 
 
