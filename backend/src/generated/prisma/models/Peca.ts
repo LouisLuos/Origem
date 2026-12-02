@@ -319,6 +319,7 @@ export type PecaWhereInput = {
   atelie?: Prisma.XOR<Prisma.AtelieScalarRelationFilter, Prisma.AtelieWhereInput>
   fotos?: Prisma.FotoPecaListRelationFilter
   reservas?: Prisma.ReservaListRelationFilter
+  itensSubpedido?: Prisma.ItemSubpedidoListRelationFilter
 }
 
 export type PecaOrderByWithRelationInput = {
@@ -340,6 +341,7 @@ export type PecaOrderByWithRelationInput = {
   atelie?: Prisma.AtelieOrderByWithRelationInput
   fotos?: Prisma.FotoPecaOrderByRelationAggregateInput
   reservas?: Prisma.ReservaOrderByRelationAggregateInput
+  itensSubpedido?: Prisma.ItemSubpedidoOrderByRelationAggregateInput
 }
 
 export type PecaWhereUniqueInput = Prisma.AtLeast<{
@@ -364,6 +366,7 @@ export type PecaWhereUniqueInput = Prisma.AtLeast<{
   atelie?: Prisma.XOR<Prisma.AtelieScalarRelationFilter, Prisma.AtelieWhereInput>
   fotos?: Prisma.FotoPecaListRelationFilter
   reservas?: Prisma.ReservaListRelationFilter
+  itensSubpedido?: Prisma.ItemSubpedidoListRelationFilter
 }, "id">
 
 export type PecaOrderByWithAggregationInput = {
@@ -428,6 +431,7 @@ export type PecaCreateInput = {
   atelie: Prisma.AtelieCreateNestedOneWithoutPecasInput
   fotos?: Prisma.FotoPecaCreateNestedManyWithoutPecaInput
   reservas?: Prisma.ReservaCreateNestedManyWithoutPecaInput
+  itensSubpedido?: Prisma.ItemSubpedidoCreateNestedManyWithoutPecaInput
 }
 
 export type PecaUncheckedCreateInput = {
@@ -448,6 +452,7 @@ export type PecaUncheckedCreateInput = {
   atualizadoEm?: Date | string
   fotos?: Prisma.FotoPecaUncheckedCreateNestedManyWithoutPecaInput
   reservas?: Prisma.ReservaUncheckedCreateNestedManyWithoutPecaInput
+  itensSubpedido?: Prisma.ItemSubpedidoUncheckedCreateNestedManyWithoutPecaInput
 }
 
 export type PecaUpdateInput = {
@@ -468,6 +473,7 @@ export type PecaUpdateInput = {
   atelie?: Prisma.AtelieUpdateOneRequiredWithoutPecasNestedInput
   fotos?: Prisma.FotoPecaUpdateManyWithoutPecaNestedInput
   reservas?: Prisma.ReservaUpdateManyWithoutPecaNestedInput
+  itensSubpedido?: Prisma.ItemSubpedidoUpdateManyWithoutPecaNestedInput
 }
 
 export type PecaUncheckedUpdateInput = {
@@ -488,6 +494,7 @@ export type PecaUncheckedUpdateInput = {
   atualizadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fotos?: Prisma.FotoPecaUncheckedUpdateManyWithoutPecaNestedInput
   reservas?: Prisma.ReservaUncheckedUpdateManyWithoutPecaNestedInput
+  itensSubpedido?: Prisma.ItemSubpedidoUncheckedUpdateManyWithoutPecaNestedInput
 }
 
 export type PecaCreateManyInput = {
@@ -724,6 +731,20 @@ export type PecaUpdateOneRequiredWithoutReservasNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.PecaUpdateToOneWithWhereWithoutReservasInput, Prisma.PecaUpdateWithoutReservasInput>, Prisma.PecaUncheckedUpdateWithoutReservasInput>
 }
 
+export type PecaCreateNestedOneWithoutItensSubpedidoInput = {
+  create?: Prisma.XOR<Prisma.PecaCreateWithoutItensSubpedidoInput, Prisma.PecaUncheckedCreateWithoutItensSubpedidoInput>
+  connectOrCreate?: Prisma.PecaCreateOrConnectWithoutItensSubpedidoInput
+  connect?: Prisma.PecaWhereUniqueInput
+}
+
+export type PecaUpdateOneRequiredWithoutItensSubpedidoNestedInput = {
+  create?: Prisma.XOR<Prisma.PecaCreateWithoutItensSubpedidoInput, Prisma.PecaUncheckedCreateWithoutItensSubpedidoInput>
+  connectOrCreate?: Prisma.PecaCreateOrConnectWithoutItensSubpedidoInput
+  upsert?: Prisma.PecaUpsertWithoutItensSubpedidoInput
+  connect?: Prisma.PecaWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PecaUpdateToOneWithWhereWithoutItensSubpedidoInput, Prisma.PecaUpdateWithoutItensSubpedidoInput>, Prisma.PecaUncheckedUpdateWithoutItensSubpedidoInput>
+}
+
 export type PecaCreateWithoutAtelieInput = {
   id?: string
   titulo: string
@@ -741,6 +762,7 @@ export type PecaCreateWithoutAtelieInput = {
   atualizadoEm?: Date | string
   fotos?: Prisma.FotoPecaCreateNestedManyWithoutPecaInput
   reservas?: Prisma.ReservaCreateNestedManyWithoutPecaInput
+  itensSubpedido?: Prisma.ItemSubpedidoCreateNestedManyWithoutPecaInput
 }
 
 export type PecaUncheckedCreateWithoutAtelieInput = {
@@ -760,6 +782,7 @@ export type PecaUncheckedCreateWithoutAtelieInput = {
   atualizadoEm?: Date | string
   fotos?: Prisma.FotoPecaUncheckedCreateNestedManyWithoutPecaInput
   reservas?: Prisma.ReservaUncheckedCreateNestedManyWithoutPecaInput
+  itensSubpedido?: Prisma.ItemSubpedidoUncheckedCreateNestedManyWithoutPecaInput
 }
 
 export type PecaCreateOrConnectWithoutAtelieInput = {
@@ -826,6 +849,7 @@ export type PecaCreateWithoutFotosInput = {
   atualizadoEm?: Date | string
   atelie: Prisma.AtelieCreateNestedOneWithoutPecasInput
   reservas?: Prisma.ReservaCreateNestedManyWithoutPecaInput
+  itensSubpedido?: Prisma.ItemSubpedidoCreateNestedManyWithoutPecaInput
 }
 
 export type PecaUncheckedCreateWithoutFotosInput = {
@@ -845,6 +869,7 @@ export type PecaUncheckedCreateWithoutFotosInput = {
   criadoEm?: Date | string
   atualizadoEm?: Date | string
   reservas?: Prisma.ReservaUncheckedCreateNestedManyWithoutPecaInput
+  itensSubpedido?: Prisma.ItemSubpedidoUncheckedCreateNestedManyWithoutPecaInput
 }
 
 export type PecaCreateOrConnectWithoutFotosInput = {
@@ -880,6 +905,7 @@ export type PecaUpdateWithoutFotosInput = {
   atualizadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   atelie?: Prisma.AtelieUpdateOneRequiredWithoutPecasNestedInput
   reservas?: Prisma.ReservaUpdateManyWithoutPecaNestedInput
+  itensSubpedido?: Prisma.ItemSubpedidoUpdateManyWithoutPecaNestedInput
 }
 
 export type PecaUncheckedUpdateWithoutFotosInput = {
@@ -899,6 +925,7 @@ export type PecaUncheckedUpdateWithoutFotosInput = {
   criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   atualizadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reservas?: Prisma.ReservaUncheckedUpdateManyWithoutPecaNestedInput
+  itensSubpedido?: Prisma.ItemSubpedidoUncheckedUpdateManyWithoutPecaNestedInput
 }
 
 export type PecaCreateWithoutReservasInput = {
@@ -918,6 +945,7 @@ export type PecaCreateWithoutReservasInput = {
   atualizadoEm?: Date | string
   atelie: Prisma.AtelieCreateNestedOneWithoutPecasInput
   fotos?: Prisma.FotoPecaCreateNestedManyWithoutPecaInput
+  itensSubpedido?: Prisma.ItemSubpedidoCreateNestedManyWithoutPecaInput
 }
 
 export type PecaUncheckedCreateWithoutReservasInput = {
@@ -937,6 +965,7 @@ export type PecaUncheckedCreateWithoutReservasInput = {
   criadoEm?: Date | string
   atualizadoEm?: Date | string
   fotos?: Prisma.FotoPecaUncheckedCreateNestedManyWithoutPecaInput
+  itensSubpedido?: Prisma.ItemSubpedidoUncheckedCreateNestedManyWithoutPecaInput
 }
 
 export type PecaCreateOrConnectWithoutReservasInput = {
@@ -972,6 +1001,7 @@ export type PecaUpdateWithoutReservasInput = {
   atualizadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   atelie?: Prisma.AtelieUpdateOneRequiredWithoutPecasNestedInput
   fotos?: Prisma.FotoPecaUpdateManyWithoutPecaNestedInput
+  itensSubpedido?: Prisma.ItemSubpedidoUpdateManyWithoutPecaNestedInput
 }
 
 export type PecaUncheckedUpdateWithoutReservasInput = {
@@ -991,6 +1021,103 @@ export type PecaUncheckedUpdateWithoutReservasInput = {
   criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   atualizadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fotos?: Prisma.FotoPecaUncheckedUpdateManyWithoutPecaNestedInput
+  itensSubpedido?: Prisma.ItemSubpedidoUncheckedUpdateManyWithoutPecaNestedInput
+}
+
+export type PecaCreateWithoutItensSubpedidoInput = {
+  id?: string
+  titulo: string
+  descricao: string
+  tipologia: string
+  preco: runtime.Decimal | runtime.DecimalJsLike | number | string
+  pesoGramas: number
+  comprimentoCm: number
+  larguraCm: number
+  alturaCm: number
+  isFragil?: boolean
+  quantidadeEstoque?: number
+  status?: $Enums.StatusPeca
+  criadoEm?: Date | string
+  atualizadoEm?: Date | string
+  atelie: Prisma.AtelieCreateNestedOneWithoutPecasInput
+  fotos?: Prisma.FotoPecaCreateNestedManyWithoutPecaInput
+  reservas?: Prisma.ReservaCreateNestedManyWithoutPecaInput
+}
+
+export type PecaUncheckedCreateWithoutItensSubpedidoInput = {
+  id?: string
+  atelieId: string
+  titulo: string
+  descricao: string
+  tipologia: string
+  preco: runtime.Decimal | runtime.DecimalJsLike | number | string
+  pesoGramas: number
+  comprimentoCm: number
+  larguraCm: number
+  alturaCm: number
+  isFragil?: boolean
+  quantidadeEstoque?: number
+  status?: $Enums.StatusPeca
+  criadoEm?: Date | string
+  atualizadoEm?: Date | string
+  fotos?: Prisma.FotoPecaUncheckedCreateNestedManyWithoutPecaInput
+  reservas?: Prisma.ReservaUncheckedCreateNestedManyWithoutPecaInput
+}
+
+export type PecaCreateOrConnectWithoutItensSubpedidoInput = {
+  where: Prisma.PecaWhereUniqueInput
+  create: Prisma.XOR<Prisma.PecaCreateWithoutItensSubpedidoInput, Prisma.PecaUncheckedCreateWithoutItensSubpedidoInput>
+}
+
+export type PecaUpsertWithoutItensSubpedidoInput = {
+  update: Prisma.XOR<Prisma.PecaUpdateWithoutItensSubpedidoInput, Prisma.PecaUncheckedUpdateWithoutItensSubpedidoInput>
+  create: Prisma.XOR<Prisma.PecaCreateWithoutItensSubpedidoInput, Prisma.PecaUncheckedCreateWithoutItensSubpedidoInput>
+  where?: Prisma.PecaWhereInput
+}
+
+export type PecaUpdateToOneWithWhereWithoutItensSubpedidoInput = {
+  where?: Prisma.PecaWhereInput
+  data: Prisma.XOR<Prisma.PecaUpdateWithoutItensSubpedidoInput, Prisma.PecaUncheckedUpdateWithoutItensSubpedidoInput>
+}
+
+export type PecaUpdateWithoutItensSubpedidoInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  titulo?: Prisma.StringFieldUpdateOperationsInput | string
+  descricao?: Prisma.StringFieldUpdateOperationsInput | string
+  tipologia?: Prisma.StringFieldUpdateOperationsInput | string
+  preco?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  pesoGramas?: Prisma.IntFieldUpdateOperationsInput | number
+  comprimentoCm?: Prisma.IntFieldUpdateOperationsInput | number
+  larguraCm?: Prisma.IntFieldUpdateOperationsInput | number
+  alturaCm?: Prisma.IntFieldUpdateOperationsInput | number
+  isFragil?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quantidadeEstoque?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumStatusPecaFieldUpdateOperationsInput | $Enums.StatusPeca
+  criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  atualizadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  atelie?: Prisma.AtelieUpdateOneRequiredWithoutPecasNestedInput
+  fotos?: Prisma.FotoPecaUpdateManyWithoutPecaNestedInput
+  reservas?: Prisma.ReservaUpdateManyWithoutPecaNestedInput
+}
+
+export type PecaUncheckedUpdateWithoutItensSubpedidoInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  atelieId?: Prisma.StringFieldUpdateOperationsInput | string
+  titulo?: Prisma.StringFieldUpdateOperationsInput | string
+  descricao?: Prisma.StringFieldUpdateOperationsInput | string
+  tipologia?: Prisma.StringFieldUpdateOperationsInput | string
+  preco?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  pesoGramas?: Prisma.IntFieldUpdateOperationsInput | number
+  comprimentoCm?: Prisma.IntFieldUpdateOperationsInput | number
+  larguraCm?: Prisma.IntFieldUpdateOperationsInput | number
+  alturaCm?: Prisma.IntFieldUpdateOperationsInput | number
+  isFragil?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quantidadeEstoque?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumStatusPecaFieldUpdateOperationsInput | $Enums.StatusPeca
+  criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  atualizadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  fotos?: Prisma.FotoPecaUncheckedUpdateManyWithoutPecaNestedInput
+  reservas?: Prisma.ReservaUncheckedUpdateManyWithoutPecaNestedInput
 }
 
 export type PecaCreateManyAtelieInput = {
@@ -1027,6 +1154,7 @@ export type PecaUpdateWithoutAtelieInput = {
   atualizadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fotos?: Prisma.FotoPecaUpdateManyWithoutPecaNestedInput
   reservas?: Prisma.ReservaUpdateManyWithoutPecaNestedInput
+  itensSubpedido?: Prisma.ItemSubpedidoUpdateManyWithoutPecaNestedInput
 }
 
 export type PecaUncheckedUpdateWithoutAtelieInput = {
@@ -1046,6 +1174,7 @@ export type PecaUncheckedUpdateWithoutAtelieInput = {
   atualizadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fotos?: Prisma.FotoPecaUncheckedUpdateManyWithoutPecaNestedInput
   reservas?: Prisma.ReservaUncheckedUpdateManyWithoutPecaNestedInput
+  itensSubpedido?: Prisma.ItemSubpedidoUncheckedUpdateManyWithoutPecaNestedInput
 }
 
 export type PecaUncheckedUpdateManyWithoutAtelieInput = {
@@ -1073,11 +1202,13 @@ export type PecaUncheckedUpdateManyWithoutAtelieInput = {
 export type PecaCountOutputType = {
   fotos: number
   reservas: number
+  itensSubpedido: number
 }
 
 export type PecaCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   fotos?: boolean | PecaCountOutputTypeCountFotosArgs
   reservas?: boolean | PecaCountOutputTypeCountReservasArgs
+  itensSubpedido?: boolean | PecaCountOutputTypeCountItensSubpedidoArgs
 }
 
 /**
@@ -1104,6 +1235,13 @@ export type PecaCountOutputTypeCountReservasArgs<ExtArgs extends runtime.Types.E
   where?: Prisma.ReservaWhereInput
 }
 
+/**
+ * PecaCountOutputType without action
+ */
+export type PecaCountOutputTypeCountItensSubpedidoArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ItemSubpedidoWhereInput
+}
+
 
 export type PecaSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1124,6 +1262,7 @@ export type PecaSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   atelie?: boolean | Prisma.AtelieDefaultArgs<ExtArgs>
   fotos?: boolean | Prisma.Peca$fotosArgs<ExtArgs>
   reservas?: boolean | Prisma.Peca$reservasArgs<ExtArgs>
+  itensSubpedido?: boolean | Prisma.Peca$itensSubpedidoArgs<ExtArgs>
   _count?: boolean | Prisma.PecaCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["peca"]>
 
@@ -1188,6 +1327,7 @@ export type PecaInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   atelie?: boolean | Prisma.AtelieDefaultArgs<ExtArgs>
   fotos?: boolean | Prisma.Peca$fotosArgs<ExtArgs>
   reservas?: boolean | Prisma.Peca$reservasArgs<ExtArgs>
+  itensSubpedido?: boolean | Prisma.Peca$itensSubpedidoArgs<ExtArgs>
   _count?: boolean | Prisma.PecaCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type PecaIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1203,6 +1343,7 @@ export type $PecaPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     atelie: Prisma.$AteliePayload<ExtArgs>
     fotos: Prisma.$FotoPecaPayload<ExtArgs>[]
     reservas: Prisma.$ReservaPayload<ExtArgs>[]
+    itensSubpedido: Prisma.$ItemSubpedidoPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1617,6 +1758,7 @@ export interface Prisma__PecaClient<T, Null = never, ExtArgs extends runtime.Typ
   atelie<T extends Prisma.AtelieDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AtelieDefaultArgs<ExtArgs>>): Prisma.Prisma__AtelieClient<runtime.Types.Result.GetResult<Prisma.$AteliePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   fotos<T extends Prisma.Peca$fotosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Peca$fotosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FotoPecaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reservas<T extends Prisma.Peca$reservasArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Peca$reservasArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReservaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  itensSubpedido<T extends Prisma.Peca$itensSubpedidoArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Peca$itensSubpedidoArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ItemSubpedidoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2107,6 +2249,30 @@ export type Peca$reservasArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   take?: number
   skip?: number
   distinct?: Prisma.ReservaScalarFieldEnum | Prisma.ReservaScalarFieldEnum[]
+}
+
+/**
+ * Peca.itensSubpedido
+ */
+export type Peca$itensSubpedidoArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ItemSubpedido
+   */
+  select?: Prisma.ItemSubpedidoSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ItemSubpedido
+   */
+  omit?: Prisma.ItemSubpedidoOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ItemSubpedidoInclude<ExtArgs> | null
+  where?: Prisma.ItemSubpedidoWhereInput
+  orderBy?: Prisma.ItemSubpedidoOrderByWithRelationInput | Prisma.ItemSubpedidoOrderByWithRelationInput[]
+  cursor?: Prisma.ItemSubpedidoWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ItemSubpedidoScalarFieldEnum | Prisma.ItemSubpedidoScalarFieldEnum[]
 }
 
 /**

@@ -110,3 +110,16 @@ export const StatusEventoOutbox = {
 } as const
 
 export type StatusEventoOutbox = (typeof StatusEventoOutbox)[keyof typeof StatusEventoOutbox]
+
+
+export const StatusLogistico = {
+  AGUARDANDO_POSTAGEM: 'AGUARDANDO_POSTAGEM',
+  POSTADO: 'POSTADO',
+  EM_TRANSITO: 'EM_TRANSITO',
+  ENTREGUE: 'ENTREGUE',
+  CANCELADO_POR_ATRASO: 'CANCELADO_POR_ATRASO',
+  EM_DISPUTA: 'EM_DISPUTA',
+  DEVOLUCAO_SOLICITADA: 'DEVOLUCAO_SOLICITADA'
+} as const
+
+export type StatusLogistico = (typeof StatusLogistico)[keyof typeof StatusLogistico]

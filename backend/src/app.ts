@@ -3,6 +3,8 @@ import cors from 'cors';
 import { env } from './config/env.js';
 import { requestLogger } from './middlewares/requestLogger.js';
 import { errorHandler } from './middlewares/errorHandler.js';
+import { artesaoController } from './controllers/artesao.controller.js';
+import { catalogoController } from './controllers/catalogo.controller.js';
 import { routes } from './routes/index.js';
 import { PECAS_ROUTE_PATH, pecaJsonBodyParser } from './routes/peca.routes.js';
 import { DIRETORIO_FOTOS_LOCAIS, resolverDriverFotos } from './config/fotosStorage.js';
@@ -60,6 +62,10 @@ if (resolverDriverFotos() === 'local') {
 
 // Montagem das rotas da API sob o prefixo /api/v1 (compatível com frontend/src/services/api.ts)
 app.use('/api/v1', routes);
+
+// Aliases públicos compatíveis com o plano de testes (sem quebrar o versionamento /api/v1)
+app.get('/api/artesaos/:id/portfolio', artesaoController.portfolio);
+app.get('/api/catalogo', catalogoController.listar);
 
 // Middleware para rotas não encontradas (404)
 app.use((req, res, next) => {

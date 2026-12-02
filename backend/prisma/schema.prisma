@@ -33,8 +33,9 @@ model Usuario {
   enderecos        Endereco[]
   reservasGrupos   ReservaGrupo[]
   reservas         Reserva[]
-  logsNotificacoes LogNotificacao[]
-  pedidos          Pedido[]
+  logsNotificacoes         LogNotificacao[]
+  pedidos                  Pedido[]
+  subpedidosGuiaAceitos    Subpedido[]      @relation("SubpedidoGuiaFragilAceitoPor")
 
   @@map("usuarios")
 }
@@ -82,8 +83,10 @@ model Atelie {
   endereco      Endereco?
   curadores        AtelieCurador[]
   pecas            Peca[]
+  subpedidos       Subpedido[]
   logsNotificacoes LogNotificacao[]
 
+  @@index([poloCultural])
   @@map("atelies")
 }
 
@@ -142,9 +145,11 @@ model Peca {
   atelie            Atelie     @relation(fields: [atelieId], references: [id], onDelete: Restrict, onUpdate: Cascade)
   fotos             FotoPeca[]
   reservas          Reserva[]
+  itensSubpedido    ItemSubpedido[]
 
   @@index([atelieId])
   @@index([status])
+  @@index([tipologia])
   @@map("pecas")
 }
 
@@ -406,6 +411,7 @@ model Pedido {
   reservaGrupo            ReservaGrupo    @relation(fields: [reservaGrupoId], references: [id], onDelete: Restrict, onUpdate: Cascade)
   enderecoEntrega         Endereco?       @relation(fields: [enderecoEntregaId], references: [id], onDelete: SetNull, onUpdate: Cascade)
   pagamentos              Pagamento[]
+  subpedidos              Subpedido[]
 
   @@unique([usuarioId, idempotencyKey])
   @@index([usuarioId, criadoEm])
@@ -491,4 +497,69 @@ model OutboxEventoNotificacao {
   @@index([aggregateId, tipoEvento])
   @@index([status, criadoEm])
   @@map("outbox_eventos_notificacao")
+}
+
+enum StatusLogistico {
+  AGUARDANDO_POSTAGEM
+  POSTADO
+  EM_TRANSITO
+  ENTREGUE
+  CANCELADO_POR_ATRASO
+  EM_DISPUTA
+  DEVOLUCAO_SOLICITADA
+
+  @@map("StatusLogistico")
+}
+
+/// Subpedido desmembrado por ateliê após aprovação do pagamento (HU-12 / TC05 / TC11).
+/// Valores financeiros históricos são protegidos contra mutação por trigger SQL.
+model Subpedido {
+  id                          String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  pedidoId                    String          @map("pedido_id") @db.Uuid
+  atelieId                    String          @map("atelie_id") @db.Uuid
+  valorPecasSubpedido         Decimal         @map("valor_pecas_subpedido") @db.Decimal(10, 2)
+  valorFreteSubpedido         Decimal         @map("valor_frete_subpedido") @db.Decimal(10, 2)
+  valorTotalSubpedido         Decimal         @map("valor_total_subpedido") @db.Decimal(10, 2)
+  contemPecaFragil            Boolean         @default(false) @map("contem_peca_fragil")
+  guiaFragilAceito            Boolean         @default(false) @map("guia_fragil_aceito")
+  guiaFragilAceitoEm          DateTime?       @map("guia_fragil_aceito_em") @db.Timestamp(3)
+  guiaFragilAceitoPorUsuarioId String?        @map("guia_fragil_aceito_por_usuario_id") @db.Uuid
+  etiquetaCodigo              String?         @map("etiqueta_codigo") @db.VarChar(80)
+  etiquetaValorSeguro         Decimal?        @map("etiqueta_valor_seguro") @db.Decimal(10, 2)
+  etiquetaEmitidaEm           DateTime?       @map("etiqueta_emitida_em") @db.Timestamp(3)
+  statusLogistico             StatusLogistico @default(AGUARDANDO_POSTAGEM) @map("status_logistico")
+  codigoRastreio              String?         @map("codigo_rastreio") @db.VarChar(80)
+  dataLimitePostagem          DateTime        @map("data_limite_postagem") @db.Timestamp(3)
+  dataPostagem                DateTime?       @map("data_postagem") @db.Timestamp(3)
+  dataEntrega                 DateTime?       @map("data_entrega") @db.Timestamp(3)
+  criadoEm                    DateTime        @default(now()) @map("criado_em") @db.Timestamp(3)
+  atualizadoEm                DateTime        @default(now()) @updatedAt @map("atualizado_em") @db.Timestamp(3)
+  pedido                      Pedido          @relation(fields: [pedidoId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  atelie                      Atelie          @relation(fields: [atelieId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  guiaFragilAceitoPorUsuario  Usuario?        @relation("SubpedidoGuiaFragilAceitoPor", fields: [guiaFragilAceitoPorUsuarioId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  itens                       ItemSubpedido[]
+
+  @@unique([pedidoId, atelieId])
+  @@index([atelieId, statusLogistico])
+  @@index([statusLogistico, dataLimitePostagem])
+  @@map("subpedidos")
+}
+
+/// Snapshot histórico imutável de cada peça pertencente a um subpedido (HU-12 Cenário 2).
+model ItemSubpedido {
+  id                          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  subpedidoId                 String    @map("subpedido_id") @db.Uuid
+  pecaId                      String    @map("peca_id") @db.Uuid
+  tituloHistorico             String    @map("titulo_historico") @db.VarChar
+  quantidade                  Int
+  isFragilHistorico           Boolean   @default(false) @map("is_fragil_historico")
+  precoUnitarioHistorico      Decimal   @map("preco_unitario_historico") @db.Decimal(10, 2)
+  comissaoPlataformaHistorica Decimal   @map("comissao_plataforma_historica") @db.Decimal(10, 2)
+  criadoEm                    DateTime  @default(now()) @map("criado_em") @db.Timestamp(3)
+  subpedido                   Subpedido @relation(fields: [subpedidoId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  peca                        Peca      @relation(fields: [pecaId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@unique([subpedidoId, pecaId])
+  @@index([pecaId])
+  @@map("itens_subpedido")
 }

@@ -117,6 +117,8 @@ const envSchema = z
     NOTIFICATION_PROVIDER_TIMEOUT_MS: z.coerce.number().int().min(500).max(60_000).default(8000),
     NOTIFICATION_SLA_CHECK_INTERVAL_MS: z.coerce.number().int().min(1000).max(86_400_000).default(3_600_000),
     NOTIFICATION_HOLIDAYS_ISO: optionalTrimmedString(),
+    // Alíquota padrão da comissão da plataforma congelada em itens_subpedido (HU-12)
+    PLATFORM_COMMISSION_RATE: z.coerce.number().min(0).max(0.5).default(0.1),
     // Provedor de e-mail transacional (HU-17)
     EMAIL_PROVIDER: z.preprocess(
       (v) => (typeof v === 'string' && v.trim() === '' ? undefined : v),

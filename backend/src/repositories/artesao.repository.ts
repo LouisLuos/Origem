@@ -21,11 +21,41 @@ export interface ArtesaoPublico {
   pieces: ProdutoPublico[];
 }
 
+export interface ArtesaoSeoMetadata {
+  readonly title: string;
+  readonly description: string;
+  readonly canonicalPath: string;
+  readonly keywords: readonly string[];
+}
+
+export interface ArtesaoOpenGraphMetadata {
+  readonly title: string;
+  readonly description: string;
+  readonly type: 'profile';
+  readonly url: string;
+  readonly image: string | null;
+  readonly imageAlt: string;
+  readonly locale: 'pt_BR';
+  readonly siteName: 'Origem';
+}
+
+export interface PortfolioArtesaoPublico extends ArtesaoPublico {
+  readonly totalPecas: number;
+  readonly seo: ArtesaoSeoMetadata;
+  readonly openGraph: ArtesaoOpenGraphMetadata;
+}
+
+export interface ArtesaoLookupRepository {
+  findAll(): Promise<ArtesaoPublico[]>;
+  findById(id: string): Promise<ArtesaoPublico | null>;
+  findPortfolioById(id: string): Promise<ArtesaoPublico | null>;
+}
+
 /**
  * Perfis públicos combinados: registros persistidos no Prisma são a fonte real,
  * enquanto o catálogo legado permanece disponível para compatibilidade durante a migração.
  */
-export class ArtesaoRepository {
+export class ArtesaoRepository implements ArtesaoLookupRepository {
   async findAll(): Promise<ArtesaoPublico[]> {
     const persisted = await this.findAllPersisted();
 
@@ -65,6 +95,51 @@ export class ArtesaoRepository {
 
     const all = await this.findAll();
     return all.find((artisan) => artisan.id === id) ?? null;
+  }
+
+  /**
+   * Consulta o perfil público e o acervo estritamente isolado de um mestre artesão (HU-08 / TC07).
+   * Nunca retorna peças de outros mestres nem dados financeiros/sensíveis.
+   */
+  async findPortfolioById(id: string): Promise<ArtesaoPublico | null> {
+    if (isUuid(id)) {
+      const persisted = await this.findPersistedById(id);
+      if (persisted) {
+        return {
+          ...persisted,
+          pieces: persisted.pieces.filter((piece) => piece.artisanId === persisted.id),
+        };
+      }
+    }
+
+    const all = await this.findAll();
+    const artisan = all.find((item) => item.id === id) ?? null;
+    if (!artisan) return null;
+
+    const data = loadCatalogPayload();
+    const legacyPieces: ProdutoPublico[] = (data.produtos ?? [])
+      .filter((item) => buildArtisanId(item.artesao.trim()) === artisan.id)
+      .map((item) => {
+        const trimmedArtisan = item.artesao.trim();
+        return {
+          id: item.id,
+          title: item.nome,
+          artisan: trimmedArtisan,
+          artisanId: artisan.id,
+          hub: item.polo,
+          technique: formatTechnique(item.tecnica),
+          price: item.preco,
+          stock: item.estoque,
+          active: true,
+          imageUrl: '',
+          imageAlt: item.nome,
+        };
+      });
+
+    return {
+      ...artisan,
+      pieces: legacyPieces,
+    };
   }
 
   private async findAllPersisted(): Promise<ArtesaoPublico[]> {

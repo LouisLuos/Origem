@@ -414,7 +414,9 @@ export const ModelName = {
   Pedido: 'Pedido',
   Pagamento: 'Pagamento',
   WebhookPagamento: 'WebhookPagamento',
-  OutboxEventoNotificacao: 'OutboxEventoNotificacao'
+  OutboxEventoNotificacao: 'OutboxEventoNotificacao',
+  Subpedido: 'Subpedido',
+  ItemSubpedido: 'ItemSubpedido'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -430,7 +432,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "usuario" | "artesao" | "atelie" | "atelieCurador" | "endereco" | "peca" | "fotoPeca" | "usuarioPapel" | "authLoginAttempt" | "recuperacaoSenha" | "auditoriaSeguranca" | "reservaGrupo" | "reserva" | "logNotificacao" | "pedido" | "pagamento" | "webhookPagamento" | "outboxEventoNotificacao"
+    modelProps: "usuario" | "artesao" | "atelie" | "atelieCurador" | "endereco" | "peca" | "fotoPeca" | "usuarioPapel" | "authLoginAttempt" | "recuperacaoSenha" | "auditoriaSeguranca" | "reservaGrupo" | "reserva" | "logNotificacao" | "pedido" | "pagamento" | "webhookPagamento" | "outboxEventoNotificacao" | "subpedido" | "itemSubpedido"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1766,6 +1768,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Subpedido: {
+      payload: Prisma.$SubpedidoPayload<ExtArgs>
+      fields: Prisma.SubpedidoFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SubpedidoFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubpedidoPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SubpedidoFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubpedidoPayload>
+        }
+        findFirst: {
+          args: Prisma.SubpedidoFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubpedidoPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SubpedidoFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubpedidoPayload>
+        }
+        findMany: {
+          args: Prisma.SubpedidoFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubpedidoPayload>[]
+        }
+        create: {
+          args: Prisma.SubpedidoCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubpedidoPayload>
+        }
+        createMany: {
+          args: Prisma.SubpedidoCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SubpedidoCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubpedidoPayload>[]
+        }
+        delete: {
+          args: Prisma.SubpedidoDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubpedidoPayload>
+        }
+        update: {
+          args: Prisma.SubpedidoUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubpedidoPayload>
+        }
+        deleteMany: {
+          args: Prisma.SubpedidoDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SubpedidoUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SubpedidoUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubpedidoPayload>[]
+        }
+        upsert: {
+          args: Prisma.SubpedidoUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubpedidoPayload>
+        }
+        aggregate: {
+          args: Prisma.SubpedidoAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSubpedido>
+        }
+        groupBy: {
+          args: Prisma.SubpedidoGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SubpedidoGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SubpedidoCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SubpedidoCountAggregateOutputType> | number
+        }
+      }
+    }
+    ItemSubpedido: {
+      payload: Prisma.$ItemSubpedidoPayload<ExtArgs>
+      fields: Prisma.ItemSubpedidoFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ItemSubpedidoFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ItemSubpedidoPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ItemSubpedidoFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ItemSubpedidoPayload>
+        }
+        findFirst: {
+          args: Prisma.ItemSubpedidoFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ItemSubpedidoPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ItemSubpedidoFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ItemSubpedidoPayload>
+        }
+        findMany: {
+          args: Prisma.ItemSubpedidoFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ItemSubpedidoPayload>[]
+        }
+        create: {
+          args: Prisma.ItemSubpedidoCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ItemSubpedidoPayload>
+        }
+        createMany: {
+          args: Prisma.ItemSubpedidoCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ItemSubpedidoCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ItemSubpedidoPayload>[]
+        }
+        delete: {
+          args: Prisma.ItemSubpedidoDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ItemSubpedidoPayload>
+        }
+        update: {
+          args: Prisma.ItemSubpedidoUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ItemSubpedidoPayload>
+        }
+        deleteMany: {
+          args: Prisma.ItemSubpedidoDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ItemSubpedidoUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ItemSubpedidoUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ItemSubpedidoPayload>[]
+        }
+        upsert: {
+          args: Prisma.ItemSubpedidoUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ItemSubpedidoPayload>
+        }
+        aggregate: {
+          args: Prisma.ItemSubpedidoAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateItemSubpedido>
+        }
+        groupBy: {
+          args: Prisma.ItemSubpedidoGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ItemSubpedidoGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ItemSubpedidoCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ItemSubpedidoCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2116,6 +2266,47 @@ export const OutboxEventoNotificacaoScalarFieldEnum = {
 export type OutboxEventoNotificacaoScalarFieldEnum = (typeof OutboxEventoNotificacaoScalarFieldEnum)[keyof typeof OutboxEventoNotificacaoScalarFieldEnum]
 
 
+export const SubpedidoScalarFieldEnum = {
+  id: 'id',
+  pedidoId: 'pedidoId',
+  atelieId: 'atelieId',
+  valorPecasSubpedido: 'valorPecasSubpedido',
+  valorFreteSubpedido: 'valorFreteSubpedido',
+  valorTotalSubpedido: 'valorTotalSubpedido',
+  contemPecaFragil: 'contemPecaFragil',
+  guiaFragilAceito: 'guiaFragilAceito',
+  guiaFragilAceitoEm: 'guiaFragilAceitoEm',
+  guiaFragilAceitoPorUsuarioId: 'guiaFragilAceitoPorUsuarioId',
+  etiquetaCodigo: 'etiquetaCodigo',
+  etiquetaValorSeguro: 'etiquetaValorSeguro',
+  etiquetaEmitidaEm: 'etiquetaEmitidaEm',
+  statusLogistico: 'statusLogistico',
+  codigoRastreio: 'codigoRastreio',
+  dataLimitePostagem: 'dataLimitePostagem',
+  dataPostagem: 'dataPostagem',
+  dataEntrega: 'dataEntrega',
+  criadoEm: 'criadoEm',
+  atualizadoEm: 'atualizadoEm'
+} as const
+
+export type SubpedidoScalarFieldEnum = (typeof SubpedidoScalarFieldEnum)[keyof typeof SubpedidoScalarFieldEnum]
+
+
+export const ItemSubpedidoScalarFieldEnum = {
+  id: 'id',
+  subpedidoId: 'subpedidoId',
+  pecaId: 'pecaId',
+  tituloHistorico: 'tituloHistorico',
+  quantidade: 'quantidade',
+  isFragilHistorico: 'isFragilHistorico',
+  precoUnitarioHistorico: 'precoUnitarioHistorico',
+  comissaoPlataformaHistorica: 'comissaoPlataformaHistorica',
+  criadoEm: 'criadoEm'
+} as const
+
+export type ItemSubpedidoScalarFieldEnum = (typeof ItemSubpedidoScalarFieldEnum)[keyof typeof ItemSubpedidoScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -2388,6 +2579,20 @@ export type ListEnumStatusEventoOutboxFieldRefInput<$PrismaModel> = FieldRefInpu
 
 
 /**
+ * Reference to a field of type 'StatusLogistico'
+ */
+export type EnumStatusLogisticoFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StatusLogistico'>
+    
+
+
+/**
+ * Reference to a field of type 'StatusLogistico[]'
+ */
+export type ListEnumStatusLogisticoFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StatusLogistico[]'>
+    
+
+
+/**
  * Reference to a field of type 'Float'
  */
 export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
@@ -2569,6 +2774,8 @@ export type GlobalOmitConfig = {
   pagamento?: Prisma.PagamentoOmit
   webhookPagamento?: Prisma.WebhookPagamentoOmit
   outboxEventoNotificacao?: Prisma.OutboxEventoNotificacaoOmit
+  subpedido?: Prisma.SubpedidoOmit
+  itemSubpedido?: Prisma.ItemSubpedidoOmit
 }
 
 /* Types for Logging */

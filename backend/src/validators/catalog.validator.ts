@@ -15,6 +15,25 @@ export const listarProdutosQuerySchema = z.object({
 });
 
 /**
+ * Schema de validação da busca textual FTS e filtros dinâmicos do catálogo
+ * (`GET /api/v1/catalogo` e alias `GET /api/catalogo` — HU-07 / TC06).
+ */
+export const listarCatalogoQuerySchema = z
+  .object({
+    ...paginationQueryFields,
+    q: optionalTextQuery('q'),
+    polo: optionalTextQuery('polo'),
+    hub: optionalTextQuery('hub'),
+    tipologia: optionalTextQuery('tipologia'),
+    technique: optionalTextQuery('technique'),
+  })
+  .transform(({ polo, hub, tipologia, technique, ...rest }) => ({
+    ...rest,
+    polo: polo ?? hub,
+    tipologia: tipologia ?? technique,
+  }));
+
+/**
  * Schema de validação da query string de listagem de artesãos (`GET /api/v1/artesaos`).
  * Mantém o alias `nome` para retrocompatibilidade com consumidores que não enviam `q`.
  */
