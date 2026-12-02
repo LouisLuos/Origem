@@ -145,6 +145,23 @@ export interface CheckoutResponse {
   readonly pedido: Order
 }
 
+export type SandboxWebhookEvent = 'APROVADO' | 'RECUSADO' | 'EXPIRADO' | 'ESTORNADO'
+
+export interface SandboxWebhookResponse {
+  readonly simulado: true
+  readonly gateway: 'local_sandbox'
+  readonly eventoExternoId: string
+  readonly webhook: {
+    readonly duplicado: boolean
+    readonly statusProcessamento: 'RECEBIDO' | 'PROCESSADO' | 'IGNORADO_DUPLICADO' | 'ERRO'
+    readonly pedidoId: string | null
+    readonly pagamentoId: string | null
+    readonly statusPedidoAtual: OrderStatus | null
+    readonly outboxRegistrado: boolean
+  }
+  readonly pedido: Order
+}
+
 /** Serviço real de pedidos, cotações multi-origem e captura de pagamentos (HU-10). */
 export const orderService = {
   async quoteShipping(reservaGrupoId: string, cepDestino: string): Promise<CheckoutShippingQuote> {
@@ -186,5 +203,22 @@ export const orderService = {
       'Não foi possível consultar o pedido.',
     )
     return response.pedido
+  },
+
+  /** Dispara webhook local simulado (HMAC-SHA256) apenas quando o backend usa `PAYMENT_GATEWAY=local_sandbox`. */
+  async simulateSandboxWebhook(input: {
+    readonly pedidoIdOuCodigo: string
+    readonly evento: SandboxWebhookEvent
+    readonly eventoExternoId?: string
+    readonly motivo?: string
+  }): Promise<SandboxWebhookResponse> {
+    return apiRequest<SandboxWebhookResponse>(
+      '/pagamentos/sandbox/simular-webhook',
+      {
+        method: 'POST',
+        body: JSON.stringify(input),
+      },
+      'Não foi possível simular o webhook local de pagamento.',
+    )
   },
 }

@@ -155,7 +155,7 @@ const envSchema = z
     // Pagamentos e Webhooks (HU-10)
     PAYMENT_GATEWAY: z.preprocess(
       (v) => (typeof v === 'string' && v.trim() === '' ? undefined : v),
-      z.enum(['disabled', 'pagarme_v5', 'mercado_pago', 'http_sandbox']).optional(),
+      z.enum(['disabled', 'pagarme_v5', 'mercado_pago', 'http_sandbox', 'local_sandbox']).optional(),
     ),
     PAYMENT_ENVIRONMENT: z.preprocess(
       (v) => (typeof v === 'string' && v.trim() === '' ? undefined : v),
@@ -181,10 +181,12 @@ const envSchema = z
     PAYMENT_HTTP_ENDPOINT: optionalUrl('PAYMENT_HTTP_ENDPOINT deve ser uma URL válida.'),
     PAYMENT_HTTP_API_KEY: optionalTrimmedString(),
     PAYMENT_HTTP_WEBHOOK_SECRET: optionalTrimmedString(),
+    // Segredo HMAC opcional para simulação acadêmica local (local_sandbox)
+    PAYMENT_LOCAL_SANDBOX_WEBHOOK_SECRET: optionalTrimmedString(),
     // Cotação de frete multi-origem (ADR-001 / HU-10)
     FRETE_PROVIDER: z.preprocess(
       (v) => (typeof v === 'string' && v.trim() === '' ? undefined : v),
-      z.enum(['disabled', 'http_webhook']).optional(),
+      z.enum(['disabled', 'http_webhook', 'stub_local']).optional(),
     ),
     FRETE_HTTP_ENDPOINT: optionalUrl('FRETE_HTTP_ENDPOINT deve ser uma URL válida.'),
     FRETE_HTTP_API_KEY: optionalTrimmedString(),
@@ -203,11 +205,19 @@ const envSchema = z
     }
 
     if (data.NODE_ENV === 'production') {
-      if (data.PAYMENT_GATEWAY === 'http_sandbox') {
+      if (data.PAYMENT_GATEWAY === 'http_sandbox' || data.PAYMENT_GATEWAY === 'local_sandbox') {
         ctx.addIssue({
           code: 'custom',
           path: ['PAYMENT_GATEWAY'],
-          message: 'PAYMENT_GATEWAY=http_sandbox não é permitido em produção.',
+          message: `PAYMENT_GATEWAY=${data.PAYMENT_GATEWAY} não é permitido em produção.`,
+        });
+      }
+
+      if (data.FRETE_PROVIDER === 'stub_local') {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['FRETE_PROVIDER'],
+          message: 'FRETE_PROVIDER=stub_local não é permitido em produção.',
         });
       }
 

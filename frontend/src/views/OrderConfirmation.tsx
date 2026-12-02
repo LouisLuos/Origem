@@ -12,7 +12,7 @@ import { useCatalog } from '@/context/CatalogContext'
 import { orderStatusLabels, paymentLabels, useOrders } from '@/context/OrderContext'
 import type { Order } from '@/context/OrderContext'
 import { Badge, ButtonLink, Container, currency } from '@/design-system'
-import { orderService } from '@/services/orderService'
+import { orderService, type SandboxWebhookEvent } from '@/services/orderService'
 import { errorMessage } from '@/utils/errors'
 
 export function OrderConfirmation() {
@@ -178,6 +178,12 @@ export function OrderConfirmation() {
             {order.codigoPedido}
           </span>
 
+          {aprovado && order.subpedidosGerados && (
+            <span className="text-xs font-medium text-oliva-600">
+              Pedido desmembrado em {Math.max(1, order.fretesPorOrigem.length)} subpedido(s) independente(s) por ateliê.
+            </span>
+          )}
+
           {pagamentoAtual?.ambiente === 'sandbox' && (
             <span className="inline-flex items-center gap-1.5 text-xs text-ink-soft">
               <ShieldCheck className="h-3.5 w-3.5 text-terracota-600" aria-hidden="true" />
@@ -190,7 +196,21 @@ export function OrderConfirmation() {
           order.metodoPagamento === 'PIX' &&
           pagamentoAtual && (
             <div className="mx-auto mb-10 max-w-2xl">
-              <PixPaymentPanel pagamento={pagamentoAtual} remainingSeconds={remainingSeconds} />
+              <PixPaymentPanel
+                pagamento={pagamentoAtual}
+                remainingSeconds={remainingSeconds}
+                onSimulateWebhook={async (evento: SandboxWebhookEvent, eventoExternoId?: string) => {
+                  const res = await orderService.simulateSandboxWebhook({
+                    pedidoIdOuCodigo: order.id,
+                    evento,
+                    eventoExternoId,
+                  })
+                  setFetchedOrder(res.pedido)
+                  upsertOrder(res.pedido)
+                  reloadCatalog()
+                  return res
+                }}
+              />
             </div>
           )}
 

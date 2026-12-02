@@ -6,6 +6,7 @@ import type {
 } from '../repositories/contracts/frete.contracts.js';
 import { AppError } from '../utils/AppError.js';
 import { sanitizarErroProvedor } from '../utils/notificationPrivacy.util.js';
+import { StubFreteProvider } from './stubFrete.provider.js';
 
 export const FRETE_ERROR_CODES = {
   PROVEDOR_FRETE_NAO_CONFIGURADO: 'PROVEDOR_FRETE_NAO_CONFIGURADO',
@@ -129,7 +130,8 @@ export class HttpCotacaoFreteProvider implements ProvedorCotacaoFrete {
 
 export function validarConfiguracaoProvedorFrete(
   config: Partial<{
-    FRETE_PROVIDER: 'disabled' | 'http_webhook';
+    NODE_ENV: 'development' | 'production' | 'test';
+    FRETE_PROVIDER: 'disabled' | 'http_webhook' | 'stub_local';
     FRETE_HTTP_ENDPOINT: string;
     FRETE_HTTP_API_KEY: string;
     FRETE_TIMEOUT_MS: number;
@@ -140,6 +142,18 @@ export function validarConfiguracaoProvedorFrete(
 
   if (modo === 'disabled') {
     return { valido: true, provider: 'disabled', configurado: false, erros };
+  }
+
+  if (modo === 'stub_local') {
+    if ((config.NODE_ENV ?? env.NODE_ENV) === 'production') {
+      erros.push('FRETE_PROVIDER=stub_local é proibido em ambiente de produção.');
+    }
+    return {
+      valido: erros.length === 0,
+      provider: 'stub_local',
+      configurado: erros.length === 0,
+      erros,
+    };
   }
 
   if (modo === 'http_webhook') {
@@ -159,13 +173,18 @@ export function validarConfiguracaoProvedorFrete(
 
 export function createFreteProviderFromEnv(
   config: Partial<{
-    FRETE_PROVIDER: 'disabled' | 'http_webhook';
+    NODE_ENV: 'development' | 'production' | 'test';
+    FRETE_PROVIDER: 'disabled' | 'http_webhook' | 'stub_local';
     FRETE_HTTP_ENDPOINT: string;
     FRETE_HTTP_API_KEY: string;
     FRETE_TIMEOUT_MS: number;
   }> = env,
 ): ProvedorCotacaoFrete {
   const validacao = validarConfiguracaoProvedorFrete(config);
+  if (validacao.configurado && validacao.provider === 'stub_local') {
+    return new StubFreteProvider();
+  }
+
   if (validacao.configurado && validacao.provider === 'http_webhook' && config.FRETE_HTTP_ENDPOINT) {
     return new HttpCotacaoFreteProvider({
       endpoint: config.FRETE_HTTP_ENDPOINT,

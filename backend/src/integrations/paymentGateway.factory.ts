@@ -1,5 +1,6 @@
 import { env } from '../config/env.js';
 import { HttpSandboxPaymentGateway } from './httpSandbox.gateway.js';
+import { LocalSandboxPaymentGateway } from './localSandbox.gateway.js';
 import { MercadoPagoPaymentGateway } from './mercadoPago.gateway.js';
 import { PagarmeV5PaymentGateway } from './pagarmeV5.gateway.js';
 import type { AmbienteGateway, PaymentGatewayPort } from './paymentGateway.contracts.js';
@@ -15,7 +16,7 @@ export interface GatewayConfigValidationResult {
 
 export type PaymentEnvSubset = Partial<{
   NODE_ENV: 'development' | 'production' | 'test';
-  PAYMENT_GATEWAY: 'disabled' | 'pagarme_v5' | 'mercado_pago' | 'http_sandbox';
+  PAYMENT_GATEWAY: 'disabled' | 'pagarme_v5' | 'mercado_pago' | 'http_sandbox' | 'local_sandbox';
   PAYMENT_ENVIRONMENT: AmbienteGateway;
   PAYMENT_GATEWAY_TIMEOUT_MS: number;
   PAGARME_API_BASE_URL: string;
@@ -30,6 +31,7 @@ export type PaymentEnvSubset = Partial<{
   PAYMENT_HTTP_ENDPOINT: string;
   PAYMENT_HTTP_API_KEY: string;
   PAYMENT_HTTP_WEBHOOK_SECRET: string;
+  PAYMENT_LOCAL_SANDBOX_WEBHOOK_SECRET: string;
 }>;
 
 export function validarConfiguracaoGatewayPagamento(
@@ -100,12 +102,33 @@ export function validarConfiguracaoGatewayPagamento(
     };
   }
 
+  if (modo === 'local_sandbox') {
+    if ((config.NODE_ENV ?? env.NODE_ENV) === 'production') {
+      erros.push('local_sandbox é proibido em ambiente de produção.');
+    }
+    return {
+      valido: erros.length === 0,
+      gateway: 'local_sandbox',
+      configurado: erros.length === 0,
+      ambiente: 'sandbox',
+      erros,
+    };
+  }
+
   return { valido: true, gateway: 'disabled', configurado: false, ambiente, erros };
 }
 
 export function createPaymentGatewayFromEnv(config: PaymentEnvSubset = env): PaymentGatewayPort {
   const validacao = validarConfiguracaoGatewayPagamento(config);
   const timeoutMs = config.PAYMENT_GATEWAY_TIMEOUT_MS ?? env.PAYMENT_GATEWAY_TIMEOUT_MS;
+
+  if (validacao.configurado && validacao.gateway === 'local_sandbox') {
+    return new LocalSandboxPaymentGateway({
+      webhookSecret:
+        config.PAYMENT_LOCAL_SANDBOX_WEBHOOK_SECRET ?? env.PAYMENT_LOCAL_SANDBOX_WEBHOOK_SECRET,
+      ambiente: 'sandbox',
+    });
+  }
 
   if (validacao.configurado && validacao.gateway === 'pagarme_v5' && config.PAGARME_SECRET_KEY) {
     return new PagarmeV5PaymentGateway({

@@ -1,41 +1,26 @@
 'use client'
 
 import { useState } from 'react'
-import { AlertTriangle, Lock } from 'lucide-react'
+import { AlertTriangle, FlaskConical, Lock } from 'lucide-react'
 import { Button, Input, cn, currency } from '@/design-system'
 import type { TokenizedCardInput } from '@/services/orderService'
+import {
+  SANDBOX_TEST_CARDS,
+  buildLocalSandboxCardToken,
+  inferCardBrand,
+  passesLuhn,
+} from '@/utils/sandboxCardToken.util'
 
 const PAGARME_PUBLIC_KEY = process.env.NEXT_PUBLIC_PAGARME_PUBLIC_KEY?.trim() ?? ''
 const PAGARME_API_BASE_URL = (
   process.env.NEXT_PUBLIC_PAGARME_API_BASE_URL?.trim() || 'https://sdx-api.pagar.me/core/v5'
 ).replace(/\/+$/, '')
 const CUSTOM_TOKENIZATION_URL = process.env.NEXT_PUBLIC_PAYMENT_TOKENIZATION_URL?.trim() ?? ''
-
-function passesLuhn(digits: string): boolean {
-  let sum = 0
-  let double = false
-  for (let i = digits.length - 1; i >= 0; i -= 1) {
-    let digit = Number.parseInt(digits[i] ?? '0', 10)
-    if (double) {
-      digit *= 2
-      if (digit > 9) digit -= 9
-    }
-    sum += digit
-    double = !double
-  }
-  return sum % 10 === 0
-}
-
-function inferBrand(digits: string): string {
-  if (/^4/.test(digits)) return 'Visa'
-  if (/^(5[1-5]|2[2-7])/.test(digits)) return 'Mastercard'
-  if (/^3[47]/.test(digits)) return 'Amex'
-  if (/^(4011|4312|4389|4514|4576|5041|5066|509|6277|6362|6363|650|6516|6550)/.test(digits)) {
-    return 'Elo'
-  }
-  if (/^(606282|3841)/.test(digits)) return 'Hipercard'
-  return 'Cartao'
-}
+const SANDBOX_MODE_EXPLICIT =
+  process.env.NEXT_PUBLIC_PAYMENT_SANDBOX_MODE?.trim().toLowerCase() === 'local_sandbox'
+const ALLOW_ACADEMIC_SANDBOX_TOKEN =
+  SANDBOX_MODE_EXPLICIT ||
+  (process.env.NODE_ENV !== 'production' && !PAGARME_PUBLIC_KEY && !CUSTOM_TOKENIZATION_URL)
 
 function formatCardNumber(raw: string): string {
   const digits = raw.replace(/\D/g, '').slice(0, 19)
@@ -73,8 +58,19 @@ export function CardTokenizationForm({
   const [tokenizing, setTokenizing] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
 
-  const tokenizationConfigured = Boolean(PAGARME_PUBLIC_KEY || CUSTOM_TOKENIZATION_URL)
+  const externalTokenizationConfigured = Boolean(PAGARME_PUBLIC_KEY || CUSTOM_TOKENIZATION_URL)
+  const usingAcademicSandbox = !externalTokenizationConfigured && ALLOW_ACADEMIC_SANDBOX_TOKEN
+  const tokenizationConfigured = externalTokenizationConfigured || usingAcademicSandbox
   const busy = disabled || tokenizing || isSubmittingParent
+
+  function fillSandboxCard(kind: keyof typeof SANDBOX_TEST_CARDS) {
+    const preset = SANDBOX_TEST_CARDS[kind]
+    setCardNumber(preset.number)
+    setHolderName(preset.holder)
+    setExpiry(preset.expiry)
+    setCvv(preset.cvv)
+    setFormError(null)
+  }
 
   async function handleTokenizeAndSubmit() {
     setFormError(null)
@@ -121,12 +117,26 @@ export function CardTokenizationForm({
       return
     }
 
-    const endpoint = CUSTOM_TOKENIZATION_URL
-      ? CUSTOM_TOKENIZATION_URL
-      : `${PAGARME_API_BASE_URL}/tokens?appId=${encodeURIComponent(PAGARME_PUBLIC_KEY)}`
-
     setTokenizing(true)
     try {
+      if (usingAcademicSandbox) {
+        const sandboxToken = buildLocalSandboxCardToken(digits)
+        setCardNumber('')
+        setCvv('')
+
+        await onTokenized({
+          token: sandboxToken.token,
+          parcelas,
+          bandeira: sandboxToken.bandeira,
+          ultimosDigitos: sandboxToken.ultimosDigitos,
+        })
+        return
+      }
+
+      const endpoint = CUSTOM_TOKENIZATION_URL
+        ? CUSTOM_TOKENIZATION_URL
+        : `${PAGARME_API_BASE_URL}/tokens?appId=${encodeURIComponent(PAGARME_PUBLIC_KEY)}`
+
       const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
@@ -158,7 +168,7 @@ export function CardTokenizationForm({
       }
 
       const ultimosDigitos = data?.card?.last_four_digits ?? digits.slice(-4)
-      const bandeira = data?.card?.brand ?? inferBrand(digits)
+      const bandeira = data?.card?.brand ?? inferCardBrand(digits)
 
       // Limpa dados sensíveis da memória local imediatamente após tokenizar
       setCardNumber('')
@@ -182,10 +192,44 @@ export function CardTokenizationForm({
       <div className="flex items-center justify-between gap-2 text-xs text-ink-soft">
         <span className="inline-flex items-center gap-1.5 font-medium text-ink">
           <Lock className="h-3.5 w-3.5 text-oliva-600" aria-hidden="true" />
-          Tokenização segura direta no gateway
+          {usingAcademicSandbox
+            ? 'Tokenização simulada (Sandbox Acadêmico)'
+            : 'Tokenização segura direta no gateway'}
         </span>
         <span>CVV e número não passam pelo servidor Origem</span>
       </div>
+
+      {usingAcademicSandbox && (
+        <div role="status" className="flex flex-col gap-2 border border-terracota/30 bg-aubergine-400/10 p-3 text-xs text-ink">
+          <div className="flex items-start gap-2">
+            <FlaskConical className="mt-0.5 h-4 w-4 shrink-0 text-terracota-600" aria-hidden="true" />
+            <span>
+              <strong>Modo Sandbox Acadêmico (stub local):</strong> use um cartão de teste abaixo. Finais{' '}
+              <code>0000</code> ou <code>4000</code> simulam recusa com devolução automática de estoque.
+            </span>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={busy}
+              onClick={() => fillSandboxCard('approved')}
+            >
+              Preencher cartão aprovado (4111…1111)
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={busy}
+              onClick={() => fillSandboxCard('declined')}
+            >
+              Preencher cartão recusado (4000…0000)
+            </Button>
+          </div>
+        </div>
+      )}
 
       {!tokenizationConfigured && (
         <div role="status" className="flex items-start gap-2 border border-border bg-surface p-3 text-xs text-ink-soft">

@@ -1,9 +1,13 @@
 'use client'
 
 import { useState } from 'react'
-import { Check, Clock, Copy, ShieldCheck } from 'lucide-react'
+import { Check, Clock, Copy, FlaskConical, ShieldCheck } from 'lucide-react'
 import { Button, cn } from '@/design-system'
-import type { PaymentDetails } from '@/services/orderService'
+import type {
+  PaymentDetails,
+  SandboxWebhookEvent,
+  SandboxWebhookResponse,
+} from '@/services/orderService'
 
 export function formatPixCountdown(seconds: number): string {
   const safe = Math.max(0, seconds)
@@ -15,15 +19,62 @@ export function formatPixCountdown(seconds: number): string {
 export interface PixPaymentPanelProps {
   readonly pagamento: PaymentDetails
   readonly remainingSeconds: number
+  readonly onSimulateWebhook?: (
+    evento: SandboxWebhookEvent,
+    eventoExternoId?: string,
+  ) => Promise<SandboxWebhookResponse | null>
 }
 
 /**
  * Painel compartilhado para exibição de QR Code Pix dinâmico e código Copia e Cola
  * sincronizados com o prazo real (`expiraEm`) do servidor.
  */
-export function PixPaymentPanel({ pagamento, remainingSeconds }: PixPaymentPanelProps) {
+export function PixPaymentPanel({
+  pagamento,
+  remainingSeconds,
+  onSimulateWebhook,
+}: PixPaymentPanelProps) {
   const [copiedPix, setCopiedPix] = useState(false)
+  const [simulatingEvent, setSimulatingEvent] = useState<string | null>(null)
+  const [lastWebhookEvent, setLastWebhookEvent] = useState<{
+    readonly evento: SandboxWebhookEvent
+    readonly eventoExternoId: string
+  } | null>(null)
+  const [simulationFeedback, setSimulationFeedback] = useState<string | null>(null)
+  const [simulationError, setSimulationError] = useState<string | null>(null)
+
   const expiredOnClock = remainingSeconds <= 0
+  const canSimulateLocalSandbox =
+    pagamento.ambiente === 'sandbox' &&
+    pagamento.gateway === 'local_sandbox' &&
+    Boolean(onSimulateWebhook)
+
+  async function triggerSandboxWebhook(evento: SandboxWebhookEvent, eventoExternoId?: string) {
+    if (!onSimulateWebhook || simulatingEvent) return
+    setSimulationError(null)
+    setSimulationFeedback(null)
+    setSimulatingEvent(eventoExternoId ? 'DUPLICADO' : evento)
+    try {
+      const res = await onSimulateWebhook(evento, eventoExternoId)
+      if (!res) return
+      setLastWebhookEvent({ evento, eventoExternoId: res.eventoExternoId })
+      if (res.webhook.duplicado) {
+        setSimulationFeedback(
+          `Idempotência confirmada: webhook duplicado (${res.eventoExternoId}) foi ignorado sem duplicar subpedidos.`,
+        )
+      } else {
+        setSimulationFeedback(
+          `Webhook sandbox (${res.eventoExternoId}) processado: status do pedido = ${res.pedido.status}.`,
+        )
+      }
+    } catch (reason) {
+      setSimulationError(
+        reason instanceof Error ? reason.message : 'Falha ao simular webhook local.',
+      )
+    } finally {
+      setSimulatingEvent(null)
+    }
+  }
 
   return (
     <section
@@ -110,6 +161,67 @@ export function PixPaymentPanel({ pagamento, remainingSeconds }: PixPaymentPanel
           <p className="text-center text-xs text-ink-soft">
             Aguardando confirmação em tempo real do provedor de pagamento… Esta tela atualiza automaticamente após o recebimento do webhook oficial.
           </p>
+
+          {canSimulateLocalSandbox && (
+            <div className="flex w-full max-w-lg flex-col gap-3 border border-terracota/40 bg-aubergine-400/10 p-4 text-xs text-ink">
+              <div className="flex items-center gap-2 font-semibold">
+                <FlaskConical className="h-4 w-4 shrink-0 text-terracota-600" aria-hidden="true" />
+                <span>Simulação Acadêmica — Webhook Local Sandbox</span>
+              </div>
+              <p className="text-ink-soft">
+                Dispara um webhook assinado por HMAC-SHA256 diretamente para o endpoint do backend (sem cobrança real).
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="sm"
+                  disabled={Boolean(simulatingEvent)}
+                  aria-busy={simulatingEvent === 'APROVADO'}
+                  onClick={() => void triggerSandboxWebhook('APROVADO')}
+                >
+                  {simulatingEvent === 'APROVADO' ? 'Aprovando…' : 'Simular aprovação (Webhook)'}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={Boolean(simulatingEvent)}
+                  aria-busy={simulatingEvent === 'RECUSADO'}
+                  onClick={() => void triggerSandboxWebhook('RECUSADO')}
+                >
+                  {simulatingEvent === 'RECUSADO' ? 'Recusando…' : 'Simular recusa (Webhook)'}
+                </Button>
+                {lastWebhookEvent && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={Boolean(simulatingEvent)}
+                    aria-busy={simulatingEvent === 'DUPLICADO'}
+                    onClick={() =>
+                      void triggerSandboxWebhook(
+                        lastWebhookEvent.evento,
+                        lastWebhookEvent.eventoExternoId,
+                      )
+                    }
+                  >
+                    Reenviar webhook (testar idempotência)
+                  </Button>
+                )}
+              </div>
+              {simulationFeedback && (
+                <p role="status" className="text-oliva-600">
+                  {simulationFeedback}
+                </p>
+              )}
+              {simulationError && (
+                <p role="alert" className="text-danger">
+                  {simulationError}
+                </p>
+              )}
+            </div>
+          )}
         </>
       ) : (
         <p className="text-center text-xs text-danger">

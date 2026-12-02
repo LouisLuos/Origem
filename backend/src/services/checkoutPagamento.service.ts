@@ -1,6 +1,8 @@
 import crypto from 'node:crypto';
 import { pingRedis } from '../cache/redis.client.js';
+import { env } from '../config/env.js';
 import { createFreteProviderFromEnv } from '../integrations/frete.provider.js';
+import { LocalSandboxPaymentGateway } from '../integrations/localSandbox.gateway.js';
 import { createPaymentGatewayFromEnv } from '../integrations/paymentGateway.factory.js';
 import {
   PAGAMENTO_ERROR_CODES,
@@ -41,7 +43,9 @@ import { sanitizarErroProvedor } from '../utils/notificationPrivacy.util.js';
 import type {
   CheckoutValidado,
   CotacaoFreteCheckoutInput,
+  SimulacaoWebhookSandboxInput,
 } from '../validators/pedidoPagamento.validator.js';
+import { validarParametroPedidoIdOuCodigo } from '../validators/pedidoPagamento.validator.js';
 
 export interface CotacaoFreteCheckoutResultado {
   readonly reservaGrupoId: string;
@@ -509,6 +513,104 @@ export function createCheckoutPagamentoService(deps?: CheckoutPagamentoServiceDe
         return repository.marcarExpiracaoReservaExpirada(pedido.id, usuarioId, new Date());
       }
       return pedido;
+    },
+
+    /**
+     * Dispara um webhook local simulado (HMAC-SHA256) através do mesmo pipeline de `processarWebhook`,
+     * exclusivo para demonstração acadêmica com `PAYMENT_GATEWAY=local_sandbox` fora de produção.
+     */
+    async simularWebhookSandbox(
+      usuarioId: string,
+      entrada: SimulacaoWebhookSandboxInput,
+      correlationId?: string,
+    ): Promise<{
+      readonly simulado: true;
+      readonly gateway: 'local_sandbox';
+      readonly eventoExternoId: string;
+      readonly webhook: ProcessamentoWebhookResultado;
+      readonly pedido: PedidoDetalhado;
+    }> {
+      if (env.NODE_ENV === 'production') {
+        throw new AppError(
+          'Simulação local de webhook é proibida em ambiente de produção.',
+          403,
+          PAGAMENTO_ERROR_CODES.PROVEDOR_PAGAMENTO_NAO_CONFIGURADO,
+        );
+      }
+
+      const sandboxGateway =
+        paymentGateway instanceof LocalSandboxPaymentGateway
+          ? paymentGateway
+          : deps?.gatewaysPorNome?.get('local_sandbox') instanceof LocalSandboxPaymentGateway
+            ? (deps.gatewaysPorNome.get('local_sandbox') as LocalSandboxPaymentGateway)
+            : null;
+
+      if (!sandboxGateway) {
+        throw new AppError(
+          'Simulação local disponível apenas quando PAYMENT_GATEWAY=local_sandbox.',
+          503,
+          PAGAMENTO_ERROR_CODES.PROVEDOR_PAGAMENTO_NAO_CONFIGURADO,
+        );
+      }
+
+      const filtro = validarParametroPedidoIdOuCodigo(entrada.pedidoIdOuCodigo);
+      const pedido = await repository.buscarPedidoUsuarioPorIdOuCodigo(usuarioId, filtro);
+      const pagamentoAtual = pedido.pagamentoAtual;
+
+      if (!pagamentoAtual || !pagamentoAtual.externalPaymentId) {
+        throw new AppError(
+          'Este pedido não possui cobrança sandbox ativa para simular webhook.',
+          422,
+          PAGAMENTO_ERROR_CODES.PAGAMENTO_NAO_LOCALIZADO,
+        );
+      }
+
+      sandboxGateway.definirStatusSimulado({
+        externalPaymentId: pagamentoAtual.externalPaymentId,
+        pedidoId: pedido.id,
+        pagamentoId: pagamentoAtual.id,
+        status: entrada.evento,
+        motivo: entrada.motivo,
+      });
+
+      const eventoExternoId =
+        entrada.eventoExternoId?.trim() ||
+        `sbx_evt_${crypto.randomUUID().replace(/-/g, '').slice(0, 12)}`;
+
+      const body = {
+        eventoExternoId,
+        tipoEvento: `sandbox.payment.${entrada.evento.toLowerCase()}`,
+        externalPaymentId: pagamentoAtual.externalPaymentId,
+        status: entrada.evento,
+        metadata: {
+          pedidoId: pedido.id,
+          pagamentoId: pagamentoAtual.id,
+        },
+      };
+
+      const { rawBody, signatureHeader } = sandboxGateway.assinarPayloadWebhook(body);
+
+      const webhook = await this.processarWebhook({
+        gatewayParam: 'local_sandbox',
+        headers: { 'x-origem-signature': signatureHeader },
+        query: {},
+        rawBody,
+        body,
+        correlationId,
+      });
+
+      const pedidoAtualizado = await repository.buscarPedidoUsuarioPorIdOuCodigo(usuarioId, {
+        tipo: 'id',
+        valor: pedido.id,
+      });
+
+      return {
+        simulado: true,
+        gateway: 'local_sandbox',
+        eventoExternoId,
+        webhook,
+        pedido: pedidoAtualizado,
+      };
     },
   };
 }

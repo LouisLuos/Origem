@@ -237,8 +237,32 @@ export function validarGatewayWebhookParam(rawParam: string | string[] | undefin
   if (normalizado === 'pagarme_v5' || normalizado === 'pagarme') return 'pagarme_v5';
   if (normalizado === 'mercado_pago' || normalizado === 'mercadopago') return 'mercado_pago';
   if (normalizado === 'http_sandbox') return 'http_sandbox';
+  if (normalizado === 'local_sandbox') return 'local_sandbox';
 
   throw new AppError(`Gateway de webhook desconhecido: "${normalizado || 'vazio'}".`, 400);
+}
+
+const simulacaoWebhookSandboxSchema = z.object({
+  pedidoIdOuCodigo: z.string().trim().min(4, 'Informe o ID ou código do pedido.').max(64),
+  evento: z.enum(['APROVADO', 'RECUSADO', 'EXPIRADO', 'ESTORNADO']),
+  eventoExternoId: z
+    .string()
+    .trim()
+    .min(3)
+    .max(120)
+    .optional(),
+  motivo: z.string().trim().max(300).optional(),
+});
+
+export interface SimulacaoWebhookSandboxInput {
+  readonly pedidoIdOuCodigo: string;
+  readonly evento: 'APROVADO' | 'RECUSADO' | 'EXPIRADO' | 'ESTORNADO';
+  readonly eventoExternoId?: string;
+  readonly motivo?: string;
+}
+
+export function validarSimulacaoWebhookSandbox(body: unknown): SimulacaoWebhookSandboxInput {
+  return simulacaoWebhookSandboxSchema.parse(body);
 }
 
 const CODIGO_PEDIDO_REGEX = /^OR-[A-Z0-9-]{4,30}$/;

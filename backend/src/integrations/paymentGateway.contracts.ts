@@ -3,7 +3,12 @@ import type { StatusPagamento } from './contracts/pagamentoEnums.contracts.js';
 
 export type MetodoPagamentoGateway = 'PIX' | 'CARTAO_CREDITO';
 export type AmbienteGateway = 'sandbox' | 'production';
-export type NomeGatewayPagamento = 'pagarme_v5' | 'mercado_pago' | 'http_sandbox' | 'disabled';
+export type NomeGatewayPagamento =
+  | 'pagarme_v5'
+  | 'mercado_pago'
+  | 'http_sandbox'
+  | 'local_sandbox'
+  | 'disabled';
 
 export const PAGAMENTO_ERROR_CODES = {
   PROVEDOR_PAGAMENTO_NAO_CONFIGURADO: 'PROVEDOR_PAGAMENTO_NAO_CONFIGURADO',

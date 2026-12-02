@@ -9,6 +9,7 @@ import {
   validarCriacaoCheckout,
   validarGatewayWebhookParam,
   validarParametroPedidoIdOuCodigo,
+  validarSimulacaoWebhookSandbox,
 } from '../validators/pedidoPagamento.validator.js';
 
 export function createPedidoPagamentoController(
@@ -101,6 +102,25 @@ export function createPedidoPagamentoController(
           correlationId: req.correlationId,
         });
 
+        res.status(200).json(resultado);
+      } catch (err) {
+        next(err);
+      }
+    },
+
+    /** POST /api/v1/pagamentos/sandbox/simular-webhook (somente modo acadêmico local_sandbox) */
+    async simularWebhookSandbox(req: Request, res: Response, next: NextFunction): Promise<void> {
+      try {
+        if (!req.auth?.userId) {
+          throw new AppError('Autenticação obrigatória para simular webhook sandbox.', 401);
+        }
+
+        const entrada = validarSimulacaoWebhookSandbox(req.body);
+        const resultado = await service.simularWebhookSandbox(
+          req.auth.userId,
+          entrada,
+          req.correlationId,
+        );
         res.status(200).json(resultado);
       } catch (err) {
         next(err);

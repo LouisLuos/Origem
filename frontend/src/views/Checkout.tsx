@@ -32,7 +32,7 @@ import type {
 import { Badge, Button, ButtonLink, Container, Input, cn, currency } from '@/design-system'
 import { addressService } from '@/services/addressService'
 import { addressBookService, formatAddressLine, formatCep, type SavedAddress } from '@/services/addressBookService'
-import { orderService } from '@/services/orderService'
+import { orderService, type SandboxWebhookEvent } from '@/services/orderService'
 import {
   classifyPendingCheckoutOrders,
   computeRemainingSeconds,
@@ -937,7 +937,30 @@ export function Checkout() {
             activeOrder.status === 'PENDENTE_PAGAMENTO' &&
             activeOrder.metodoPagamento === 'PIX' &&
             pagamentoAtual && (
-              <PixPaymentPanel pagamento={pagamentoAtual} remainingSeconds={remainingSeconds} />
+              <PixPaymentPanel
+                pagamento={pagamentoAtual}
+                remainingSeconds={remainingSeconds}
+                onSimulateWebhook={async (evento: SandboxWebhookEvent, eventoExternoId?: string) => {
+                  const res = await orderService.simulateSandboxWebhook({
+                    pedidoIdOuCodigo: activeOrder.id,
+                    evento,
+                    eventoExternoId,
+                  })
+                  setActiveOrder(res.pedido)
+                  upsertOrder(res.pedido)
+                  reloadCatalog()
+                  if (res.pedido.status === 'APROVADO') {
+                    router.push(`/pedido/${encodeURIComponent(res.pedido.codigoPedido)}`)
+                  } else if (
+                    res.pedido.status === 'RECUSADO' ||
+                    res.pedido.status === 'EXPIRADO' ||
+                    res.pedido.status === 'CANCELADO'
+                  ) {
+                    checkoutIdempotencyRef.current = null
+                  }
+                  return res
+                }}
+              />
             )}
 
           {/* Itens vinculados à reserva / pedido */}
