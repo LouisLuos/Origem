@@ -13,6 +13,7 @@ import { pagamentoRoutes } from './pagamento.routes.js';
 import { pedidoRoutes } from './pedido.routes.js';
 import { enderecoRoutes } from './endereco.routes.js';
 import { SUBPEDIDOS_ROUTE_PATH, subpedidoRoutes } from './subpedido.routes.js';
+import { devolucaoRoutes } from './devolucao.routes.js';
 
 export const routes = Router();
 
@@ -57,3 +58,6 @@ routes.use('/enderecos', enderecoRoutes);
 
 // Subpedidos e emissão de etiquetas com trava de peças frágeis (HU-12 / TC05 / TC11).
 routes.use(SUBPEDIDOS_ROUTE_PATH, subpedidoRoutes);
+
+// Direito de Arrependimento em 7 dias (CDC Art. 49) e logística reversa gratuita (HU-16 / TC15).
+routes.use('/devolucoes', devolucaoRoutes);
