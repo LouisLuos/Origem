@@ -8,6 +8,7 @@ import { Navigate } from '@/components/Navigate'
 import { AddressBook } from '@/components/AddressBook'
 import { ArtisanOnboardingForm } from '@/components/ArtisanOnboardingForm'
 import { DevolucaoArrependimentoSection } from '@/components/DevolucaoArrependimentoSection'
+import { DisputaAvariaSection } from '@/components/DisputaAvariaSection'
 import { Button, ButtonLink, Container, Input, currency } from '@/design-system'
 import { useAuth } from '@/context/AuthContext'
 import { LoadingBlock } from '@/components/AsyncState'
@@ -159,6 +160,10 @@ export function Account() {
 
         <div className="pt-10">
           <DevolucaoArrependimentoSection />
+        </div>
+
+        <div className="pt-10">
+          <DisputaAvariaSection />
         </div>
 
         <div className="pt-10">

@@ -132,3 +132,34 @@ export const StatusDevolucaoCdc = {
 } as const
 
 export type StatusDevolucaoCdc = (typeof StatusDevolucaoCdc)[keyof typeof StatusDevolucaoCdc]
+
+
+export const StatusRepassePix = {
+  RETIDO_EM_CUSTODIA: 'RETIDO_EM_CUSTODIA',
+  CONGELADO_POR_DISPUTA: 'CONGELADO_POR_DISPUTA',
+  LIQUIDADO_PIX: 'LIQUIDADO_PIX',
+  CANCELADO: 'CANCELADO'
+} as const
+
+export type StatusRepassePix = (typeof StatusRepassePix)[keyof typeof StatusRepassePix]
+
+
+export const StatusRepasseCustodia = {
+  RETIDO_EM_CUSTODIA: 'RETIDO_EM_CUSTODIA',
+  CONGELADO_POR_DISPUTA: 'CONGELADO_POR_DISPUTA',
+  LIBERADO_POS_SEGURO: 'LIBERADO_POS_SEGURO',
+  LIQUIDADO_PIX: 'LIQUIDADO_PIX',
+  ESTORNADO: 'ESTORNADO'
+} as const
+
+export type StatusRepasseCustodia = (typeof StatusRepasseCustodia)[keyof typeof StatusRepasseCustodia]
+
+
+export const StatusDisputa = {
+  ABERTA: 'ABERTA',
+  EM_ANALISE: 'EM_ANALISE',
+  RESOLVIDA_SEGURO_FAVORAVEL: 'RESOLVIDA_SEGURO_FAVORAVEL',
+  RESOLVIDA_REJEITADA: 'RESOLVIDA_REJEITADA'
+} as const
+
+export type StatusDisputa = (typeof StatusDisputa)[keyof typeof StatusDisputa]
