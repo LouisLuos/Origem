@@ -13,6 +13,7 @@ import { pagamentoRoutes } from './pagamento.routes.js';
 import { pedidoRoutes } from './pedido.routes.js';
 import { enderecoRoutes } from './endereco.routes.js';
 import { SUBPEDIDOS_ROUTE_PATH, subpedidoRoutes } from './subpedido.routes.js';
+import { REPASSES_PIX_ROUTE_PATH, repassePixRoutes } from './repassePix.routes.js';
 
 export const routes = Router();
 
@@ -57,3 +58,6 @@ routes.use('/enderecos', enderecoRoutes);
 
 // Subpedidos e emissão de etiquetas com trava de peças frágeis (HU-12 / TC05 / TC11).
 routes.use(SUBPEDIDOS_ROUTE_PATH, subpedidoRoutes);
+
+// Custódia pós-entrega (D+7) e liquidação automatizada via Pix (HU-14 / TC13).
+routes.use(REPASSES_PIX_ROUTE_PATH, repassePixRoutes);
