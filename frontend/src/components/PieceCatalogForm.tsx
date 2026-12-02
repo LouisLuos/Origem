@@ -14,7 +14,9 @@ import {
   readFileAsBase64,
   type ClassifiedPieceError,
   type CreatedPiece,
+  type PiecePhotoPayload,
   type PiecePhotoType,
+  type StudioPiece,
 } from '@/services/pieceService'
 import {
   parseDecimal,
@@ -31,12 +33,22 @@ interface PieceCatalogFormProps {
   readonly unavailableReason?: string
   readonly onCancel: () => void
   readonly onPublished: (piece: CreatedPiece) => void
+  /** Peça existente: ativa o modo edição (sem estoque nem fotos, que têm fluxos próprios). */
+  readonly piece?: StudioPiece
+  readonly onUpdated?: (piece: StudioPiece) => void
 }
 
+/** Foto da galeria: arquivo novo (`file`) ou foto já gravada na peça (`existingId`, só na edição). */
 interface SelectedPhoto {
   readonly key: string
-  readonly file: File
   readonly previewUrl: string
+  readonly file?: File
+  readonly existingId?: string
+}
+
+/** URLs `blob:` só existem para arquivos novos; as das fotos gravadas não devem ser revogadas. */
+function releasePreview(photo: SelectedPhoto) {
+  if (photo.file) URL.revokeObjectURL(photo.previewUrl)
 }
 
 type TextField = 'title' | 'description' | 'typology' | 'price' | 'stock' | 'weight' | 'length' | 'width' | 'height'
@@ -53,6 +65,22 @@ const emptyDraft: Record<TextField, string> = {
   height: '',
 }
 
+const toInputText = (value: number | undefined) => (value === undefined ? '' : String(value).replace('.', ','))
+
+function draftFromPiece(piece: StudioPiece): Record<TextField, string> {
+  return {
+    title: piece.titulo,
+    description: piece.descricao ?? '',
+    typology: piece.tipologia ?? pieceTypologies[0],
+    price: toInputText(piece.preco),
+    stock: String(piece.quantidadeEstoque),
+    weight: toInputText(piece.pesoGramas),
+    length: toInputText(piece.comprimentoCm),
+    width: toInputText(piece.larguraCm),
+    height: toInputText(piece.alturaCm),
+  }
+}
+
 const controlClass =
   'w-full border border-border bg-surface px-5 py-2.5 text-base text-ink placeholder:text-ink-soft/60 transition-colors focus:border-terracota'
 
@@ -65,15 +93,28 @@ function FieldError({ id, message }: { id: string; message?: string }) {
   )
 }
 
-export function PieceCatalogForm({ atelieId, unavailableReason, onCancel, onPublished }: PieceCatalogFormProps) {
+export function PieceCatalogForm({
+  atelieId,
+  unavailableReason,
+  onCancel,
+  onPublished,
+  piece,
+  onUpdated,
+}: PieceCatalogFormProps) {
   const baseId = useId()
   const fieldId = (field: PieceDraftField) => `${baseId}-${field}`
   const errorId = (field: PieceDraftField) => `${baseId}-${field}-erro`
+  const isEditing = Boolean(piece)
+  const formTitle = isEditing ? 'Editar peça' : 'Nova peça'
 
-  const [draft, setDraft] = useState(emptyDraft)
-  const [isFragile, setIsFragile] = useState(false)
-  const [photos, setPhotos] = useState<SelectedPhoto[]>([])
-  const [principalIndex, setPrincipalIndex] = useState(0)
+  const [draft, setDraft] = useState(() => (piece ? draftFromPiece(piece) : emptyDraft))
+  const [isFragile, setIsFragile] = useState(piece?.isFragil ?? false)
+  const [photos, setPhotos] = useState<SelectedPhoto[]>(() =>
+    (piece?.fotos ?? []).map((foto) => ({ key: foto.id, previewUrl: foto.url, existingId: foto.id })),
+  )
+  const [principalIndex, setPrincipalIndex] = useState(() =>
+    Math.max(0, piece?.fotos.findIndex((foto) => foto.isPrincipal) ?? 0),
+  )
   const [fieldErrors, setFieldErrors] = useState<PieceDraftErrors>({})
   const [photoNotice, setPhotoNotice] = useState<string | null>(null)
   const [submitError, setSubmitError] = useState<ClassifiedPieceError | null>(null)
@@ -84,7 +125,13 @@ export function PieceCatalogForm({ atelieId, unavailableReason, onCancel, onPubl
   useEffect(() => {
     photosRef.current = photos
   }, [photos])
-  useEffect(() => () => photosRef.current.forEach((photo) => URL.revokeObjectURL(photo.previewUrl)), [])
+  useEffect(() => () => photosRef.current.forEach(releasePreview), [])
+
+  // Na edição o formulário abre acima da lista: leva a pessoa até ele.
+  const formRef = useRef<HTMLFormElement>(null)
+  useEffect(() => {
+    if (isEditing) formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [isEditing, piece?.id])
 
   const setField = (field: TextField) => (event: { target: { value: string } }) => {
     const { value } = event.target
@@ -122,7 +169,7 @@ export function PieceCatalogForm({ atelieId, unavailableReason, onCancel, onPubl
 
   const handleRemovePhoto = (index: number) => {
     const removed = photos[index]
-    if (removed) URL.revokeObjectURL(removed.previewUrl)
+    if (removed) releasePreview(removed)
     setPhotos((prev) => prev.filter((_, current) => current !== index))
     setPrincipalIndex((current) => (current === index ? 0 : current > index ? current - 1 : current))
   }
@@ -132,6 +179,8 @@ export function PieceCatalogForm({ atelieId, unavailableReason, onCancel, onPubl
     setSubmitError(null)
 
     const errors = validatePieceDraft({ ...draft, isFragile, photoCount: photos.length })
+    // O estoque não faz parte da edição (é ajustado na lista de peças).
+    if (isEditing) delete errors.stock
     setFieldErrors(errors)
     if (Object.keys(errors).length > 0) return
 
@@ -146,11 +195,34 @@ export function PieceCatalogForm({ atelieId, unavailableReason, onCancel, onPubl
     setIsSubmitting(true)
     try {
       const fotos = await Promise.all(
-        photos.map(async (photo) => ({
-          tipoMime: photo.file.type as PiecePhotoType,
-          conteudoBase64: await readFileAsBase64(photo.file),
-        })),
+        photos.map(async (photo): Promise<{ id: string } | PiecePhotoPayload> =>
+          photo.existingId
+            ? { id: photo.existingId }
+            : {
+              tipoMime: photo.file!.type as PiecePhotoType,
+              conteudoBase64: await readFileAsBase64(photo.file!),
+            },
+        ),
       )
+
+      if (piece) {
+        const updated = await pieceService.update(atelieId, piece.id, {
+          titulo: draft.title.trim(),
+          descricao: draft.description.trim(),
+          tipologia: draft.typology,
+          preco: parseDecimal(draft.price),
+          pesoGramas: parseDecimal(draft.weight),
+          comprimentoCm: parseDecimal(draft.length),
+          larguraCm: parseDecimal(draft.width),
+          alturaCm: parseDecimal(draft.height),
+          isFragil: isFragile,
+          fotos,
+          indiceFotoPrincipal: principalIndex,
+        })
+        onUpdated?.(updated)
+        return
+      }
+
       const created = await pieceService.create(atelieId, {
         titulo: draft.title.trim(),
         descricao: draft.description.trim(),
@@ -162,7 +234,8 @@ export function PieceCatalogForm({ atelieId, unavailableReason, onCancel, onPubl
         alturaCm: parseDecimal(draft.height),
         isFragil: isFragile,
         quantidadeEstoque: parseDecimal(draft.stock),
-        fotos,
+        // Na criação todas as fotos são novas.
+        fotos: fotos.filter((foto): foto is PiecePhotoPayload => !('id' in foto)),
         indiceFotoPrincipal: principalIndex,
       })
       onPublished(created)
@@ -199,13 +272,14 @@ export function PieceCatalogForm({ atelieId, unavailableReason, onCancel, onPubl
 
   return (
     <form
+      ref={formRef}
       onSubmit={handleSubmit}
       noValidate
-      aria-label="Nova peça"
+      aria-label={formTitle}
       aria-busy={isSubmitting}
-      className="mb-10 flex flex-col gap-4 border border-border bg-aubergine-400/10 p-6"
+      className="mb-10 flex scroll-mt-28 flex-col gap-4 border border-border bg-aubergine-400/10 p-6"
     >
-      <h2 className="text-sm font-semibold uppercase tracking-widest text-ink">Nova peça</h2>
+      <h2 className="text-sm font-semibold uppercase tracking-widest text-ink">{formTitle}</h2>
 
       {!atelieId && (
         <div role="status" className="flex items-start gap-3 border border-border bg-surface p-4 text-sm">
@@ -253,7 +327,7 @@ export function PieceCatalogForm({ atelieId, unavailableReason, onCancel, onPubl
         </div>
 
         {numberField('price', 'Preço (R$)', '189,00')}
-        {numberField('stock', 'Quantidade em estoque', '1', 'numeric')}
+        {!isEditing && numberField('stock', 'Quantidade em estoque', '1', 'numeric')}
         {numberField('weight', 'Peso embalado (g)', 'mínimo 50')}
         {numberField('length', 'Comprimento (cm)', '30')}
         {numberField('width', 'Largura (cm)', '20')}
@@ -285,6 +359,12 @@ export function PieceCatalogForm({ atelieId, unavailableReason, onCancel, onPubl
           />
           <FieldError id={errorId('description')} message={fieldErrors.description} />
         </div>
+
+        {isEditing && (
+          <p className="text-sm text-ink-soft sm:col-span-2">
+            O estoque é ajustado diretamente na lista de peças.
+          </p>
+        )}
 
         <fieldset className="flex flex-col gap-3 sm:col-span-2" aria-describedby={describedBy('photos')}>
           <legend className="pb-1.5 text-sm font-medium text-ink-soft">
@@ -359,7 +439,13 @@ export function PieceCatalogForm({ atelieId, unavailableReason, onCancel, onPubl
 
       <div className="flex gap-3">
         <Button type="submit" variant="primary" size="md" disabled={isSubmitting} aria-busy={isSubmitting}>
-          {isSubmitting ? 'Publicando…' : 'Publicar Peça'}
+          {isEditing
+            ? isSubmitting
+              ? 'Salvando…'
+              : 'Salvar alterações'
+            : isSubmitting
+              ? 'Publicando…'
+              : 'Publicar Peça'}
         </Button>
         <Button type="button" variant="outline" size="md" onClick={onCancel} disabled={isSubmitting}>
           Cancelar
