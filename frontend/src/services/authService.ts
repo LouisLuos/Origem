@@ -9,6 +9,15 @@ export interface User {
   role: UserRole
 }
 
+/** Dados do formulário de cadastro, enviados juntos para `/auth/register`. */
+export interface RegistrationData {
+  name: string
+  email: string
+  cpfCnpj: string
+  whatsapp: string
+  password: string
+}
+
 interface UserResponse {
   user: User
 }
@@ -33,13 +42,7 @@ export const authService = {
     return user
   },
 
-  async register(
-    name: string,
-    email: string,
-    cpfCnpj: string,
-    whatsapp: string,
-    password: string,
-  ): Promise<User> {
+  async register({ name, email, cpfCnpj, whatsapp, password }: RegistrationData): Promise<User> {
     const { user } = await apiRequest<UserResponse>(
       '/auth/register',
       {
