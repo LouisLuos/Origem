@@ -282,6 +282,7 @@ export type ArtesaoWhereInput = {
   atualizadoEm?: Prisma.DateTimeFilter<"Artesao"> | Date | string
   usuario?: Prisma.XOR<Prisma.UsuarioScalarRelationFilter, Prisma.UsuarioWhereInput>
   atelie?: Prisma.XOR<Prisma.AtelieNullableScalarRelationFilter, Prisma.AtelieWhereInput> | null
+  repassesPix?: Prisma.RepassePixListRelationFilter
 }
 
 export type ArtesaoOrderByWithRelationInput = {
@@ -300,6 +301,7 @@ export type ArtesaoOrderByWithRelationInput = {
   atualizadoEm?: Prisma.SortOrder
   usuario?: Prisma.UsuarioOrderByWithRelationInput
   atelie?: Prisma.AtelieOrderByWithRelationInput
+  repassesPix?: Prisma.RepassePixOrderByRelationAggregateInput
 }
 
 export type ArtesaoWhereUniqueInput = Prisma.AtLeast<{
@@ -321,6 +323,7 @@ export type ArtesaoWhereUniqueInput = Prisma.AtLeast<{
   atualizadoEm?: Prisma.DateTimeFilter<"Artesao"> | Date | string
   usuario?: Prisma.XOR<Prisma.UsuarioScalarRelationFilter, Prisma.UsuarioWhereInput>
   atelie?: Prisma.XOR<Prisma.AtelieNullableScalarRelationFilter, Prisma.AtelieWhereInput> | null
+  repassesPix?: Prisma.RepassePixListRelationFilter
 }, "id" | "usuarioId">
 
 export type ArtesaoOrderByWithAggregationInput = {
@@ -378,6 +381,7 @@ export type ArtesaoCreateInput = {
   atualizadoEm?: Date | string
   usuario: Prisma.UsuarioCreateNestedOneWithoutArtesaoInput
   atelie?: Prisma.AtelieCreateNestedOneWithoutArtesaoInput
+  repassesPix?: Prisma.RepassePixCreateNestedManyWithoutArtesaoInput
 }
 
 export type ArtesaoUncheckedCreateInput = {
@@ -395,6 +399,7 @@ export type ArtesaoUncheckedCreateInput = {
   criadoEm?: Date | string
   atualizadoEm?: Date | string
   atelie?: Prisma.AtelieUncheckedCreateNestedOneWithoutArtesaoInput
+  repassesPix?: Prisma.RepassePixUncheckedCreateNestedManyWithoutArtesaoInput
 }
 
 export type ArtesaoUpdateInput = {
@@ -412,6 +417,7 @@ export type ArtesaoUpdateInput = {
   atualizadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   usuario?: Prisma.UsuarioUpdateOneRequiredWithoutArtesaoNestedInput
   atelie?: Prisma.AtelieUpdateOneWithoutArtesaoNestedInput
+  repassesPix?: Prisma.RepassePixUpdateManyWithoutArtesaoNestedInput
 }
 
 export type ArtesaoUncheckedUpdateInput = {
@@ -429,6 +435,7 @@ export type ArtesaoUncheckedUpdateInput = {
   criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   atualizadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   atelie?: Prisma.AtelieUncheckedUpdateOneWithoutArtesaoNestedInput
+  repassesPix?: Prisma.RepassePixUncheckedUpdateManyWithoutArtesaoNestedInput
 }
 
 export type ArtesaoCreateManyInput = {
@@ -602,6 +609,20 @@ export type ArtesaoUpdateOneRequiredWithoutAtelieNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ArtesaoUpdateToOneWithWhereWithoutAtelieInput, Prisma.ArtesaoUpdateWithoutAtelieInput>, Prisma.ArtesaoUncheckedUpdateWithoutAtelieInput>
 }
 
+export type ArtesaoCreateNestedOneWithoutRepassesPixInput = {
+  create?: Prisma.XOR<Prisma.ArtesaoCreateWithoutRepassesPixInput, Prisma.ArtesaoUncheckedCreateWithoutRepassesPixInput>
+  connectOrCreate?: Prisma.ArtesaoCreateOrConnectWithoutRepassesPixInput
+  connect?: Prisma.ArtesaoWhereUniqueInput
+}
+
+export type ArtesaoUpdateOneRequiredWithoutRepassesPixNestedInput = {
+  create?: Prisma.XOR<Prisma.ArtesaoCreateWithoutRepassesPixInput, Prisma.ArtesaoUncheckedCreateWithoutRepassesPixInput>
+  connectOrCreate?: Prisma.ArtesaoCreateOrConnectWithoutRepassesPixInput
+  upsert?: Prisma.ArtesaoUpsertWithoutRepassesPixInput
+  connect?: Prisma.ArtesaoWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ArtesaoUpdateToOneWithWhereWithoutRepassesPixInput, Prisma.ArtesaoUpdateWithoutRepassesPixInput>, Prisma.ArtesaoUncheckedUpdateWithoutRepassesPixInput>
+}
+
 export type ArtesaoCreateWithoutUsuarioInput = {
   id?: string
   biografiaCultural: string
@@ -616,6 +637,7 @@ export type ArtesaoCreateWithoutUsuarioInput = {
   criadoEm?: Date | string
   atualizadoEm?: Date | string
   atelie?: Prisma.AtelieCreateNestedOneWithoutArtesaoInput
+  repassesPix?: Prisma.RepassePixCreateNestedManyWithoutArtesaoInput
 }
 
 export type ArtesaoUncheckedCreateWithoutUsuarioInput = {
@@ -632,6 +654,7 @@ export type ArtesaoUncheckedCreateWithoutUsuarioInput = {
   criadoEm?: Date | string
   atualizadoEm?: Date | string
   atelie?: Prisma.AtelieUncheckedCreateNestedOneWithoutArtesaoInput
+  repassesPix?: Prisma.RepassePixUncheckedCreateNestedManyWithoutArtesaoInput
 }
 
 export type ArtesaoCreateOrConnectWithoutUsuarioInput = {
@@ -664,6 +687,7 @@ export type ArtesaoUpdateWithoutUsuarioInput = {
   criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   atualizadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   atelie?: Prisma.AtelieUpdateOneWithoutArtesaoNestedInput
+  repassesPix?: Prisma.RepassePixUpdateManyWithoutArtesaoNestedInput
 }
 
 export type ArtesaoUncheckedUpdateWithoutUsuarioInput = {
@@ -680,6 +704,7 @@ export type ArtesaoUncheckedUpdateWithoutUsuarioInput = {
   criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   atualizadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   atelie?: Prisma.AtelieUncheckedUpdateOneWithoutArtesaoNestedInput
+  repassesPix?: Prisma.RepassePixUncheckedUpdateManyWithoutArtesaoNestedInput
 }
 
 export type ArtesaoCreateWithoutAtelieInput = {
@@ -696,6 +721,7 @@ export type ArtesaoCreateWithoutAtelieInput = {
   criadoEm?: Date | string
   atualizadoEm?: Date | string
   usuario: Prisma.UsuarioCreateNestedOneWithoutArtesaoInput
+  repassesPix?: Prisma.RepassePixCreateNestedManyWithoutArtesaoInput
 }
 
 export type ArtesaoUncheckedCreateWithoutAtelieInput = {
@@ -712,6 +738,7 @@ export type ArtesaoUncheckedCreateWithoutAtelieInput = {
   coverAlt?: string | null
   criadoEm?: Date | string
   atualizadoEm?: Date | string
+  repassesPix?: Prisma.RepassePixUncheckedCreateNestedManyWithoutArtesaoInput
 }
 
 export type ArtesaoCreateOrConnectWithoutAtelieInput = {
@@ -744,6 +771,7 @@ export type ArtesaoUpdateWithoutAtelieInput = {
   criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   atualizadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   usuario?: Prisma.UsuarioUpdateOneRequiredWithoutArtesaoNestedInput
+  repassesPix?: Prisma.RepassePixUpdateManyWithoutArtesaoNestedInput
 }
 
 export type ArtesaoUncheckedUpdateWithoutAtelieInput = {
@@ -760,8 +788,122 @@ export type ArtesaoUncheckedUpdateWithoutAtelieInput = {
   coverAlt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   atualizadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  repassesPix?: Prisma.RepassePixUncheckedUpdateManyWithoutArtesaoNestedInput
 }
 
+export type ArtesaoCreateWithoutRepassesPixInput = {
+  id?: string
+  biografiaCultural: string
+  tipoChavePix: string
+  chavePixCriptografada: string
+  tecnicaPrincipal?: string | null
+  anoInicio?: number | null
+  fotoUrl?: string | null
+  fotoAlt?: string | null
+  coverUrl?: string | null
+  coverAlt?: string | null
+  criadoEm?: Date | string
+  atualizadoEm?: Date | string
+  usuario: Prisma.UsuarioCreateNestedOneWithoutArtesaoInput
+  atelie?: Prisma.AtelieCreateNestedOneWithoutArtesaoInput
+}
+
+export type ArtesaoUncheckedCreateWithoutRepassesPixInput = {
+  id?: string
+  usuarioId: string
+  biografiaCultural: string
+  tipoChavePix: string
+  chavePixCriptografada: string
+  tecnicaPrincipal?: string | null
+  anoInicio?: number | null
+  fotoUrl?: string | null
+  fotoAlt?: string | null
+  coverUrl?: string | null
+  coverAlt?: string | null
+  criadoEm?: Date | string
+  atualizadoEm?: Date | string
+  atelie?: Prisma.AtelieUncheckedCreateNestedOneWithoutArtesaoInput
+}
+
+export type ArtesaoCreateOrConnectWithoutRepassesPixInput = {
+  where: Prisma.ArtesaoWhereUniqueInput
+  create: Prisma.XOR<Prisma.ArtesaoCreateWithoutRepassesPixInput, Prisma.ArtesaoUncheckedCreateWithoutRepassesPixInput>
+}
+
+export type ArtesaoUpsertWithoutRepassesPixInput = {
+  update: Prisma.XOR<Prisma.ArtesaoUpdateWithoutRepassesPixInput, Prisma.ArtesaoUncheckedUpdateWithoutRepassesPixInput>
+  create: Prisma.XOR<Prisma.ArtesaoCreateWithoutRepassesPixInput, Prisma.ArtesaoUncheckedCreateWithoutRepassesPixInput>
+  where?: Prisma.ArtesaoWhereInput
+}
+
+export type ArtesaoUpdateToOneWithWhereWithoutRepassesPixInput = {
+  where?: Prisma.ArtesaoWhereInput
+  data: Prisma.XOR<Prisma.ArtesaoUpdateWithoutRepassesPixInput, Prisma.ArtesaoUncheckedUpdateWithoutRepassesPixInput>
+}
+
+export type ArtesaoUpdateWithoutRepassesPixInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  biografiaCultural?: Prisma.StringFieldUpdateOperationsInput | string
+  tipoChavePix?: Prisma.StringFieldUpdateOperationsInput | string
+  chavePixCriptografada?: Prisma.StringFieldUpdateOperationsInput | string
+  tecnicaPrincipal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  anoInicio?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fotoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fotoAlt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverAlt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  atualizadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usuario?: Prisma.UsuarioUpdateOneRequiredWithoutArtesaoNestedInput
+  atelie?: Prisma.AtelieUpdateOneWithoutArtesaoNestedInput
+}
+
+export type ArtesaoUncheckedUpdateWithoutRepassesPixInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  usuarioId?: Prisma.StringFieldUpdateOperationsInput | string
+  biografiaCultural?: Prisma.StringFieldUpdateOperationsInput | string
+  tipoChavePix?: Prisma.StringFieldUpdateOperationsInput | string
+  chavePixCriptografada?: Prisma.StringFieldUpdateOperationsInput | string
+  tecnicaPrincipal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  anoInicio?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fotoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fotoAlt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverAlt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  atualizadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  atelie?: Prisma.AtelieUncheckedUpdateOneWithoutArtesaoNestedInput
+}
+
+
+/**
+ * Count Type ArtesaoCountOutputType
+ */
+
+export type ArtesaoCountOutputType = {
+  repassesPix: number
+}
+
+export type ArtesaoCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  repassesPix?: boolean | ArtesaoCountOutputTypeCountRepassesPixArgs
+}
+
+/**
+ * ArtesaoCountOutputType without action
+ */
+export type ArtesaoCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ArtesaoCountOutputType
+   */
+  select?: Prisma.ArtesaoCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * ArtesaoCountOutputType without action
+ */
+export type ArtesaoCountOutputTypeCountRepassesPixArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RepassePixWhereInput
+}
 
 
 export type ArtesaoSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -780,6 +922,8 @@ export type ArtesaoSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   atualizadoEm?: boolean
   usuario?: boolean | Prisma.UsuarioDefaultArgs<ExtArgs>
   atelie?: boolean | Prisma.Artesao$atelieArgs<ExtArgs>
+  repassesPix?: boolean | Prisma.Artesao$repassesPixArgs<ExtArgs>
+  _count?: boolean | Prisma.ArtesaoCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["artesao"]>
 
 export type ArtesaoSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -836,6 +980,8 @@ export type ArtesaoOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
 export type ArtesaoInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   usuario?: boolean | Prisma.UsuarioDefaultArgs<ExtArgs>
   atelie?: boolean | Prisma.Artesao$atelieArgs<ExtArgs>
+  repassesPix?: boolean | Prisma.Artesao$repassesPixArgs<ExtArgs>
+  _count?: boolean | Prisma.ArtesaoCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ArtesaoIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   usuario?: boolean | Prisma.UsuarioDefaultArgs<ExtArgs>
@@ -849,6 +995,7 @@ export type $ArtesaoPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   objects: {
     usuario: Prisma.$UsuarioPayload<ExtArgs>
     atelie: Prisma.$AteliePayload<ExtArgs> | null
+    repassesPix: Prisma.$RepassePixPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1260,6 +1407,7 @@ export interface Prisma__ArtesaoClient<T, Null = never, ExtArgs extends runtime.
   readonly [Symbol.toStringTag]: "PrismaPromise"
   usuario<T extends Prisma.UsuarioDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UsuarioDefaultArgs<ExtArgs>>): Prisma.Prisma__UsuarioClient<runtime.Types.Result.GetResult<Prisma.$UsuarioPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   atelie<T extends Prisma.Artesao$atelieArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Artesao$atelieArgs<ExtArgs>>): Prisma.Prisma__AtelieClient<runtime.Types.Result.GetResult<Prisma.$AteliePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  repassesPix<T extends Prisma.Artesao$repassesPixArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Artesao$repassesPixArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RepassePixPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1719,6 +1867,30 @@ export type Artesao$atelieArgs<ExtArgs extends runtime.Types.Extensions.Internal
    */
   include?: Prisma.AtelieInclude<ExtArgs> | null
   where?: Prisma.AtelieWhereInput
+}
+
+/**
+ * Artesao.repassesPix
+ */
+export type Artesao$repassesPixArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RepassePix
+   */
+  select?: Prisma.RepassePixSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RepassePix
+   */
+  omit?: Prisma.RepassePixOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RepassePixInclude<ExtArgs> | null
+  where?: Prisma.RepassePixWhereInput
+  orderBy?: Prisma.RepassePixOrderByWithRelationInput | Prisma.RepassePixOrderByWithRelationInput[]
+  cursor?: Prisma.RepassePixWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RepassePixScalarFieldEnum | Prisma.RepassePixScalarFieldEnum[]
 }
 
 /**

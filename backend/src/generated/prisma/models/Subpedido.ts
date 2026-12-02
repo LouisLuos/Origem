@@ -353,6 +353,7 @@ export type SubpedidoWhereInput = {
   atelie?: Prisma.XOR<Prisma.AtelieScalarRelationFilter, Prisma.AtelieWhereInput>
   guiaFragilAceitoPorUsuario?: Prisma.XOR<Prisma.UsuarioNullableScalarRelationFilter, Prisma.UsuarioWhereInput> | null
   itens?: Prisma.ItemSubpedidoListRelationFilter
+  repassePix?: Prisma.XOR<Prisma.RepassePixNullableScalarRelationFilter, Prisma.RepassePixWhereInput> | null
 }
 
 export type SubpedidoOrderByWithRelationInput = {
@@ -380,6 +381,7 @@ export type SubpedidoOrderByWithRelationInput = {
   atelie?: Prisma.AtelieOrderByWithRelationInput
   guiaFragilAceitoPorUsuario?: Prisma.UsuarioOrderByWithRelationInput
   itens?: Prisma.ItemSubpedidoOrderByRelationAggregateInput
+  repassePix?: Prisma.RepassePixOrderByWithRelationInput
 }
 
 export type SubpedidoWhereUniqueInput = Prisma.AtLeast<{
@@ -411,6 +413,7 @@ export type SubpedidoWhereUniqueInput = Prisma.AtLeast<{
   atelie?: Prisma.XOR<Prisma.AtelieScalarRelationFilter, Prisma.AtelieWhereInput>
   guiaFragilAceitoPorUsuario?: Prisma.XOR<Prisma.UsuarioNullableScalarRelationFilter, Prisma.UsuarioWhereInput> | null
   itens?: Prisma.ItemSubpedidoListRelationFilter
+  repassePix?: Prisma.XOR<Prisma.RepassePixNullableScalarRelationFilter, Prisma.RepassePixWhereInput> | null
 }, "id" | "pedidoId_atelieId">
 
 export type SubpedidoOrderByWithAggregationInput = {
@@ -489,6 +492,7 @@ export type SubpedidoCreateInput = {
   atelie: Prisma.AtelieCreateNestedOneWithoutSubpedidosInput
   guiaFragilAceitoPorUsuario?: Prisma.UsuarioCreateNestedOneWithoutSubpedidosGuiaAceitosInput
   itens?: Prisma.ItemSubpedidoCreateNestedManyWithoutSubpedidoInput
+  repassePix?: Prisma.RepassePixCreateNestedOneWithoutSubpedidoInput
 }
 
 export type SubpedidoUncheckedCreateInput = {
@@ -513,6 +517,7 @@ export type SubpedidoUncheckedCreateInput = {
   criadoEm?: Date | string
   atualizadoEm?: Date | string
   itens?: Prisma.ItemSubpedidoUncheckedCreateNestedManyWithoutSubpedidoInput
+  repassePix?: Prisma.RepassePixUncheckedCreateNestedOneWithoutSubpedidoInput
 }
 
 export type SubpedidoUpdateInput = {
@@ -537,6 +542,7 @@ export type SubpedidoUpdateInput = {
   atelie?: Prisma.AtelieUpdateOneRequiredWithoutSubpedidosNestedInput
   guiaFragilAceitoPorUsuario?: Prisma.UsuarioUpdateOneWithoutSubpedidosGuiaAceitosNestedInput
   itens?: Prisma.ItemSubpedidoUpdateManyWithoutSubpedidoNestedInput
+  repassePix?: Prisma.RepassePixUpdateOneWithoutSubpedidoNestedInput
 }
 
 export type SubpedidoUncheckedUpdateInput = {
@@ -561,6 +567,7 @@ export type SubpedidoUncheckedUpdateInput = {
   criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   atualizadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   itens?: Prisma.ItemSubpedidoUncheckedUpdateManyWithoutSubpedidoNestedInput
+  repassePix?: Prisma.RepassePixUncheckedUpdateOneWithoutSubpedidoNestedInput
 }
 
 export type SubpedidoCreateManyInput = {
@@ -884,6 +891,20 @@ export type SubpedidoUpdateOneRequiredWithoutItensNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.SubpedidoUpdateToOneWithWhereWithoutItensInput, Prisma.SubpedidoUpdateWithoutItensInput>, Prisma.SubpedidoUncheckedUpdateWithoutItensInput>
 }
 
+export type SubpedidoCreateNestedOneWithoutRepassePixInput = {
+  create?: Prisma.XOR<Prisma.SubpedidoCreateWithoutRepassePixInput, Prisma.SubpedidoUncheckedCreateWithoutRepassePixInput>
+  connectOrCreate?: Prisma.SubpedidoCreateOrConnectWithoutRepassePixInput
+  connect?: Prisma.SubpedidoWhereUniqueInput
+}
+
+export type SubpedidoUpdateOneRequiredWithoutRepassePixNestedInput = {
+  create?: Prisma.XOR<Prisma.SubpedidoCreateWithoutRepassePixInput, Prisma.SubpedidoUncheckedCreateWithoutRepassePixInput>
+  connectOrCreate?: Prisma.SubpedidoCreateOrConnectWithoutRepassePixInput
+  upsert?: Prisma.SubpedidoUpsertWithoutRepassePixInput
+  connect?: Prisma.SubpedidoWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SubpedidoUpdateToOneWithWhereWithoutRepassePixInput, Prisma.SubpedidoUpdateWithoutRepassePixInput>, Prisma.SubpedidoUncheckedUpdateWithoutRepassePixInput>
+}
+
 export type SubpedidoCreateWithoutGuiaFragilAceitoPorUsuarioInput = {
   id?: string
   valorPecasSubpedido: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -905,6 +926,7 @@ export type SubpedidoCreateWithoutGuiaFragilAceitoPorUsuarioInput = {
   pedido: Prisma.PedidoCreateNestedOneWithoutSubpedidosInput
   atelie: Prisma.AtelieCreateNestedOneWithoutSubpedidosInput
   itens?: Prisma.ItemSubpedidoCreateNestedManyWithoutSubpedidoInput
+  repassePix?: Prisma.RepassePixCreateNestedOneWithoutSubpedidoInput
 }
 
 export type SubpedidoUncheckedCreateWithoutGuiaFragilAceitoPorUsuarioInput = {
@@ -928,6 +950,7 @@ export type SubpedidoUncheckedCreateWithoutGuiaFragilAceitoPorUsuarioInput = {
   criadoEm?: Date | string
   atualizadoEm?: Date | string
   itens?: Prisma.ItemSubpedidoUncheckedCreateNestedManyWithoutSubpedidoInput
+  repassePix?: Prisma.RepassePixUncheckedCreateNestedOneWithoutSubpedidoInput
 }
 
 export type SubpedidoCreateOrConnectWithoutGuiaFragilAceitoPorUsuarioInput = {
@@ -1003,6 +1026,7 @@ export type SubpedidoCreateWithoutAtelieInput = {
   pedido: Prisma.PedidoCreateNestedOneWithoutSubpedidosInput
   guiaFragilAceitoPorUsuario?: Prisma.UsuarioCreateNestedOneWithoutSubpedidosGuiaAceitosInput
   itens?: Prisma.ItemSubpedidoCreateNestedManyWithoutSubpedidoInput
+  repassePix?: Prisma.RepassePixCreateNestedOneWithoutSubpedidoInput
 }
 
 export type SubpedidoUncheckedCreateWithoutAtelieInput = {
@@ -1026,6 +1050,7 @@ export type SubpedidoUncheckedCreateWithoutAtelieInput = {
   criadoEm?: Date | string
   atualizadoEm?: Date | string
   itens?: Prisma.ItemSubpedidoUncheckedCreateNestedManyWithoutSubpedidoInput
+  repassePix?: Prisma.RepassePixUncheckedCreateNestedOneWithoutSubpedidoInput
 }
 
 export type SubpedidoCreateOrConnectWithoutAtelieInput = {
@@ -1075,6 +1100,7 @@ export type SubpedidoCreateWithoutPedidoInput = {
   atelie: Prisma.AtelieCreateNestedOneWithoutSubpedidosInput
   guiaFragilAceitoPorUsuario?: Prisma.UsuarioCreateNestedOneWithoutSubpedidosGuiaAceitosInput
   itens?: Prisma.ItemSubpedidoCreateNestedManyWithoutSubpedidoInput
+  repassePix?: Prisma.RepassePixCreateNestedOneWithoutSubpedidoInput
 }
 
 export type SubpedidoUncheckedCreateWithoutPedidoInput = {
@@ -1098,6 +1124,7 @@ export type SubpedidoUncheckedCreateWithoutPedidoInput = {
   criadoEm?: Date | string
   atualizadoEm?: Date | string
   itens?: Prisma.ItemSubpedidoUncheckedCreateNestedManyWithoutSubpedidoInput
+  repassePix?: Prisma.RepassePixUncheckedCreateNestedOneWithoutSubpedidoInput
 }
 
 export type SubpedidoCreateOrConnectWithoutPedidoInput = {
@@ -1147,6 +1174,7 @@ export type SubpedidoCreateWithoutItensInput = {
   pedido: Prisma.PedidoCreateNestedOneWithoutSubpedidosInput
   atelie: Prisma.AtelieCreateNestedOneWithoutSubpedidosInput
   guiaFragilAceitoPorUsuario?: Prisma.UsuarioCreateNestedOneWithoutSubpedidosGuiaAceitosInput
+  repassePix?: Prisma.RepassePixCreateNestedOneWithoutSubpedidoInput
 }
 
 export type SubpedidoUncheckedCreateWithoutItensInput = {
@@ -1170,6 +1198,7 @@ export type SubpedidoUncheckedCreateWithoutItensInput = {
   dataEntrega?: Date | string | null
   criadoEm?: Date | string
   atualizadoEm?: Date | string
+  repassePix?: Prisma.RepassePixUncheckedCreateNestedOneWithoutSubpedidoInput
 }
 
 export type SubpedidoCreateOrConnectWithoutItensInput = {
@@ -1209,6 +1238,7 @@ export type SubpedidoUpdateWithoutItensInput = {
   pedido?: Prisma.PedidoUpdateOneRequiredWithoutSubpedidosNestedInput
   atelie?: Prisma.AtelieUpdateOneRequiredWithoutSubpedidosNestedInput
   guiaFragilAceitoPorUsuario?: Prisma.UsuarioUpdateOneWithoutSubpedidosGuiaAceitosNestedInput
+  repassePix?: Prisma.RepassePixUpdateOneWithoutSubpedidoNestedInput
 }
 
 export type SubpedidoUncheckedUpdateWithoutItensInput = {
@@ -1232,6 +1262,119 @@ export type SubpedidoUncheckedUpdateWithoutItensInput = {
   dataEntrega?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   atualizadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  repassePix?: Prisma.RepassePixUncheckedUpdateOneWithoutSubpedidoNestedInput
+}
+
+export type SubpedidoCreateWithoutRepassePixInput = {
+  id?: string
+  valorPecasSubpedido: runtime.Decimal | runtime.DecimalJsLike | number | string
+  valorFreteSubpedido: runtime.Decimal | runtime.DecimalJsLike | number | string
+  valorTotalSubpedido: runtime.Decimal | runtime.DecimalJsLike | number | string
+  contemPecaFragil?: boolean
+  guiaFragilAceito?: boolean
+  guiaFragilAceitoEm?: Date | string | null
+  etiquetaCodigo?: string | null
+  etiquetaValorSeguro?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  etiquetaEmitidaEm?: Date | string | null
+  statusLogistico?: $Enums.StatusLogistico
+  codigoRastreio?: string | null
+  dataLimitePostagem: Date | string
+  dataPostagem?: Date | string | null
+  dataEntrega?: Date | string | null
+  criadoEm?: Date | string
+  atualizadoEm?: Date | string
+  pedido: Prisma.PedidoCreateNestedOneWithoutSubpedidosInput
+  atelie: Prisma.AtelieCreateNestedOneWithoutSubpedidosInput
+  guiaFragilAceitoPorUsuario?: Prisma.UsuarioCreateNestedOneWithoutSubpedidosGuiaAceitosInput
+  itens?: Prisma.ItemSubpedidoCreateNestedManyWithoutSubpedidoInput
+}
+
+export type SubpedidoUncheckedCreateWithoutRepassePixInput = {
+  id?: string
+  pedidoId: string
+  atelieId: string
+  valorPecasSubpedido: runtime.Decimal | runtime.DecimalJsLike | number | string
+  valorFreteSubpedido: runtime.Decimal | runtime.DecimalJsLike | number | string
+  valorTotalSubpedido: runtime.Decimal | runtime.DecimalJsLike | number | string
+  contemPecaFragil?: boolean
+  guiaFragilAceito?: boolean
+  guiaFragilAceitoEm?: Date | string | null
+  guiaFragilAceitoPorUsuarioId?: string | null
+  etiquetaCodigo?: string | null
+  etiquetaValorSeguro?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  etiquetaEmitidaEm?: Date | string | null
+  statusLogistico?: $Enums.StatusLogistico
+  codigoRastreio?: string | null
+  dataLimitePostagem: Date | string
+  dataPostagem?: Date | string | null
+  dataEntrega?: Date | string | null
+  criadoEm?: Date | string
+  atualizadoEm?: Date | string
+  itens?: Prisma.ItemSubpedidoUncheckedCreateNestedManyWithoutSubpedidoInput
+}
+
+export type SubpedidoCreateOrConnectWithoutRepassePixInput = {
+  where: Prisma.SubpedidoWhereUniqueInput
+  create: Prisma.XOR<Prisma.SubpedidoCreateWithoutRepassePixInput, Prisma.SubpedidoUncheckedCreateWithoutRepassePixInput>
+}
+
+export type SubpedidoUpsertWithoutRepassePixInput = {
+  update: Prisma.XOR<Prisma.SubpedidoUpdateWithoutRepassePixInput, Prisma.SubpedidoUncheckedUpdateWithoutRepassePixInput>
+  create: Prisma.XOR<Prisma.SubpedidoCreateWithoutRepassePixInput, Prisma.SubpedidoUncheckedCreateWithoutRepassePixInput>
+  where?: Prisma.SubpedidoWhereInput
+}
+
+export type SubpedidoUpdateToOneWithWhereWithoutRepassePixInput = {
+  where?: Prisma.SubpedidoWhereInput
+  data: Prisma.XOR<Prisma.SubpedidoUpdateWithoutRepassePixInput, Prisma.SubpedidoUncheckedUpdateWithoutRepassePixInput>
+}
+
+export type SubpedidoUpdateWithoutRepassePixInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  valorPecasSubpedido?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  valorFreteSubpedido?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  valorTotalSubpedido?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  contemPecaFragil?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  guiaFragilAceito?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  guiaFragilAceitoEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  etiquetaCodigo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  etiquetaValorSeguro?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  etiquetaEmitidaEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  statusLogistico?: Prisma.EnumStatusLogisticoFieldUpdateOperationsInput | $Enums.StatusLogistico
+  codigoRastreio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dataLimitePostagem?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  dataPostagem?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dataEntrega?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  atualizadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pedido?: Prisma.PedidoUpdateOneRequiredWithoutSubpedidosNestedInput
+  atelie?: Prisma.AtelieUpdateOneRequiredWithoutSubpedidosNestedInput
+  guiaFragilAceitoPorUsuario?: Prisma.UsuarioUpdateOneWithoutSubpedidosGuiaAceitosNestedInput
+  itens?: Prisma.ItemSubpedidoUpdateManyWithoutSubpedidoNestedInput
+}
+
+export type SubpedidoUncheckedUpdateWithoutRepassePixInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  pedidoId?: Prisma.StringFieldUpdateOperationsInput | string
+  atelieId?: Prisma.StringFieldUpdateOperationsInput | string
+  valorPecasSubpedido?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  valorFreteSubpedido?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  valorTotalSubpedido?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  contemPecaFragil?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  guiaFragilAceito?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  guiaFragilAceitoEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  guiaFragilAceitoPorUsuarioId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  etiquetaCodigo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  etiquetaValorSeguro?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  etiquetaEmitidaEm?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  statusLogistico?: Prisma.EnumStatusLogisticoFieldUpdateOperationsInput | $Enums.StatusLogistico
+  codigoRastreio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dataLimitePostagem?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  dataPostagem?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dataEntrega?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  atualizadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  itens?: Prisma.ItemSubpedidoUncheckedUpdateManyWithoutSubpedidoNestedInput
 }
 
 export type SubpedidoCreateManyGuiaFragilAceitoPorUsuarioInput = {
@@ -1277,6 +1420,7 @@ export type SubpedidoUpdateWithoutGuiaFragilAceitoPorUsuarioInput = {
   pedido?: Prisma.PedidoUpdateOneRequiredWithoutSubpedidosNestedInput
   atelie?: Prisma.AtelieUpdateOneRequiredWithoutSubpedidosNestedInput
   itens?: Prisma.ItemSubpedidoUpdateManyWithoutSubpedidoNestedInput
+  repassePix?: Prisma.RepassePixUpdateOneWithoutSubpedidoNestedInput
 }
 
 export type SubpedidoUncheckedUpdateWithoutGuiaFragilAceitoPorUsuarioInput = {
@@ -1300,6 +1444,7 @@ export type SubpedidoUncheckedUpdateWithoutGuiaFragilAceitoPorUsuarioInput = {
   criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   atualizadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   itens?: Prisma.ItemSubpedidoUncheckedUpdateManyWithoutSubpedidoNestedInput
+  repassePix?: Prisma.RepassePixUncheckedUpdateOneWithoutSubpedidoNestedInput
 }
 
 export type SubpedidoUncheckedUpdateManyWithoutGuiaFragilAceitoPorUsuarioInput = {
@@ -1367,6 +1512,7 @@ export type SubpedidoUpdateWithoutAtelieInput = {
   pedido?: Prisma.PedidoUpdateOneRequiredWithoutSubpedidosNestedInput
   guiaFragilAceitoPorUsuario?: Prisma.UsuarioUpdateOneWithoutSubpedidosGuiaAceitosNestedInput
   itens?: Prisma.ItemSubpedidoUpdateManyWithoutSubpedidoNestedInput
+  repassePix?: Prisma.RepassePixUpdateOneWithoutSubpedidoNestedInput
 }
 
 export type SubpedidoUncheckedUpdateWithoutAtelieInput = {
@@ -1390,6 +1536,7 @@ export type SubpedidoUncheckedUpdateWithoutAtelieInput = {
   criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   atualizadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   itens?: Prisma.ItemSubpedidoUncheckedUpdateManyWithoutSubpedidoNestedInput
+  repassePix?: Prisma.RepassePixUncheckedUpdateOneWithoutSubpedidoNestedInput
 }
 
 export type SubpedidoUncheckedUpdateManyWithoutAtelieInput = {
@@ -1457,6 +1604,7 @@ export type SubpedidoUpdateWithoutPedidoInput = {
   atelie?: Prisma.AtelieUpdateOneRequiredWithoutSubpedidosNestedInput
   guiaFragilAceitoPorUsuario?: Prisma.UsuarioUpdateOneWithoutSubpedidosGuiaAceitosNestedInput
   itens?: Prisma.ItemSubpedidoUpdateManyWithoutSubpedidoNestedInput
+  repassePix?: Prisma.RepassePixUpdateOneWithoutSubpedidoNestedInput
 }
 
 export type SubpedidoUncheckedUpdateWithoutPedidoInput = {
@@ -1480,6 +1628,7 @@ export type SubpedidoUncheckedUpdateWithoutPedidoInput = {
   criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   atualizadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   itens?: Prisma.ItemSubpedidoUncheckedUpdateManyWithoutSubpedidoNestedInput
+  repassePix?: Prisma.RepassePixUncheckedUpdateOneWithoutSubpedidoNestedInput
 }
 
 export type SubpedidoUncheckedUpdateManyWithoutPedidoInput = {
@@ -1560,6 +1709,7 @@ export type SubpedidoSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   atelie?: boolean | Prisma.AtelieDefaultArgs<ExtArgs>
   guiaFragilAceitoPorUsuario?: boolean | Prisma.Subpedido$guiaFragilAceitoPorUsuarioArgs<ExtArgs>
   itens?: boolean | Prisma.Subpedido$itensArgs<ExtArgs>
+  repassePix?: boolean | Prisma.Subpedido$repassePixArgs<ExtArgs>
   _count?: boolean | Prisma.SubpedidoCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["subpedido"]>
 
@@ -1644,6 +1794,7 @@ export type SubpedidoInclude<ExtArgs extends runtime.Types.Extensions.InternalAr
   atelie?: boolean | Prisma.AtelieDefaultArgs<ExtArgs>
   guiaFragilAceitoPorUsuario?: boolean | Prisma.Subpedido$guiaFragilAceitoPorUsuarioArgs<ExtArgs>
   itens?: boolean | Prisma.Subpedido$itensArgs<ExtArgs>
+  repassePix?: boolean | Prisma.Subpedido$repassePixArgs<ExtArgs>
   _count?: boolean | Prisma.SubpedidoCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type SubpedidoIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1664,6 +1815,7 @@ export type $SubpedidoPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     atelie: Prisma.$AteliePayload<ExtArgs>
     guiaFragilAceitoPorUsuario: Prisma.$UsuarioPayload<ExtArgs> | null
     itens: Prisma.$ItemSubpedidoPayload<ExtArgs>[]
+    repassePix: Prisma.$RepassePixPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2084,6 +2236,7 @@ export interface Prisma__SubpedidoClient<T, Null = never, ExtArgs extends runtim
   atelie<T extends Prisma.AtelieDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AtelieDefaultArgs<ExtArgs>>): Prisma.Prisma__AtelieClient<runtime.Types.Result.GetResult<Prisma.$AteliePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   guiaFragilAceitoPorUsuario<T extends Prisma.Subpedido$guiaFragilAceitoPorUsuarioArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Subpedido$guiaFragilAceitoPorUsuarioArgs<ExtArgs>>): Prisma.Prisma__UsuarioClient<runtime.Types.Result.GetResult<Prisma.$UsuarioPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   itens<T extends Prisma.Subpedido$itensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Subpedido$itensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ItemSubpedidoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  repassePix<T extends Prisma.Subpedido$repassePixArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Subpedido$repassePixArgs<ExtArgs>>): Prisma.Prisma__RepassePixClient<runtime.Types.Result.GetResult<Prisma.$RepassePixPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2574,6 +2727,25 @@ export type Subpedido$itensArgs<ExtArgs extends runtime.Types.Extensions.Interna
   take?: number
   skip?: number
   distinct?: Prisma.ItemSubpedidoScalarFieldEnum | Prisma.ItemSubpedidoScalarFieldEnum[]
+}
+
+/**
+ * Subpedido.repassePix
+ */
+export type Subpedido$repassePixArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RepassePix
+   */
+  select?: Prisma.RepassePixSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RepassePix
+   */
+  omit?: Prisma.RepassePixOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RepassePixInclude<ExtArgs> | null
+  where?: Prisma.RepassePixWhereInput
 }
 
 /**

@@ -70,7 +70,8 @@ export const ModelName = {
   WebhookPagamento: 'WebhookPagamento',
   OutboxEventoNotificacao: 'OutboxEventoNotificacao',
   Subpedido: 'Subpedido',
-  ItemSubpedido: 'ItemSubpedido'
+  ItemSubpedido: 'ItemSubpedido',
+  RepassePix: 'RepassePix'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -439,6 +440,32 @@ export const ItemSubpedidoScalarFieldEnum = {
 } as const
 
 export type ItemSubpedidoScalarFieldEnum = (typeof ItemSubpedidoScalarFieldEnum)[keyof typeof ItemSubpedidoScalarFieldEnum]
+
+
+export const RepassePixScalarFieldEnum = {
+  id: 'id',
+  subpedidoId: 'subpedidoId',
+  atelieId: 'atelieId',
+  artesaoId: 'artesaoId',
+  valorBrutoPecas: 'valorBrutoPecas',
+  taxaComissaoPercentual: 'taxaComissaoPercentual',
+  valorComissaoPlataforma: 'valorComissaoPlataforma',
+  valorLiquidoArtesao: 'valorLiquidoArtesao',
+  tipoChavePixSnapshot: 'tipoChavePixSnapshot',
+  chavePixCriptografadaSnapshot: 'chavePixCriptografadaSnapshot',
+  status: 'status',
+  dataEntregaConfirmada: 'dataEntregaConfirmada',
+  dataPrevisaoLiberacao: 'dataPrevisaoLiberacao',
+  idempotencyKey: 'idempotencyKey',
+  codigoEndToEndBacen: 'codigoEndToEndBacen',
+  liquidadoEm: 'liquidadoEm',
+  motivoCongelamento: 'motivoCongelamento',
+  congeladoEm: 'congeladoEm',
+  criadoEm: 'criadoEm',
+  atualizadoEm: 'atualizadoEm'
+} as const
+
+export type RepassePixScalarFieldEnum = (typeof RepassePixScalarFieldEnum)[keyof typeof RepassePixScalarFieldEnum]
 
 
 export const SortOrder = {
