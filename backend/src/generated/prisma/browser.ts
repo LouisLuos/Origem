@@ -127,6 +127,12 @@ export type Subpedido = Prisma.SubpedidoModel
  */
 export type ItemSubpedido = Prisma.ItemSubpedidoModel
 /**
+ * Model RepassePix
+ * Custódia preventiva pós-entrega (D+7) e liquidação automatizada via Pix (HU-14 / TC13).
+ * Snapshot da chave Pix e valores de comissão são imutáveis após a criação via trigger SQL.
+ */
+export type RepassePix = Prisma.RepassePixModel
+/**
  * Model Disputa
  * Registro de avaria em transporte (48h) e arbitragem administrativa de sinistro (HU-15 / TC14).
  */

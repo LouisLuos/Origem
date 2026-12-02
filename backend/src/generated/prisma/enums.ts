@@ -125,6 +125,16 @@ export const StatusLogistico = {
 export type StatusLogistico = (typeof StatusLogistico)[keyof typeof StatusLogistico]
 
 
+export const StatusRepassePix = {
+  RETIDO_EM_CUSTODIA: 'RETIDO_EM_CUSTODIA',
+  CONGELADO_POR_DISPUTA: 'CONGELADO_POR_DISPUTA',
+  LIQUIDADO_PIX: 'LIQUIDADO_PIX',
+  CANCELADO: 'CANCELADO'
+} as const
+
+export type StatusRepassePix = (typeof StatusRepassePix)[keyof typeof StatusRepassePix]
+
+
 export const StatusRepasseCustodia = {
   RETIDO_EM_CUSTODIA: 'RETIDO_EM_CUSTODIA',
   CONGELADO_POR_DISPUTA: 'CONGELADO_POR_DISPUTA',

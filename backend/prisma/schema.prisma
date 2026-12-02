@@ -66,8 +66,9 @@ model Artesao {
   coverAlt              String?  @map("cover_alt") @db.VarChar
   criadoEm              DateTime @default(now()) @map("criado_em") @db.Timestamp(3)
   atualizadoEm          DateTime @default(now()) @updatedAt @map("atualizado_em") @db.Timestamp(3)
-  usuario               Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  usuario               Usuario      @relation(fields: [usuarioId], references: [id], onDelete: Restrict, onUpdate: Cascade)
   atelie                Atelie?
+  repassesPix           RepassePix[]
 
   @@map("artesaos")
 }
@@ -87,6 +88,7 @@ model Atelie {
   pecas            Peca[]
   subpedidos       Subpedido[]
   logsNotificacoes LogNotificacao[]
+  repassesPix      RepassePix[]
 
   @@index([poloCultural])
   @@map("atelies")
@@ -541,6 +543,7 @@ model Subpedido {
   atelie                      Atelie                @relation(fields: [atelieId], references: [id], onDelete: Restrict, onUpdate: Cascade)
   guiaFragilAceitoPorUsuario  Usuario?              @relation("SubpedidoGuiaFragilAceitoPor", fields: [guiaFragilAceitoPorUsuarioId], references: [id], onDelete: SetNull, onUpdate: Cascade)
   itens                       ItemSubpedido[]
+  repassePix                  RepassePix?
   disputa                     Disputa?
 
   @@unique([pedidoId, atelieId])
@@ -566,6 +569,48 @@ model ItemSubpedido {
   @@unique([subpedidoId, pecaId])
   @@index([pecaId])
   @@map("itens_subpedido")
+}
+
+enum StatusRepassePix {
+  RETIDO_EM_CUSTODIA
+  CONGELADO_POR_DISPUTA
+  LIQUIDADO_PIX
+  CANCELADO
+
+  @@map("StatusRepassePix")
+}
+
+/// Custódia preventiva pós-entrega (D+7) e liquidação automatizada via Pix (HU-14 / TC13).
+/// Snapshot da chave Pix e valores de comissão são imutáveis após a criação via trigger SQL.
+model RepassePix {
+  id                            String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  subpedidoId                   String           @unique @map("subpedido_id") @db.Uuid
+  atelieId                      String           @map("atelie_id") @db.Uuid
+  artesaoId                     String           @map("artesao_id") @db.Uuid
+  valorBrutoPecas               Decimal          @map("valor_bruto_pecas") @db.Decimal(10, 2)
+  taxaComissaoPercentual        Decimal          @map("taxa_comissao_percentual") @db.Decimal(5, 2)
+  valorComissaoPlataforma       Decimal          @map("valor_comissao_plataforma") @db.Decimal(10, 2)
+  valorLiquidoArtesao           Decimal          @map("valor_liquido_artesao") @db.Decimal(10, 2)
+  tipoChavePixSnapshot          String           @map("tipo_chave_pix_snapshot") @db.VarChar(40)
+  chavePixCriptografadaSnapshot String           @map("chave_pix_criptografada_snapshot") @db.VarChar
+  status                        StatusRepassePix @default(RETIDO_EM_CUSTODIA)
+  dataEntregaConfirmada         DateTime?        @map("data_entrega_confirmada") @db.Timestamp(3)
+  dataPrevisaoLiberacao         DateTime?        @map("data_previsao_liberacao") @db.Timestamp(3)
+  idempotencyKey                String           @unique @map("idempotency_key") @db.VarChar(128)
+  codigoEndToEndBacen           String?          @unique @map("codigo_end_to_end_bacen") @db.VarChar(64)
+  liquidadoEm                   DateTime?        @map("liquidado_em") @db.Timestamp(3)
+  motivoCongelamento            String?          @map("motivo_congelamento") @db.VarChar(255)
+  congeladoEm                   DateTime?        @map("congelado_em") @db.Timestamp(3)
+  criadoEm                      DateTime         @default(now()) @map("criado_em") @db.Timestamp(3)
+  atualizadoEm                  DateTime         @default(now()) @updatedAt @map("atualizado_em") @db.Timestamp(3)
+
+  subpedido                     Subpedido        @relation(fields: [subpedidoId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  atelie                        Atelie           @relation(fields: [atelieId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  artesao                       Artesao          @relation(fields: [artesaoId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([atelieId, status])
+  @@index([status, dataPrevisaoLiberacao])
+  @@map("repasses_pix")
 }
 
 enum StatusRepasseCustodia {
