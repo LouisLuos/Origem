@@ -20,6 +20,7 @@ const enderecoSalvo: EnderecoComprador = {
   bairro: 'Boa Vista',
   cidade: 'Recife',
   uf: 'PE',
+  principal: true,
   criadoEm: '2026-11-24T12:00:00.000Z',
 };
 
@@ -30,17 +31,29 @@ const service: EnderecoCompradorService = {
     chamadas.push({ metodo: 'listar', usuarioId });
     return [enderecoSalvo];
   },
+  async obterPorId(usuarioId, enderecoId) {
+    chamadas.push({ metodo: 'obterPorId', usuarioId, enderecoId });
+    if (enderecoId !== ENDERECO_ID) throw new AppError('Endereço não encontrado.', 404);
+    return enderecoSalvo;
+  },
   async criar(usuarioId, dados) {
     chamadas.push({ metodo: 'criar', usuarioId });
     if (dados.numero === 'sexto') {
       throw new AppError('Limite atingido.', 422, 'LIMITE_ENDERECOS_ATINGIDO');
     }
-    return { ...enderecoSalvo, ...dados };
+    const { principal, ...rest } = dados;
+    return { ...enderecoSalvo, ...rest, principal: principal ?? true };
   },
   async atualizar(usuarioId, enderecoId, dados) {
     chamadas.push({ metodo: 'atualizar', usuarioId, enderecoId });
     if (enderecoId !== ENDERECO_ID) throw new AppError('Endereço não encontrado.', 404);
-    return { ...enderecoSalvo, ...dados };
+    const { principal, ...rest } = dados;
+    return { ...enderecoSalvo, ...rest, principal: principal ?? enderecoSalvo.principal };
+  },
+  async definirPrincipal(usuarioId, enderecoId) {
+    chamadas.push({ metodo: 'definirPrincipal', usuarioId, enderecoId });
+    if (enderecoId !== ENDERECO_ID) throw new AppError('Endereço não encontrado.', 404);
+    return { ...enderecoSalvo, principal: true };
   },
   async remover(usuarioId, enderecoId) {
     chamadas.push({ metodo: 'remover', usuarioId, enderecoId });
@@ -94,14 +107,15 @@ describe('HU-11 · rotas /enderecos', () => {
 
   after(() => new Promise<void>((resolve) => server.close(() => resolve())));
 
-  it('exige autenticação em todas as rotas', async () => {
+  it('exige autenticação em todas as rotas (incluindo PATCH /:enderecoId/principal)', async () => {
     const respostas = await Promise.all([
       requisicao('', {}, false),
       requisicao('', { method: 'POST', body: JSON.stringify(corpo) }, false),
       requisicao(`/${ENDERECO_ID}`, { method: 'PATCH', body: JSON.stringify(corpo) }, false),
+      requisicao(`/${ENDERECO_ID}/principal`, { method: 'PATCH' }, false),
       requisicao(`/${ENDERECO_ID}`, { method: 'DELETE' }, false),
     ]);
-    assert.deepEqual(respostas.map((r) => r.status), [401, 401, 401, 401]);
+    assert.deepEqual(respostas.map((r) => r.status), [401, 401, 401, 401, 401]);
   });
 
   it('lista os endereços do usuário do token', async () => {
@@ -118,6 +132,7 @@ describe('HU-11 · rotas /enderecos', () => {
     const criado = (await res.json()) as EnderecoComprador;
     assert.equal(criado.cep, '01310100');
     assert.equal(criado.uf, 'SP');
+    assert.equal(criado.principal, true);
   });
 
   it('recusa dados inválidos com 422 sem chamar o serviço', async () => {
@@ -136,8 +151,12 @@ describe('HU-11 · rotas /enderecos', () => {
     assert.equal(((await res.json()) as { codigo?: string }).codigo, 'LIMITE_ENDERECOS_ATINGIDO');
   });
 
-  it('edita e remove usando o usuário do token', async () => {
+  it('define principal, edita e remove usando o usuário do token', async () => {
     chamadas.length = 0;
+    const principal = await requisicao(`/${ENDERECO_ID}/principal`, { method: 'PATCH' });
+    assert.equal(principal.status, 200);
+    assert.equal(((await principal.json()) as EnderecoComprador).principal, true);
+
     const editado = await requisicao(`/${ENDERECO_ID}`, {
       method: 'PATCH',
       body: JSON.stringify({ ...corpo, numero: '2000' }),
@@ -148,14 +167,17 @@ describe('HU-11 · rotas /enderecos', () => {
     assert.equal(removido.status, 204);
 
     assert.deepEqual(chamadas, [
+      { metodo: 'definirPrincipal', usuarioId: USUARIO_ID, enderecoId: ENDERECO_ID },
       { metodo: 'atualizar', usuarioId: USUARIO_ID, enderecoId: ENDERECO_ID },
       { metodo: 'remover', usuarioId: USUARIO_ID, enderecoId: ENDERECO_ID },
     ]);
   });
 
-  it('responde 404 para endereço que não pertence ao usuário', async () => {
+  it('responde 404 para endereço que não pertence ao usuário em DELETE e PATCH /principal', async () => {
     const outro = 'a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d';
-    const res = await requisicao(`/${outro}`, { method: 'DELETE' });
-    assert.equal(res.status, 404);
+    const resDelete = await requisicao(`/${outro}`, { method: 'DELETE' });
+    assert.equal(resDelete.status, 404);
+    const resPrincipal = await requisicao(`/${outro}/principal`, { method: 'PATCH' });
+    assert.equal(resPrincipal.status, 404);
   });
 });

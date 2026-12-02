@@ -54,6 +54,19 @@ export function createEnderecoRoutes(deps?: EnderecoRoutesDeps): Router {
   });
 
   router.patch(
+    '/:enderecoId/principal',
+    authenticate,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const usuarioId = usuarioAutenticado(req);
+        res.status(200).json(await service.definirPrincipal(usuarioId, enderecoIdParam(req)));
+      } catch (err) {
+        next(err);
+      }
+    },
+  );
+
+  router.patch(
     '/:enderecoId',
     authenticate,
     async (req: Request, res: Response, next: NextFunction) => {

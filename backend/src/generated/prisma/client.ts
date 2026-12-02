@@ -63,7 +63,7 @@ export type Atelie = Prisma.AtelieModel
 export type AtelieCurador = Prisma.AtelieCuradorModel
 /**
  * Model Endereco
- * Endereço de expedição (1:1 estrito com ateliê).
+ * Endereço de expedição (1:1 estrito com ateliê) ou endereço de entrega do comprador (HU-11).
  */
 export type Endereco = Prisma.EnderecoModel
 /**

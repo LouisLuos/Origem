@@ -108,7 +108,7 @@ model AtelieCurador {
   @@map("atelies_curadores")
 }
 
-/// Endereço de expedição (1:1 estrito com ateliê).
+/// Endereço de expedição (1:1 estrito com ateliê) ou endereço de entrega do comprador (HU-11).
 model Endereco {
   id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   cep         String   @db.VarChar(8)
@@ -118,6 +118,7 @@ model Endereco {
   bairro      String   @db.VarChar
   cidade      String   @db.VarChar
   uf          String   @db.VarChar(2)
+  isPadrao    Boolean  @default(false) @map("is_padrao")
   atelieId    String?  @unique @map("atelie_id") @db.Uuid
   usuarioId   String?  @map("usuario_id") @db.Uuid
   criadoEm    DateTime @default(now()) @map("criado_em") @db.Timestamp(3)

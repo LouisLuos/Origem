@@ -85,18 +85,35 @@ function extrairIdempotencyKeyCheckout(headerValue: unknown, bodyValue: unknown)
   return trimmed;
 }
 
-const cotacaoFreteSchema = z.object({
-  reservaGrupoId: z.string().trim().refine(isUuid, 'reservaGrupoId inválido.'),
-  cepDestino: z
-    .string()
-    .trim()
-    .transform(normalizarCepDigitos)
-    .refine((v) => /^\d{8}$/.test(v), 'cepDestino deve conter 8 dígitos numéricos.'),
-});
+const cotacaoFreteSchema = z
+  .object({
+    reservaGrupoId: z.string().trim().refine(isUuid, 'reservaGrupoId inválido.'),
+    cepDestino: z
+      .string()
+      .trim()
+      .transform(normalizarCepDigitos)
+      .refine((v) => /^\d{8}$/.test(v), 'cepDestino deve conter 8 dígitos numéricos.')
+      .optional(),
+    enderecoEntregaId: z
+      .string()
+      .trim()
+      .refine(isUuid, 'enderecoEntregaId inválido.')
+      .optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (!data.cepDestino && !data.enderecoEntregaId) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['cepDestino'],
+        message: 'Informe cepDestino ou enderecoEntregaId para calcular o frete.',
+      });
+    }
+  });
 
 export interface CotacaoFreteCheckoutInput {
   readonly reservaGrupoId: string;
-  readonly cepDestino: string;
+  readonly cepDestino?: string;
+  readonly enderecoEntregaId?: string;
 }
 
 export function validarCotacaoFreteCheckout(body: unknown): CotacaoFreteCheckoutInput {
@@ -104,7 +121,10 @@ export function validarCotacaoFreteCheckout(body: unknown): CotacaoFreteCheckout
   const parsed = cotacaoFreteSchema.parse(body);
   return {
     reservaGrupoId: parsed.reservaGrupoId.toLowerCase(),
-    cepDestino: parsed.cepDestino,
+    ...(parsed.cepDestino ? { cepDestino: parsed.cepDestino } : {}),
+    ...(parsed.enderecoEntregaId
+      ? { enderecoEntregaId: parsed.enderecoEntregaId.toLowerCase() }
+      : {}),
   };
 }
 

@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { MapPin, Pencil, Plus, Trash2 } from 'lucide-react'
-import { Button, Input } from '@/design-system'
+import { MapPin, Pencil, Plus, Star, Trash2 } from 'lucide-react'
+import { Badge, Button, Input } from '@/design-system'
 import { LoadingBlock } from '@/components/AsyncState'
 import { addressService } from '@/services/addressService'
 import {
@@ -14,6 +14,7 @@ import {
   type SavedAddress,
   type SavedAddressPayload,
 } from '@/services/addressBookService'
+import { applyDefaultAddressInList, validateAddressBookForm } from '@/utils/addressBook.util'
 import { errorMessage } from '@/utils/errors'
 
 type Field = 'cep' | 'logradouro' | 'numero' | 'complemento' | 'bairro' | 'cidade' | 'uf'
@@ -41,7 +42,7 @@ function toForm(address: SavedAddress): FormState {
   }
 }
 
-function toPayload(form: FormState): SavedAddressPayload {
+function toPayload(form: FormState, principal?: boolean): SavedAddressPayload {
   return {
     cep: form.cep.replace(/\D/g, ''),
     logradouro: form.logradouro.trim(),
@@ -50,6 +51,7 @@ function toPayload(form: FormState): SavedAddressPayload {
     bairro: form.bairro.trim(),
     cidade: form.cidade.trim(),
     uf: form.uf.trim().toUpperCase(),
+    ...(principal !== undefined ? { principal } : {}),
   }
 }
 
@@ -60,9 +62,11 @@ export function AddressBook() {
   const [loadError, setLoadError] = useState<string | null>(null)
   const [editing, setEditing] = useState<'new' | string | null>(null)
   const [form, setForm] = useState<FormState>(emptyForm)
+  const [isPrincipal, setIsPrincipal] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
   const [cepStatus, setCepStatus] = useState<string | null>(null)
   const [isSaving, setIsSaving] = useState(false)
+  const [settingDefaultId, setSettingDefaultId] = useState<string | null>(null)
   const [confirmingDelete, setConfirmingDelete] = useState<string | null>(null)
   const [deletingId, setDeletingId] = useState<string | null>(null)
   const [feedback, setFeedback] = useState<string | null>(null)
@@ -94,9 +98,11 @@ export function AddressBook() {
     if (target === 'new') {
       setEditing('new')
       setForm(emptyForm)
+      setIsPrincipal(addresses.length === 0)
     } else {
       setEditing(target.id)
       setForm(toForm(target))
+      setIsPrincipal(target.principal)
     }
   }
 
@@ -149,26 +155,28 @@ export function AddressBook() {
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault()
     setFormError(null)
-    const required: Array<[Field, string]> = [
-      ['logradouro', 'o logradouro'],
-      ['numero', 'o número'],
-      ['bairro', 'o bairro'],
-      ['cidade', 'a cidade'],
-    ]
-    if (form.cep.replace(/\D/g, '').length !== 8) return setFormError('Informe um CEP válido com 8 dígitos.')
-    const missing = required.find(([field]) => !form[field].trim())
-    if (missing) return setFormError(`Informe ${missing[1]}.`)
-    if (!/^[A-Z]{2}$/.test(form.uf.trim().toUpperCase())) return setFormError('Informe a UF com 2 letras (ex.: PE).')
+    const validationError = validateAddressBookForm(form)
+    if (validationError) return setFormError(validationError)
 
     setIsSaving(true)
     try {
       if (editing === 'new') {
-        const created = await addressBookService.create(toPayload(form))
-        setAddresses((prev) => [...prev, created])
+        const created = await addressBookService.create(toPayload(form, isPrincipal))
+        setAddresses((prev) =>
+          created.principal ? applyDefaultAddressInList([...prev, created], created.id) : [...prev, created],
+        )
         setFeedback('Endereço adicionado.')
       } else if (editing) {
-        const updated = await addressBookService.update(editing, toPayload(form))
-        setAddresses((prev) => prev.map((item) => (item.id === updated.id ? updated : item)))
+        const updated = await addressBookService.update(editing, toPayload(form, isPrincipal))
+        const fresh = await addressBookService.list().catch(() => null)
+        if (fresh) {
+          setAddresses(fresh)
+        } else {
+          setAddresses((prev) => {
+            const replaced = prev.map((item) => (item.id === updated.id ? updated : item))
+            return updated.principal ? applyDefaultAddressInList(replaced, updated.id) : replaced
+          })
+        }
         setFeedback('Endereço atualizado.')
       }
       closeForm()
@@ -179,12 +187,27 @@ export function AddressBook() {
     }
   }
 
+  const handleSetDefault = async (id: string) => {
+    setSettingDefaultId(id)
+    setFeedback(null)
+    try {
+      await addressBookService.setDefault(id)
+      setAddresses((prev) => applyDefaultAddressInList(prev, id))
+      setFeedback('Endereço principal atualizado.')
+    } catch (reason) {
+      setFeedback(errorMessage(reason, 'Não foi possível definir o endereço principal.'))
+    } finally {
+      setSettingDefaultId(null)
+    }
+  }
+
   const handleDelete = async (id: string) => {
     setDeletingId(id)
     setFeedback(null)
     try {
       await addressBookService.remove(id)
-      setAddresses((prev) => prev.filter((item) => item.id !== id))
+      const fresh = await addressBookService.list().catch(() => null)
+      setAddresses((prev) => fresh ?? prev.filter((item) => item.id !== id))
       setFeedback('Endereço removido. Pedidos já feitos com ele não são alterados.')
     } catch (reason) {
       setFeedback(errorMessage(reason, 'Não foi possível remover o endereço.'))
@@ -249,12 +272,18 @@ export function AddressBook() {
       {status === 'ready' && addresses.length > 0 && (
         <ul className="grid gap-3 sm:grid-cols-2">
           {addresses.map((address) => (
-            <li key={address.id} className="flex flex-col gap-3 border border-border bg-surface p-4">
-              <div className="flex flex-col gap-0.5 text-sm">
-                <span className="font-medium text-ink">{formatAddressLine(address)}</span>
-                <span className="text-ink-soft">
-                  {address.cidade}/{address.uf} · CEP {formatCep(address.cep)}
-                </span>
+            <li
+              key={address.id}
+              className="flex flex-col gap-3 border border-border bg-surface p-4"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex flex-col gap-0.5 text-sm">
+                  <span className="font-medium text-ink">{formatAddressLine(address)}</span>
+                  <span className="text-ink-soft">
+                    {address.cidade}/{address.uf} · CEP {formatCep(address.cep)}
+                  </span>
+                </div>
+                {address.principal && <Badge tone="oliva">Principal</Badge>}
               </div>
               {confirmingDelete === address.id ? (
                 <div className="flex flex-wrap items-center gap-2">
@@ -274,6 +303,19 @@ export function AddressBook() {
                 </div>
               ) : (
                 <div className="flex flex-wrap gap-2">
+                  {!address.principal && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => void handleSetDefault(address.id)}
+                      disabled={settingDefaultId === address.id}
+                      aria-busy={settingDefaultId === address.id}
+                      aria-label={`Definir ${formatAddressLine(address)} como principal`}
+                    >
+                      <Star className="h-4 w-4" aria-hidden="true" />
+                      {settingDefaultId === address.id ? 'Definindo…' : 'Definir como principal'}
+                    </Button>
+                  )}
                   <Button
                     variant="ghost"
                     size="sm"
@@ -334,6 +376,15 @@ export function AddressBook() {
             <Input label="Cidade" autoComplete="address-level2" value={form.cidade} onChange={setField('cidade')} className="py-2.5" />
             <Input label="UF" autoComplete="address-level1" value={form.uf} onChange={setField('uf')} maxLength={2} className="py-2.5" />
           </div>
+          <label className="flex cursor-pointer items-center gap-2 text-sm text-ink">
+            <input
+              type="checkbox"
+              checked={isPrincipal}
+              onChange={(event) => setIsPrincipal(event.target.checked)}
+              className="h-4 w-4 accent-terracota"
+            />
+            <span>Definir como endereço principal de entrega</span>
+          </label>
           {formError && (
             <p role="alert" className="text-sm text-danger">
               {formError}

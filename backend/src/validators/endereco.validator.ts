@@ -64,6 +64,18 @@ const ufSchema = z.unknown().transform((val, ctx): string => {
   return uf;
 });
 
+const principalSchema = z
+  .unknown()
+  .optional()
+  .transform((val, ctx): boolean | undefined => {
+    if (val === undefined) return undefined;
+    if (typeof val !== 'boolean') {
+      ctx.addIssue({ code: 'custom', message: 'O campo principal deve ser verdadeiro ou falso.' });
+      return z.NEVER;
+    }
+    return val;
+  });
+
 export const enderecoCompradorBodySchema = z.object(
   {
     cep: cepSchema,
@@ -73,6 +85,7 @@ export const enderecoCompradorBodySchema = z.object(
     bairro: texto('O bairro é obrigatório.', 'O bairro', CAMPO_ENDERECO_MAX),
     cidade: texto('A cidade é obrigatória.', 'A cidade', CAMPO_ENDERECO_MAX),
     uf: ufSchema,
+    principal: principalSchema,
   },
   { error: 'O endereço deve ser enviado como um objeto JSON.' },
 );

@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace.js"
 
 /**
  * Model Endereco
- * Endereço de expedição (1:1 estrito com ateliê).
+ * Endereço de expedição (1:1 estrito com ateliê) ou endereço de entrega do comprador (HU-11).
  */
 export type EnderecoModel = runtime.Types.Result.DefaultSelection<Prisma.$EnderecoPayload>
 
@@ -33,6 +33,7 @@ export type EnderecoMinAggregateOutputType = {
   bairro: string | null
   cidade: string | null
   uf: string | null
+  isPadrao: boolean | null
   atelieId: string | null
   usuarioId: string | null
   criadoEm: Date | null
@@ -47,6 +48,7 @@ export type EnderecoMaxAggregateOutputType = {
   bairro: string | null
   cidade: string | null
   uf: string | null
+  isPadrao: boolean | null
   atelieId: string | null
   usuarioId: string | null
   criadoEm: Date | null
@@ -61,6 +63,7 @@ export type EnderecoCountAggregateOutputType = {
   bairro: number
   cidade: number
   uf: number
+  isPadrao: number
   atelieId: number
   usuarioId: number
   criadoEm: number
@@ -77,6 +80,7 @@ export type EnderecoMinAggregateInputType = {
   bairro?: true
   cidade?: true
   uf?: true
+  isPadrao?: true
   atelieId?: true
   usuarioId?: true
   criadoEm?: true
@@ -91,6 +95,7 @@ export type EnderecoMaxAggregateInputType = {
   bairro?: true
   cidade?: true
   uf?: true
+  isPadrao?: true
   atelieId?: true
   usuarioId?: true
   criadoEm?: true
@@ -105,6 +110,7 @@ export type EnderecoCountAggregateInputType = {
   bairro?: true
   cidade?: true
   uf?: true
+  isPadrao?: true
   atelieId?: true
   usuarioId?: true
   criadoEm?: true
@@ -192,6 +198,7 @@ export type EnderecoGroupByOutputType = {
   bairro: string
   cidade: string
   uf: string
+  isPadrao: boolean
   atelieId: string | null
   usuarioId: string | null
   criadoEm: Date
@@ -227,6 +234,7 @@ export type EnderecoWhereInput = {
   bairro?: Prisma.StringFilter<"Endereco"> | string
   cidade?: Prisma.StringFilter<"Endereco"> | string
   uf?: Prisma.StringFilter<"Endereco"> | string
+  isPadrao?: Prisma.BoolFilter<"Endereco"> | boolean
   atelieId?: Prisma.UuidNullableFilter<"Endereco"> | string | null
   usuarioId?: Prisma.UuidNullableFilter<"Endereco"> | string | null
   criadoEm?: Prisma.DateTimeFilter<"Endereco"> | Date | string
@@ -244,6 +252,7 @@ export type EnderecoOrderByWithRelationInput = {
   bairro?: Prisma.SortOrder
   cidade?: Prisma.SortOrder
   uf?: Prisma.SortOrder
+  isPadrao?: Prisma.SortOrder
   atelieId?: Prisma.SortOrderInput | Prisma.SortOrder
   usuarioId?: Prisma.SortOrderInput | Prisma.SortOrder
   criadoEm?: Prisma.SortOrder
@@ -265,6 +274,7 @@ export type EnderecoWhereUniqueInput = Prisma.AtLeast<{
   bairro?: Prisma.StringFilter<"Endereco"> | string
   cidade?: Prisma.StringFilter<"Endereco"> | string
   uf?: Prisma.StringFilter<"Endereco"> | string
+  isPadrao?: Prisma.BoolFilter<"Endereco"> | boolean
   usuarioId?: Prisma.UuidNullableFilter<"Endereco"> | string | null
   criadoEm?: Prisma.DateTimeFilter<"Endereco"> | Date | string
   atelie?: Prisma.XOR<Prisma.AtelieNullableScalarRelationFilter, Prisma.AtelieWhereInput> | null
@@ -281,6 +291,7 @@ export type EnderecoOrderByWithAggregationInput = {
   bairro?: Prisma.SortOrder
   cidade?: Prisma.SortOrder
   uf?: Prisma.SortOrder
+  isPadrao?: Prisma.SortOrder
   atelieId?: Prisma.SortOrderInput | Prisma.SortOrder
   usuarioId?: Prisma.SortOrderInput | Prisma.SortOrder
   criadoEm?: Prisma.SortOrder
@@ -301,6 +312,7 @@ export type EnderecoScalarWhereWithAggregatesInput = {
   bairro?: Prisma.StringWithAggregatesFilter<"Endereco"> | string
   cidade?: Prisma.StringWithAggregatesFilter<"Endereco"> | string
   uf?: Prisma.StringWithAggregatesFilter<"Endereco"> | string
+  isPadrao?: Prisma.BoolWithAggregatesFilter<"Endereco"> | boolean
   atelieId?: Prisma.UuidNullableWithAggregatesFilter<"Endereco"> | string | null
   usuarioId?: Prisma.UuidNullableWithAggregatesFilter<"Endereco"> | string | null
   criadoEm?: Prisma.DateTimeWithAggregatesFilter<"Endereco"> | Date | string
@@ -315,6 +327,7 @@ export type EnderecoCreateInput = {
   bairro: string
   cidade: string
   uf: string
+  isPadrao?: boolean
   criadoEm?: Date | string
   atelie?: Prisma.AtelieCreateNestedOneWithoutEnderecoInput
   usuario?: Prisma.UsuarioCreateNestedOneWithoutEnderecosInput
@@ -330,6 +343,7 @@ export type EnderecoUncheckedCreateInput = {
   bairro: string
   cidade: string
   uf: string
+  isPadrao?: boolean
   atelieId?: string | null
   usuarioId?: string | null
   criadoEm?: Date | string
@@ -345,6 +359,7 @@ export type EnderecoUpdateInput = {
   bairro?: Prisma.StringFieldUpdateOperationsInput | string
   cidade?: Prisma.StringFieldUpdateOperationsInput | string
   uf?: Prisma.StringFieldUpdateOperationsInput | string
+  isPadrao?: Prisma.BoolFieldUpdateOperationsInput | boolean
   criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   atelie?: Prisma.AtelieUpdateOneWithoutEnderecoNestedInput
   usuario?: Prisma.UsuarioUpdateOneWithoutEnderecosNestedInput
@@ -360,6 +375,7 @@ export type EnderecoUncheckedUpdateInput = {
   bairro?: Prisma.StringFieldUpdateOperationsInput | string
   cidade?: Prisma.StringFieldUpdateOperationsInput | string
   uf?: Prisma.StringFieldUpdateOperationsInput | string
+  isPadrao?: Prisma.BoolFieldUpdateOperationsInput | boolean
   atelieId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   usuarioId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -375,6 +391,7 @@ export type EnderecoCreateManyInput = {
   bairro: string
   cidade: string
   uf: string
+  isPadrao?: boolean
   atelieId?: string | null
   usuarioId?: string | null
   criadoEm?: Date | string
@@ -389,6 +406,7 @@ export type EnderecoUpdateManyMutationInput = {
   bairro?: Prisma.StringFieldUpdateOperationsInput | string
   cidade?: Prisma.StringFieldUpdateOperationsInput | string
   uf?: Prisma.StringFieldUpdateOperationsInput | string
+  isPadrao?: Prisma.BoolFieldUpdateOperationsInput | boolean
   criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -401,6 +419,7 @@ export type EnderecoUncheckedUpdateManyInput = {
   bairro?: Prisma.StringFieldUpdateOperationsInput | string
   cidade?: Prisma.StringFieldUpdateOperationsInput | string
   uf?: Prisma.StringFieldUpdateOperationsInput | string
+  isPadrao?: Prisma.BoolFieldUpdateOperationsInput | boolean
   atelieId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   usuarioId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -430,6 +449,7 @@ export type EnderecoCountOrderByAggregateInput = {
   bairro?: Prisma.SortOrder
   cidade?: Prisma.SortOrder
   uf?: Prisma.SortOrder
+  isPadrao?: Prisma.SortOrder
   atelieId?: Prisma.SortOrder
   usuarioId?: Prisma.SortOrder
   criadoEm?: Prisma.SortOrder
@@ -444,6 +464,7 @@ export type EnderecoMaxOrderByAggregateInput = {
   bairro?: Prisma.SortOrder
   cidade?: Prisma.SortOrder
   uf?: Prisma.SortOrder
+  isPadrao?: Prisma.SortOrder
   atelieId?: Prisma.SortOrder
   usuarioId?: Prisma.SortOrder
   criadoEm?: Prisma.SortOrder
@@ -458,6 +479,7 @@ export type EnderecoMinOrderByAggregateInput = {
   bairro?: Prisma.SortOrder
   cidade?: Prisma.SortOrder
   uf?: Prisma.SortOrder
+  isPadrao?: Prisma.SortOrder
   atelieId?: Prisma.SortOrder
   usuarioId?: Prisma.SortOrder
   criadoEm?: Prisma.SortOrder
@@ -537,6 +559,10 @@ export type EnderecoUncheckedUpdateOneWithoutAtelieNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.EnderecoUpdateToOneWithWhereWithoutAtelieInput, Prisma.EnderecoUpdateWithoutAtelieInput>, Prisma.EnderecoUncheckedUpdateWithoutAtelieInput>
 }
 
+export type BoolFieldUpdateOperationsInput = {
+  set?: boolean
+}
+
 export type EnderecoCreateNestedOneWithoutPedidosInput = {
   create?: Prisma.XOR<Prisma.EnderecoCreateWithoutPedidosInput, Prisma.EnderecoUncheckedCreateWithoutPedidosInput>
   connectOrCreate?: Prisma.EnderecoCreateOrConnectWithoutPedidosInput
@@ -562,6 +588,7 @@ export type EnderecoCreateWithoutUsuarioInput = {
   bairro: string
   cidade: string
   uf: string
+  isPadrao?: boolean
   criadoEm?: Date | string
   atelie?: Prisma.AtelieCreateNestedOneWithoutEnderecoInput
   pedidos?: Prisma.PedidoCreateNestedManyWithoutEnderecoEntregaInput
@@ -576,6 +603,7 @@ export type EnderecoUncheckedCreateWithoutUsuarioInput = {
   bairro: string
   cidade: string
   uf: string
+  isPadrao?: boolean
   atelieId?: string | null
   criadoEm?: Date | string
   pedidos?: Prisma.PedidoUncheckedCreateNestedManyWithoutEnderecoEntregaInput
@@ -619,6 +647,7 @@ export type EnderecoScalarWhereInput = {
   bairro?: Prisma.StringFilter<"Endereco"> | string
   cidade?: Prisma.StringFilter<"Endereco"> | string
   uf?: Prisma.StringFilter<"Endereco"> | string
+  isPadrao?: Prisma.BoolFilter<"Endereco"> | boolean
   atelieId?: Prisma.UuidNullableFilter<"Endereco"> | string | null
   usuarioId?: Prisma.UuidNullableFilter<"Endereco"> | string | null
   criadoEm?: Prisma.DateTimeFilter<"Endereco"> | Date | string
@@ -633,6 +662,7 @@ export type EnderecoCreateWithoutAtelieInput = {
   bairro: string
   cidade: string
   uf: string
+  isPadrao?: boolean
   criadoEm?: Date | string
   usuario?: Prisma.UsuarioCreateNestedOneWithoutEnderecosInput
   pedidos?: Prisma.PedidoCreateNestedManyWithoutEnderecoEntregaInput
@@ -647,6 +677,7 @@ export type EnderecoUncheckedCreateWithoutAtelieInput = {
   bairro: string
   cidade: string
   uf: string
+  isPadrao?: boolean
   usuarioId?: string | null
   criadoEm?: Date | string
   pedidos?: Prisma.PedidoUncheckedCreateNestedManyWithoutEnderecoEntregaInput
@@ -677,6 +708,7 @@ export type EnderecoUpdateWithoutAtelieInput = {
   bairro?: Prisma.StringFieldUpdateOperationsInput | string
   cidade?: Prisma.StringFieldUpdateOperationsInput | string
   uf?: Prisma.StringFieldUpdateOperationsInput | string
+  isPadrao?: Prisma.BoolFieldUpdateOperationsInput | boolean
   criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   usuario?: Prisma.UsuarioUpdateOneWithoutEnderecosNestedInput
   pedidos?: Prisma.PedidoUpdateManyWithoutEnderecoEntregaNestedInput
@@ -691,6 +723,7 @@ export type EnderecoUncheckedUpdateWithoutAtelieInput = {
   bairro?: Prisma.StringFieldUpdateOperationsInput | string
   cidade?: Prisma.StringFieldUpdateOperationsInput | string
   uf?: Prisma.StringFieldUpdateOperationsInput | string
+  isPadrao?: Prisma.BoolFieldUpdateOperationsInput | boolean
   usuarioId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pedidos?: Prisma.PedidoUncheckedUpdateManyWithoutEnderecoEntregaNestedInput
@@ -705,6 +738,7 @@ export type EnderecoCreateWithoutPedidosInput = {
   bairro: string
   cidade: string
   uf: string
+  isPadrao?: boolean
   criadoEm?: Date | string
   atelie?: Prisma.AtelieCreateNestedOneWithoutEnderecoInput
   usuario?: Prisma.UsuarioCreateNestedOneWithoutEnderecosInput
@@ -719,6 +753,7 @@ export type EnderecoUncheckedCreateWithoutPedidosInput = {
   bairro: string
   cidade: string
   uf: string
+  isPadrao?: boolean
   atelieId?: string | null
   usuarioId?: string | null
   criadoEm?: Date | string
@@ -749,6 +784,7 @@ export type EnderecoUpdateWithoutPedidosInput = {
   bairro?: Prisma.StringFieldUpdateOperationsInput | string
   cidade?: Prisma.StringFieldUpdateOperationsInput | string
   uf?: Prisma.StringFieldUpdateOperationsInput | string
+  isPadrao?: Prisma.BoolFieldUpdateOperationsInput | boolean
   criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   atelie?: Prisma.AtelieUpdateOneWithoutEnderecoNestedInput
   usuario?: Prisma.UsuarioUpdateOneWithoutEnderecosNestedInput
@@ -763,6 +799,7 @@ export type EnderecoUncheckedUpdateWithoutPedidosInput = {
   bairro?: Prisma.StringFieldUpdateOperationsInput | string
   cidade?: Prisma.StringFieldUpdateOperationsInput | string
   uf?: Prisma.StringFieldUpdateOperationsInput | string
+  isPadrao?: Prisma.BoolFieldUpdateOperationsInput | boolean
   atelieId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   usuarioId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -777,6 +814,7 @@ export type EnderecoCreateManyUsuarioInput = {
   bairro: string
   cidade: string
   uf: string
+  isPadrao?: boolean
   atelieId?: string | null
   criadoEm?: Date | string
 }
@@ -790,6 +828,7 @@ export type EnderecoUpdateWithoutUsuarioInput = {
   bairro?: Prisma.StringFieldUpdateOperationsInput | string
   cidade?: Prisma.StringFieldUpdateOperationsInput | string
   uf?: Prisma.StringFieldUpdateOperationsInput | string
+  isPadrao?: Prisma.BoolFieldUpdateOperationsInput | boolean
   criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   atelie?: Prisma.AtelieUpdateOneWithoutEnderecoNestedInput
   pedidos?: Prisma.PedidoUpdateManyWithoutEnderecoEntregaNestedInput
@@ -804,6 +843,7 @@ export type EnderecoUncheckedUpdateWithoutUsuarioInput = {
   bairro?: Prisma.StringFieldUpdateOperationsInput | string
   cidade?: Prisma.StringFieldUpdateOperationsInput | string
   uf?: Prisma.StringFieldUpdateOperationsInput | string
+  isPadrao?: Prisma.BoolFieldUpdateOperationsInput | boolean
   atelieId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pedidos?: Prisma.PedidoUncheckedUpdateManyWithoutEnderecoEntregaNestedInput
@@ -818,6 +858,7 @@ export type EnderecoUncheckedUpdateManyWithoutUsuarioInput = {
   bairro?: Prisma.StringFieldUpdateOperationsInput | string
   cidade?: Prisma.StringFieldUpdateOperationsInput | string
   uf?: Prisma.StringFieldUpdateOperationsInput | string
+  isPadrao?: Prisma.BoolFieldUpdateOperationsInput | boolean
   atelieId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   criadoEm?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -862,6 +903,7 @@ export type EnderecoSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   bairro?: boolean
   cidade?: boolean
   uf?: boolean
+  isPadrao?: boolean
   atelieId?: boolean
   usuarioId?: boolean
   criadoEm?: boolean
@@ -880,6 +922,7 @@ export type EnderecoSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   bairro?: boolean
   cidade?: boolean
   uf?: boolean
+  isPadrao?: boolean
   atelieId?: boolean
   usuarioId?: boolean
   criadoEm?: boolean
@@ -896,6 +939,7 @@ export type EnderecoSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   bairro?: boolean
   cidade?: boolean
   uf?: boolean
+  isPadrao?: boolean
   atelieId?: boolean
   usuarioId?: boolean
   criadoEm?: boolean
@@ -912,12 +956,13 @@ export type EnderecoSelectScalar = {
   bairro?: boolean
   cidade?: boolean
   uf?: boolean
+  isPadrao?: boolean
   atelieId?: boolean
   usuarioId?: boolean
   criadoEm?: boolean
 }
 
-export type EnderecoOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "cep" | "logradouro" | "numero" | "complemento" | "bairro" | "cidade" | "uf" | "atelieId" | "usuarioId" | "criadoEm", ExtArgs["result"]["endereco"]>
+export type EnderecoOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "cep" | "logradouro" | "numero" | "complemento" | "bairro" | "cidade" | "uf" | "isPadrao" | "atelieId" | "usuarioId" | "criadoEm", ExtArgs["result"]["endereco"]>
 export type EnderecoInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   atelie?: boolean | Prisma.Endereco$atelieArgs<ExtArgs>
   usuario?: boolean | Prisma.Endereco$usuarioArgs<ExtArgs>
@@ -949,6 +994,7 @@ export type $EnderecoPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     bairro: string
     cidade: string
     uf: string
+    isPadrao: boolean
     atelieId: string | null
     usuarioId: string | null
     criadoEm: Date
@@ -1386,6 +1432,7 @@ export interface EnderecoFieldRefs {
   readonly bairro: Prisma.FieldRef<"Endereco", 'String'>
   readonly cidade: Prisma.FieldRef<"Endereco", 'String'>
   readonly uf: Prisma.FieldRef<"Endereco", 'String'>
+  readonly isPadrao: Prisma.FieldRef<"Endereco", 'Boolean'>
   readonly atelieId: Prisma.FieldRef<"Endereco", 'String'>
   readonly usuarioId: Prisma.FieldRef<"Endereco", 'String'>
   readonly criadoEm: Prisma.FieldRef<"Endereco", 'DateTime'>

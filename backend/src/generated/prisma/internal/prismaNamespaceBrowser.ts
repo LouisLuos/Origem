@@ -157,6 +157,7 @@ export const EnderecoScalarFieldEnum = {
   bairro: 'bairro',
   cidade: 'cidade',
   uf: 'uf',
+  isPadrao: 'isPadrao',
   atelieId: 'atelieId',
   usuarioId: 'usuarioId',
   criadoEm: 'criadoEm'

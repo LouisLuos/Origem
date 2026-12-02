@@ -18,12 +18,14 @@ function naoEncontrado(): AppError {
 
 export interface EnderecoCompradorService {
   listar(usuarioId: string): Promise<EnderecoComprador[]>;
+  obterPorId(usuarioId: string, enderecoId: string): Promise<EnderecoComprador>;
   criar(usuarioId: string, dados: DadosEnderecoComprador): Promise<EnderecoComprador>;
   atualizar(
     usuarioId: string,
     enderecoId: string,
     dados: DadosEnderecoComprador,
   ): Promise<EnderecoComprador>;
+  definirPrincipal(usuarioId: string, enderecoId: string): Promise<EnderecoComprador>;
   remover(usuarioId: string, enderecoId: string): Promise<void>;
 }
 
@@ -33,6 +35,12 @@ export function createEnderecoCompradorService(
   return {
     listar(usuarioId) {
       return repository.listarPorUsuario(usuarioId);
+    },
+
+    async obterPorId(usuarioId, enderecoId) {
+      const encontrado = await repository.buscarPorId(usuarioId, enderecoId);
+      if (!encontrado) throw naoEncontrado();
+      return encontrado;
     },
 
     async criar(usuarioId, dados) {
@@ -49,6 +57,12 @@ export function createEnderecoCompradorService(
 
     async atualizar(usuarioId, enderecoId, dados) {
       const atualizado = await repository.atualizar(usuarioId, enderecoId, dados);
+      if (!atualizado) throw naoEncontrado();
+      return atualizado;
+    },
+
+    async definirPrincipal(usuarioId, enderecoId) {
+      const atualizado = await repository.definirPrincipal(usuarioId, enderecoId);
       if (!atualizado) throw naoEncontrado();
       return atualizado;
     },

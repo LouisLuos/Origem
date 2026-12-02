@@ -6,10 +6,13 @@ export interface DadosEnderecoComprador {
   readonly bairro: string;
   readonly cidade: string;
   readonly uf: string;
+  /** Quando `true`, define este endereço como principal do comprador. */
+  readonly principal?: boolean;
 }
 
-export interface EnderecoComprador extends DadosEnderecoComprador {
+export interface EnderecoComprador extends Omit<DadosEnderecoComprador, 'principal'> {
   readonly id: string;
+  readonly principal: boolean;
   readonly criadoEm: string;
 }
 
@@ -19,6 +22,7 @@ export type ResultadoCriacaoEndereco =
 
 export interface EnderecoCompradorRepository {
   listarPorUsuario(usuarioId: string): Promise<EnderecoComprador[]>;
+  buscarPorId(usuarioId: string, enderecoId: string): Promise<EnderecoComprador | null>;
   /** Conta e cria na mesma transação, com o usuário travado, para que cadastros simultâneos não ultrapassem o limite. */
   criarRespeitandoLimite(
     usuarioId: string,
@@ -30,5 +34,6 @@ export interface EnderecoCompradorRepository {
     enderecoId: string,
     dados: DadosEnderecoComprador,
   ): Promise<EnderecoComprador | null>;
+  definirPrincipal(usuarioId: string, enderecoId: string): Promise<EnderecoComprador | null>;
   remover(usuarioId: string, enderecoId: string): Promise<boolean>;
 }

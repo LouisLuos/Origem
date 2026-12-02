@@ -48,6 +48,7 @@ export interface CheckoutShippingQuote {
   readonly reservaGrupoId: string
   readonly expiraEm: string
   readonly cepDestino: string
+  readonly enderecoEntregaId?: string
   readonly valorTotalPecas: number
   readonly valorTotalFrete: number
   readonly valorTotalPedido: number
@@ -136,6 +137,7 @@ export interface TokenizedCardInput {
 export interface CreateCheckoutInput {
   readonly reservaGrupoId: string
   readonly metodoPagamento: PaymentMethod
+  readonly enderecoEntregaId?: string
   readonly enderecoEntrega: OrderCustomer
   readonly cartao?: TokenizedCardInput
 }
@@ -164,12 +166,20 @@ export interface SandboxWebhookResponse {
 
 /** Serviço real de pedidos, cotações multi-origem e captura de pagamentos (HU-10). */
 export const orderService = {
-  async quoteShipping(reservaGrupoId: string, cepDestino: string): Promise<CheckoutShippingQuote> {
+  async quoteShipping(
+    reservaGrupoId: string,
+    cepDestino: string,
+    enderecoEntregaId?: string,
+  ): Promise<CheckoutShippingQuote> {
     return apiRequest<CheckoutShippingQuote>(
       '/pedidos/cotar-frete',
       {
         method: 'POST',
-        body: JSON.stringify({ reservaGrupoId, cepDestino }),
+        body: JSON.stringify({
+          reservaGrupoId,
+          cepDestino,
+          ...(enderecoEntregaId ? { enderecoEntregaId } : {}),
+        }),
       },
       'Não foi possível calcular o frete multi-origem.',
     )

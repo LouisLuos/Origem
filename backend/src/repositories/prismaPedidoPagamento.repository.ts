@@ -605,12 +605,23 @@ export function createPrismaPedidoPagamentoRepository(
           }
 
           if (input.enderecoEntregaId) {
-            const end = await tx.endereco.findUnique({
-              where: { id: input.enderecoEntregaId },
+            const end = await tx.endereco.findFirst({
+              where: { id: input.enderecoEntregaId, atelieId: null },
               select: { id: true, usuarioId: true },
             });
-            if (!end || end.usuarioId !== input.usuarioId) {
-              throw new AppError('Endereço de entrega informado não pertence ao usuário autenticado.', 403);
+            if (!end) {
+              throw new AppError(
+                'Endereço de entrega informado não foi encontrado.',
+                404,
+                'ENDERECO_NAO_ENCONTRADO',
+              );
+            }
+            if (end.usuarioId !== input.usuarioId) {
+              throw new AppError(
+                'Endereço de entrega informado não pertence ao usuário autenticado.',
+                403,
+                'ENDERECO_SEM_PERMISSAO',
+              );
             }
           }
 

@@ -16,6 +16,7 @@ import type {
   ItemFreteOrigemInput,
   ProvedorCotacaoFrete,
 } from '../repositories/contracts/frete.contracts.js';
+import type { EnderecoCompradorRepository } from '../repositories/contracts/hu11.contracts.js';
 import type { NotificacaoOutboxRelay } from '../repositories/contracts/notificacaoOutbox.contracts.js';
 import type {
   CheckoutResultado,
@@ -23,6 +24,7 @@ import type {
   PedidoDetalhado,
   ProcessamentoWebhookResultado,
 } from '../repositories/contracts/pedidosPagamentos.contracts.js';
+import { prismaEnderecoCompradorRepository } from '../repositories/prismaEnderecoComprador.repository.js';
 import { prismaNotificacaoLogRepository } from '../repositories/prismaNotificacaoLog.repository.js';
 import { prismaNotificacaoOutboxRepository } from '../repositories/prismaNotificacaoOutbox.repository.js';
 import {
@@ -51,6 +53,7 @@ export interface CotacaoFreteCheckoutResultado {
   readonly reservaGrupoId: string;
   readonly expiraEm: string;
   readonly cepDestino: string;
+  readonly enderecoEntregaId?: string;
   readonly valorTotalPecas: number;
   readonly valorTotalFrete: number;
   readonly valorTotalPedido: number;
@@ -68,6 +71,7 @@ export interface ProcessarWebhookInput {
 
 export interface CheckoutPagamentoServiceDeps {
   readonly repository?: PrismaPedidoPagamentoRepository;
+  readonly enderecoRepository?: Pick<EnderecoCompradorRepository, 'buscarPorId'>;
   readonly freteProvider?: ProvedorCotacaoFrete;
   readonly paymentGateway?: PaymentGatewayPort;
   readonly gatewaysPorNome?: ReadonlyMap<string, PaymentGatewayPort>;
@@ -156,6 +160,7 @@ async function dispararOutboxSobDemanda(outboxRelay?: NotificacaoOutboxRelay): P
 
 export function createCheckoutPagamentoService(deps?: CheckoutPagamentoServiceDeps) {
   const repository = deps?.repository ?? prismaPedidoPagamentoRepository;
+  const enderecoRepository = deps?.enderecoRepository ?? prismaEnderecoCompradorRepository;
   const freteProvider = deps?.freteProvider ?? createFreteProviderFromEnv();
   const paymentGateway = deps?.paymentGateway ?? createPaymentGatewayFromEnv();
   const freteService = createFreteService(freteProvider);
@@ -196,6 +201,31 @@ export function createCheckoutPagamentoService(deps?: CheckoutPagamentoServiceDe
       entrada: CotacaoFreteCheckoutInput,
     ): Promise<CotacaoFreteCheckoutResultado> {
       const agora = new Date();
+      let cepDestinoResolvido = entrada.cepDestino;
+
+      if (entrada.enderecoEntregaId) {
+        const enderecoSalvo = await enderecoRepository.buscarPorId(
+          usuarioId,
+          entrada.enderecoEntregaId,
+        );
+        if (!enderecoSalvo) {
+          throw new AppError(
+            'Endereço de entrega não encontrado ou não pertence ao usuário autenticado.',
+            404,
+            'ENDERECO_NAO_ENCONTRADO',
+          );
+        }
+        cepDestinoResolvido = enderecoSalvo.cep;
+      }
+
+      if (!cepDestinoResolvido) {
+        throw new AppError(
+          'Informe cepDestino ou enderecoEntregaId para calcular o frete.',
+          422,
+          'ENDERECO_DADOS_INVALIDOS',
+        );
+      }
+
       const grupo = await repository.carregarGrupoReservaAtiva(
         entrada.reservaGrupoId,
         usuarioId,
@@ -203,13 +233,14 @@ export function createCheckoutPagamentoService(deps?: CheckoutPagamentoServiceDe
       );
 
       const { itensFrete, valorTotalPecasCentavos } = mapearItensFreteESnapshot(grupo);
-      const frete = await freteService.cotarMultiOrigem(itensFrete, entrada.cepDestino);
+      const frete = await freteService.cotarMultiOrigem(itensFrete, cepDestinoResolvido);
       const valorTotalPedidoCentavos = valorTotalPecasCentavos + frete.valorTotalFreteCentavos;
 
       return {
         reservaGrupoId: grupo.grupoId,
         expiraEm: grupo.expiraEm.toISOString(),
         cepDestino: frete.cepDestino,
+        ...(entrada.enderecoEntregaId ? { enderecoEntregaId: entrada.enderecoEntregaId } : {}),
         valorTotalPecas: centavosParaNumero(valorTotalPecasCentavos),
         valorTotalFrete: frete.valorTotalFrete,
         valorTotalPedido: centavosParaNumero(valorTotalPedidoCentavos),
@@ -243,7 +274,35 @@ export function createCheckoutPagamentoService(deps?: CheckoutPagamentoServiceDe
         };
       }
 
-      // 2. Carrega e valida reserva ativa diretamente no PostgreSQL (preços + cubagem + origens reais)
+      // 2. Valida e resolve o endereço salvo do comprador (HU-11), quando selecionado por ID
+      let enderecoEntregaEfetivo = entrada.enderecoEntrega;
+      if (entrada.enderecoEntregaId) {
+        const enderecoSalvo = await enderecoRepository.buscarPorId(
+          usuarioId,
+          entrada.enderecoEntregaId,
+        );
+        if (!enderecoSalvo) {
+          throw new AppError(
+            'Endereço de entrega não encontrado ou não pertence ao usuário autenticado.',
+            404,
+            'ENDERECO_NAO_ENCONTRADO',
+          );
+        }
+        enderecoEntregaEfetivo = {
+          nomeDestinatario: entrada.enderecoEntrega.nomeDestinatario,
+          email: entrada.enderecoEntrega.email,
+          telefone: entrada.enderecoEntrega.telefone,
+          cep: enderecoSalvo.cep,
+          logradouro: enderecoSalvo.logradouro,
+          numero: enderecoSalvo.numero,
+          complemento: enderecoSalvo.complemento,
+          bairro: enderecoSalvo.bairro,
+          cidade: enderecoSalvo.cidade,
+          uf: enderecoSalvo.uf,
+        };
+      }
+
+      // 3. Carrega e valida reserva ativa diretamente no PostgreSQL (preços + cubagem + origens reais)
       const grupo = await repository.carregarGrupoReservaAtiva(
         entrada.reservaGrupoId,
         usuarioId,
@@ -253,12 +312,12 @@ export function createCheckoutPagamentoService(deps?: CheckoutPagamentoServiceDe
       const { itensFrete, itensSnapshot, valorTotalPecasCentavos } =
         mapearItensFreteESnapshot(grupo);
 
-      // 3. Cotação multi-origem real (ADR-001). Nunca inventa tarifa; falha com 503 se não configurado.
-      const frete = await freteService.cotarMultiOrigem(itensFrete, entrada.enderecoEntrega.cep);
+      // 4. Cotação multi-origem (ADR-001). Nunca inventa tarifa; falha com 503 se não configurado.
+      const frete = await freteService.cotarMultiOrigem(itensFrete, enderecoEntregaEfetivo.cep);
       const valorTotalFreteCentavos = frete.valorTotalFreteCentavos;
       const valorTotalPedidoCentavos = valorTotalPecasCentavos + valorTotalFreteCentavos;
 
-      // 4. Verifica gateway configurado antes de abrir pedido
+      // 5. Verifica gateway configurado antes de abrir pedido
       if (!paymentGateway.configurado) {
         throw new AppError(
           'Gateway de pagamento não configurado neste ambiente. Configure PAYMENT_GATEWAY e as credenciais oficiais antes de realizar pagamentos.',
@@ -285,7 +344,7 @@ export function createCheckoutPagamentoService(deps?: CheckoutPagamentoServiceDe
         }
       }
 
-      // 5. Persiste pedido + tentativa de pagamento ANTES da chamada externa para prevenir cobrança órfã
+      // 6. Persiste pedido + tentativa de pagamento ANTES da chamada externa para prevenir cobrança órfã
       const inicio = await repository.iniciarPedidoEPagamentoAntesGateway({
         usuarioId,
         reservaGrupoId: entrada.reservaGrupoId,
@@ -295,7 +354,7 @@ export function createCheckoutPagamentoService(deps?: CheckoutPagamentoServiceDe
         gateway: paymentGateway.nome,
         ambiente: paymentGateway.ambiente,
         enderecoEntregaId: entrada.enderecoEntregaId,
-        enderecoEntrega: entrada.enderecoEntrega,
+        enderecoEntrega: enderecoEntregaEfetivo,
         parcelas: entrada.cartao?.parcelas ?? 1,
         bandeiraCartao: entrada.cartao?.bandeira,
         ultimosDigitosCartao: entrada.cartao?.ultimosDigitos,
@@ -341,13 +400,13 @@ export function createCheckoutPagamentoService(deps?: CheckoutPagamentoServiceDe
           telefone: entrada.enderecoEntrega.telefone || grupo.comprador.telefoneWhatsapp,
         },
         enderecoEntrega: {
-          cep: entrada.enderecoEntrega.cep,
-          logradouro: entrada.enderecoEntrega.logradouro,
-          numero: entrada.enderecoEntrega.numero,
-          complemento: entrada.enderecoEntrega.complemento,
-          bairro: entrada.enderecoEntrega.bairro,
-          cidade: entrada.enderecoEntrega.cidade,
-          uf: entrada.enderecoEntrega.uf,
+          cep: enderecoEntregaEfetivo.cep,
+          logradouro: enderecoEntregaEfetivo.logradouro,
+          numero: enderecoEntregaEfetivo.numero,
+          complemento: enderecoEntregaEfetivo.complemento,
+          bairro: enderecoEntregaEfetivo.bairro,
+          cidade: enderecoEntregaEfetivo.cidade,
+          uf: enderecoEntregaEfetivo.uf,
         },
         itens: grupo.itens.map((item) => ({
           pecaId: item.pecaId,

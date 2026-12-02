@@ -31,8 +31,19 @@ import type {
 } from '@/context/OrderContext'
 import { Badge, Button, ButtonLink, Container, Input, cn, currency } from '@/design-system'
 import { addressService } from '@/services/addressService'
-import { addressBookService, formatAddressLine, formatCep, type SavedAddress } from '@/services/addressBookService'
+import {
+  ADDRESS_BOOK_LIMIT,
+  addressBookService,
+  formatAddressLine,
+  formatCep,
+  type SavedAddress,
+} from '@/services/addressBookService'
 import { orderService, type SandboxWebhookEvent } from '@/services/orderService'
+import {
+  buildCheckoutQuoteKey,
+  isValidBrazilUf,
+  pickInitialCheckoutAddress,
+} from '@/utils/addressBook.util'
 import {
   classifyPendingCheckoutOrders,
   computeRemainingSeconds,
@@ -173,8 +184,8 @@ function validate(customer: CustomerFormState): Errors {
   if (!errors.zip && onlyDigits(customer.zip).length !== 8) {
     errors.zip = 'CEP deve ter 8 dígitos'
   }
-  if (!errors.state && !/^[A-Za-z]{2}$/.test(customer.state.trim())) {
-    errors.state = 'Use a sigla (ex.: PE)'
+  if (!errors.state && !isValidBrazilUf(customer.state)) {
+    errors.state = 'Use uma UF válida (ex.: PE)'
   }
   return errors
 }
@@ -259,10 +270,16 @@ export function Checkout() {
 
   const [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>([])
   const [selectedAddressId, setSelectedAddressId] = useState<string>(NEW_ADDRESS)
+  const [saveNewAddress, setSaveNewAddress] = useState(false)
   const savedZipRef = useRef<string | null>(null)
 
   const applySavedAddress = (address: SavedAddress) => {
     savedZipRef.current = address.cep
+    checkoutIdempotencyRef.current = null
+    lastQuotedKeyRef.current = null
+    setPaymentError(null)
+    setShippingQuote(null)
+    setSaveNewAddress(false)
     setSelectedAddressId(address.id)
     setCustomer((prev) => ({ ...prev, ...savedAddressFields(address) }))
     setErrors((prev) => ({ ...prev, ...clearedAddressErrors }))
@@ -270,6 +287,10 @@ export function Checkout() {
 
   const chooseNewAddress = () => {
     savedZipRef.current = null
+    checkoutIdempotencyRef.current = null
+    lastQuotedKeyRef.current = null
+    setPaymentError(null)
+    setShippingQuote(null)
     setSelectedAddressId(NEW_ADDRESS)
     setCustomer((prev) => ({ ...prev, ...emptyAddressFields }))
   }
@@ -283,11 +304,11 @@ export function Checkout() {
       .then((addresses) => {
         if (!active) return
         setSavedAddresses(addresses)
-        const first = addresses[0]
-        if (!first) return
-        savedZipRef.current = first.cep
-        setSelectedAddressId(first.id)
-        setCustomer((prev) => ({ ...prev, ...savedAddressFields(first) }))
+        const initial = pickInitialCheckoutAddress(addresses)
+        if (!initial) return
+        savedZipRef.current = initial.cep
+        setSelectedAddressId(initial.id)
+        setCustomer((prev) => ({ ...prev, ...savedAddressFields(initial) }))
       })
       .catch(() => {
         // Sem livro de endereços, o checkout segue com o formulário manual.
@@ -403,18 +424,21 @@ export function Checkout() {
       return () => window.clearTimeout(resetId)
     }
 
-    const quoteKey = `${activeReservationId}:${zipDigits}`
+    const selectedSavedAddressId =
+      selectedAddressId !== NEW_ADDRESS ? selectedAddressId : undefined
+    const quoteKey = buildCheckoutQuoteKey(activeReservationId, selectedAddressId, zipDigits)
     if (lastQuotedKeyRef.current === quoteKey) return
     lastQuotedKeyRef.current = quoteKey
 
     let cancelled = false
     const startId = window.setTimeout(() => {
+      setShippingQuote(null)
       setShippingStatus('loading')
       setShippingError(null)
     }, 0)
 
     orderService
-      .quoteShipping(activeReservationId, zipDigits)
+      .quoteShipping(activeReservationId, zipDigits, selectedSavedAddressId)
       .then((quote) => {
         if (!cancelled) {
           setShippingQuote(quote)
@@ -437,7 +461,7 @@ export function Checkout() {
         lastQuotedKeyRef.current = null
       }
     }
-  }, [activeReservationId, zipDigits, activeOrderId, cancelledMessage, expiredOnClock])
+  }, [activeReservationId, selectedAddressId, zipDigits, activeOrderId, cancelledMessage, expiredOnClock])
 
   // Polling real do status do pedido enquanto estiver PENDENTE_PAGAMENTO (HU-10)
   useEffect(() => {
@@ -762,8 +786,12 @@ export function Checkout() {
     </div>
   )
 
-  function getCheckoutIdempotencyKey(grupoId: string, method: PaymentMethod): string {
-    const sig = `${grupoId}:${method}`
+  function getCheckoutIdempotencyKey(
+    grupoId: string,
+    method: PaymentMethod,
+    addressKey: string,
+  ): string {
+    const sig = `${grupoId}:${method}:${addressKey}`
     if (checkoutIdempotencyRef.current?.signature !== sig) {
       checkoutIdempotencyRef.current = { signature: sig, key: crypto.randomUUID() }
     }
@@ -782,13 +810,47 @@ export function Checkout() {
 
     setPaymentError(null)
     setIsPaying(true)
-    const idempotencyKey = getCheckoutIdempotencyKey(activeReservation.grupoId, method)
 
     try {
+      let resolvedAddressId =
+        selectedAddressId !== NEW_ADDRESS ? selectedAddressId : undefined
+
+      if (
+        !resolvedAddressId &&
+        saveNewAddress &&
+        savedAddresses.length < ADDRESS_BOOK_LIMIT
+      ) {
+        try {
+          const created = await addressBookService.create({
+            cep: onlyDigits(customer.zip),
+            logradouro: customer.street.trim(),
+            numero: customer.number.trim(),
+            ...(customer.complement.trim() ? { complemento: customer.complement.trim() } : {}),
+            bairro: customer.neighborhood.trim(),
+            cidade: customer.city.trim(),
+            uf: customer.state.trim().toUpperCase(),
+            principal: savedAddresses.length === 0,
+          })
+          resolvedAddressId = created.id
+          setSavedAddresses((prev) => [...prev, created])
+          setSelectedAddressId(created.id)
+          setSaveNewAddress(false)
+        } catch {
+          // Segue o checkout mesmo se o salvamento opcional no livro de endereços falhar.
+        }
+      }
+
+      const idempotencyKey = getCheckoutIdempotencyKey(
+        activeReservation.grupoId,
+        method,
+        `${resolvedAddressId ?? NEW_ADDRESS}:${zipDigits}`,
+      )
+
       const response = await placeOrder(
         {
           reservaGrupoId: activeReservation.grupoId,
           metodoPagamento: method,
+          ...(resolvedAddressId ? { enderecoEntregaId: resolvedAddressId } : {}),
           enderecoEntrega: toOrderCustomer(customer),
           ...(card ? { cartao: card } : {}),
         },
@@ -1011,9 +1073,17 @@ export function Checkout() {
               </fieldset>
 
               <fieldset className="flex flex-col gap-4">
-                <legend className="pb-2 text-sm font-semibold uppercase tracking-widest text-ink">
-                  Endereço de entrega (cotação multi-origem)
-                </legend>
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
+                  <legend className="text-sm font-semibold uppercase tracking-widest text-ink">
+                    Endereço de entrega (cotação multi-origem)
+                  </legend>
+                  <Link
+                    href="/conta"
+                    className="text-xs font-medium text-terracota-600 underline-offset-4 hover:underline"
+                  >
+                    Gerenciar endereços salvos
+                  </Link>
+                </div>
                 {savedAddresses.length > 0 && (
                   <div role="radiogroup" aria-label="Endereços salvos" className="grid gap-3 sm:grid-cols-2">
                     {savedAddresses.map((address) => (
@@ -1031,8 +1101,11 @@ export function Checkout() {
                           onChange={() => applySavedAddress(address)}
                           className="mt-0.5 h-4 w-4 shrink-0 accent-terracota"
                         />
-                        <span className="flex flex-col gap-0.5">
-                          <span className="font-medium text-ink">{formatAddressLine(address)}</span>
+                        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                          <span className="flex flex-wrap items-center gap-2">
+                            <span className="font-medium text-ink">{formatAddressLine(address)}</span>
+                            {address.principal && <Badge tone="oliva">Principal</Badge>}
+                          </span>
                           <span className="text-ink-soft">
                             {address.cidade}/{address.uf} · CEP {formatCep(address.cep)}
                           </span>
@@ -1079,6 +1152,17 @@ export function Checkout() {
                   <div className="sm:col-span-1">
                     {field('state', 'UF', { maxLength: 2, autoComplete: 'address-level1', placeholder: 'PE' })}
                   </div>
+                  {savedAddresses.length < ADDRESS_BOOK_LIMIT && (
+                    <label className="flex cursor-pointer items-center gap-2 text-xs text-ink sm:col-span-6">
+                      <input
+                        type="checkbox"
+                        checked={saveNewAddress}
+                        onChange={(event) => setSaveNewAddress(event.target.checked)}
+                        className="h-4 w-4 accent-terracota"
+                      />
+                      <span>Salvar este endereço no meu Livro de Endereços para próximas compras</span>
+                    </label>
+                  )}
                 </div>
               </fieldset>
             </div>
@@ -1105,6 +1189,15 @@ export function Checkout() {
 
           {shippingQuote && (
             <div className="flex flex-col gap-3 border-t border-border pt-4 text-sm">
+              <div className="flex flex-wrap items-center justify-between gap-2 bg-surface-muted/40 px-3 py-2 text-xs text-ink-soft">
+                <span>
+                  <strong className="text-ink">Destino selecionado:</strong>{' '}
+                  {customer.street && customer.number
+                    ? `${customer.street}, ${customer.number}${customer.complement ? `, ${customer.complement}` : ''} · ${customer.neighborhood} · ${customer.city}/${customer.state.toUpperCase()} · `
+                    : ''}
+                  CEP {formatCep(shippingQuote.cepDestino)}
+                </span>
+              </div>
               <div className="flex flex-col gap-2">
                 <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-ink">
                   <Truck className="h-3.5 w-3.5 text-terracota-600" aria-hidden="true" />

@@ -11,10 +11,12 @@ export interface SavedAddressPayload {
   bairro: string
   cidade: string
   uf: string
+  principal?: boolean
 }
 
-export interface SavedAddress extends SavedAddressPayload {
+export interface SavedAddress extends Omit<SavedAddressPayload, 'principal'> {
   id: string
+  principal: boolean
   criadoEm: string
 }
 
@@ -42,6 +44,14 @@ export const addressBookService = {
       `/enderecos/${encodeURIComponent(id)}`,
       { method: 'PATCH', body: JSON.stringify(payload) },
       'Não foi possível atualizar o endereço.',
+    )
+  },
+
+  async setDefault(id: string): Promise<SavedAddress> {
+    return apiRequest<SavedAddress>(
+      `/enderecos/${encodeURIComponent(id)}/principal`,
+      { method: 'PATCH' },
+      'Não foi possível definir o endereço principal.',
     )
   },
 

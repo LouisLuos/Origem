@@ -46,4 +46,17 @@ describe('HU-11 · validação do endereço do comprador', () => {
   it('rejeita corpo que não é objeto', () => {
     assert.throws(() => validarEnderecoComprador('rua'), AppError);
   });
+
+  it('aceita principal booleano opcional e rejeita tipo inválido com 422', () => {
+    const comPrincipal = validarEnderecoComprador({ ...valido, principal: true });
+    assert.equal(comPrincipal.principal, true);
+
+    assert.throws(
+      () => validarEnderecoComprador({ ...valido, principal: 'sim' }),
+      (err: unknown) =>
+        err instanceof AppError &&
+        err.statusCode === 422 &&
+        err.code === 'ENDERECO_DADOS_INVALIDOS',
+    );
+  });
 });
