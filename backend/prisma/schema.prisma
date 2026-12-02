@@ -36,6 +36,8 @@ model Usuario {
   logsNotificacoes         LogNotificacao[]
   pedidos                  Pedido[]
   subpedidosGuiaAceitos    Subpedido[]      @relation("SubpedidoGuiaFragilAceitoPor")
+  disputasAbertas          Disputa[]        @relation("DisputaComprador")
+  disputasArbitradas       Disputa[]        @relation("DisputaArbitradaPor")
 
   @@map("usuarios")
 }
@@ -527,17 +529,19 @@ model Subpedido {
   etiquetaCodigo              String?         @map("etiqueta_codigo") @db.VarChar(80)
   etiquetaValorSeguro         Decimal?        @map("etiqueta_valor_seguro") @db.Decimal(10, 2)
   etiquetaEmitidaEm           DateTime?       @map("etiqueta_emitida_em") @db.Timestamp(3)
-  statusLogistico             StatusLogistico @default(AGUARDANDO_POSTAGEM) @map("status_logistico")
-  codigoRastreio              String?         @map("codigo_rastreio") @db.VarChar(80)
-  dataLimitePostagem          DateTime        @map("data_limite_postagem") @db.Timestamp(3)
-  dataPostagem                DateTime?       @map("data_postagem") @db.Timestamp(3)
-  dataEntrega                 DateTime?       @map("data_entrega") @db.Timestamp(3)
-  criadoEm                    DateTime        @default(now()) @map("criado_em") @db.Timestamp(3)
-  atualizadoEm                DateTime        @default(now()) @updatedAt @map("atualizado_em") @db.Timestamp(3)
-  pedido                      Pedido          @relation(fields: [pedidoId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  atelie                      Atelie          @relation(fields: [atelieId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  guiaFragilAceitoPorUsuario  Usuario?        @relation("SubpedidoGuiaFragilAceitoPor", fields: [guiaFragilAceitoPorUsuarioId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  statusLogistico             StatusLogistico       @default(AGUARDANDO_POSTAGEM) @map("status_logistico")
+  statusRepasse               StatusRepasseCustodia @default(RETIDO_EM_CUSTODIA) @map("status_repasse")
+  codigoRastreio              String?               @map("codigo_rastreio") @db.VarChar(80)
+  dataLimitePostagem          DateTime              @map("data_limite_postagem") @db.Timestamp(3)
+  dataPostagem                DateTime?             @map("data_postagem") @db.Timestamp(3)
+  dataEntrega                 DateTime?             @map("data_entrega") @db.Timestamp(3)
+  criadoEm                    DateTime              @default(now()) @map("criado_em") @db.Timestamp(3)
+  atualizadoEm                DateTime              @default(now()) @updatedAt @map("atualizado_em") @db.Timestamp(3)
+  pedido                      Pedido                @relation(fields: [pedidoId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  atelie                      Atelie                @relation(fields: [atelieId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  guiaFragilAceitoPorUsuario  Usuario?              @relation("SubpedidoGuiaFragilAceitoPor", fields: [guiaFragilAceitoPorUsuarioId], references: [id], onDelete: SetNull, onUpdate: Cascade)
   itens                       ItemSubpedido[]
+  disputa                     Disputa?
 
   @@unique([pedidoId, atelieId])
   @@index([atelieId, statusLogistico])
@@ -562,4 +566,55 @@ model ItemSubpedido {
   @@unique([subpedidoId, pecaId])
   @@index([pecaId])
   @@map("itens_subpedido")
+}
+
+enum StatusRepasseCustodia {
+  RETIDO_EM_CUSTODIA
+  CONGELADO_POR_DISPUTA
+  LIBERADO_POS_SEGURO
+  LIQUIDADO_PIX
+  ESTORNADO
+
+  @@map("StatusRepasseCustodia")
+}
+
+enum StatusDisputa {
+  ABERTA
+  EM_ANALISE
+  RESOLVIDA_SEGURO_FAVORAVEL
+  RESOLVIDA_REJEITADA
+
+  @@map("StatusDisputa")
+}
+
+/// Registro de avaria em transporte (48h) e arbitragem administrativa de sinistro (HU-15 / TC14).
+model Disputa {
+  id                       String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  subpedidoId              String        @unique @map("subpedido_id") @db.Uuid
+  compradorId              String        @map("comprador_id") @db.Uuid
+  motivo                   String        @db.VarChar(120)
+  descricao                String        @db.Text
+  fotosEvidencia           Json          @map("fotos_evidencia")
+  status                   StatusDisputa @default(ABERTA)
+  prazoLimiteHoras         Int           @default(48) @map("prazo_limite_horas")
+  abertaEm                 DateTime      @default(now()) @map("aberta_em") @db.Timestamp(3)
+  laudoAdministrativo      String?       @map("laudo_administrativo") @db.Text
+  embalagemAdequada        Boolean?      @map("embalagem_adequada")
+  danoTransportadora       Boolean?      @map("dano_transportadora")
+  arbitradaPorUsuarioId    String?       @map("arbitrada_por_usuario_id") @db.Uuid
+  arbitradaEm              DateTime?     @map("arbitrada_em") @db.Timestamp(3)
+  valorReembolsoComprador  Decimal?      @map("valor_reembolso_comprador") @db.Decimal(10, 2)
+  statusReembolsoGateway   String?       @map("status_reembolso_gateway") @db.VarChar(40)
+  referenciaEstornoGateway String?       @map("referencia_estorno_gateway") @db.VarChar(120)
+  cobertoPorSeguroCarga    Boolean       @default(false) @map("coberto_por_seguro_carga")
+  criadoEm                 DateTime      @default(now()) @map("criado_em") @db.Timestamp(3)
+  atualizadoEm             DateTime      @default(now()) @updatedAt @map("atualizado_em") @db.Timestamp(3)
+
+  subpedido                Subpedido     @relation(fields: [subpedidoId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  comprador                Usuario       @relation("DisputaComprador", fields: [compradorId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  arbitradaPorUsuario      Usuario?      @relation("DisputaArbitradaPor", fields: [arbitradaPorUsuarioId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@index([compradorId, status])
+  @@index([status, abertaEm])
+  @@map("disputas")
 }

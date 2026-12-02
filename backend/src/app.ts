@@ -7,6 +7,7 @@ import { artesaoController } from './controllers/artesao.controller.js';
 import { catalogoController } from './controllers/catalogo.controller.js';
 import { routes } from './routes/index.js';
 import { PECAS_ROUTE_PATH, pecaJsonBodyParser } from './routes/peca.routes.js';
+import { DISPUTAS_ROUTE_PATH } from './routes/disputa.routes.js';
 import { DIRETORIO_FOTOS_LOCAIS, resolverDriverFotos } from './config/fotosStorage.js';
 import { ROTA_PUBLICA_FOTOS_LOCAIS } from './repositories/localDiskFotosPeca.storage.js';
 import { AppError } from './utils/AppError.js';
@@ -35,8 +36,9 @@ app.use(
   }),
 );
 
-// Corpo maior (fotos em base64) é aceito apenas na criação de peças; demais rotas mantêm o limite padrão.
+// Corpo maior (fotos em base64) é aceito apenas na criação de peças e registro de avarias; demais rotas mantêm o limite padrão.
 app.use(`/api/v1${PECAS_ROUTE_PATH}`, pecaJsonBodyParser);
+app.use(`/api/v1${DISPUTAS_ROUTE_PATH}`, pecaJsonBodyParser);
 app.use(
   express.json({
     verify: (req, _res, buf) => {
