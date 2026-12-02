@@ -573,6 +573,13 @@ export type EnumStatusLogisticoFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumStatusLogisticoFilter<$PrismaModel> | $Enums.StatusLogistico
 }
 
+export type EnumStatusDevolucaoCdcNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.StatusDevolucaoCdc | Prisma.EnumStatusDevolucaoCdcFieldRefInput<$PrismaModel> | null
+  in?: $Enums.StatusDevolucaoCdc[] | Prisma.ListEnumStatusDevolucaoCdcFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.StatusDevolucaoCdc[] | Prisma.ListEnumStatusDevolucaoCdcFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumStatusDevolucaoCdcNullableFilter<$PrismaModel> | $Enums.StatusDevolucaoCdc | null
+}
+
 export type DecimalNullableWithAggregatesFilter<$PrismaModel = never> = {
   equals?: runtime.Decimal | runtime.DecimalJsLike | number | string | Prisma.DecimalFieldRefInput<$PrismaModel> | null
   in?: runtime.Decimal[] | runtime.DecimalJsLike[] | number[] | string[] | Prisma.ListDecimalFieldRefInput<$PrismaModel> | null
@@ -597,6 +604,16 @@ export type EnumStatusLogisticoWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumStatusLogisticoFilter<$PrismaModel>
   _max?: Prisma.NestedEnumStatusLogisticoFilter<$PrismaModel>
+}
+
+export type EnumStatusDevolucaoCdcNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.StatusDevolucaoCdc | Prisma.EnumStatusDevolucaoCdcFieldRefInput<$PrismaModel> | null
+  in?: $Enums.StatusDevolucaoCdc[] | Prisma.ListEnumStatusDevolucaoCdcFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.StatusDevolucaoCdc[] | Prisma.ListEnumStatusDevolucaoCdcFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumStatusDevolucaoCdcNullableWithAggregatesFilter<$PrismaModel> | $Enums.StatusDevolucaoCdc | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumStatusDevolucaoCdcNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumStatusDevolucaoCdcNullableFilter<$PrismaModel>
 }
 
 export type NestedUuidFilter<$PrismaModel = never> = {
@@ -1113,6 +1130,13 @@ export type NestedEnumStatusLogisticoFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumStatusLogisticoFilter<$PrismaModel> | $Enums.StatusLogistico
 }
 
+export type NestedEnumStatusDevolucaoCdcNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.StatusDevolucaoCdc | Prisma.EnumStatusDevolucaoCdcFieldRefInput<$PrismaModel> | null
+  in?: $Enums.StatusDevolucaoCdc[] | Prisma.ListEnumStatusDevolucaoCdcFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.StatusDevolucaoCdc[] | Prisma.ListEnumStatusDevolucaoCdcFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumStatusDevolucaoCdcNullableFilter<$PrismaModel> | $Enums.StatusDevolucaoCdc | null
+}
+
 export type NestedDecimalNullableWithAggregatesFilter<$PrismaModel = never> = {
   equals?: runtime.Decimal | runtime.DecimalJsLike | number | string | Prisma.DecimalFieldRefInput<$PrismaModel> | null
   in?: runtime.Decimal[] | runtime.DecimalJsLike[] | number[] | string[] | Prisma.ListDecimalFieldRefInput<$PrismaModel> | null
@@ -1137,6 +1161,16 @@ export type NestedEnumStatusLogisticoWithAggregatesFilter<$PrismaModel = never> 
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumStatusLogisticoFilter<$PrismaModel>
   _max?: Prisma.NestedEnumStatusLogisticoFilter<$PrismaModel>
+}
+
+export type NestedEnumStatusDevolucaoCdcNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.StatusDevolucaoCdc | Prisma.EnumStatusDevolucaoCdcFieldRefInput<$PrismaModel> | null
+  in?: $Enums.StatusDevolucaoCdc[] | Prisma.ListEnumStatusDevolucaoCdcFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.StatusDevolucaoCdc[] | Prisma.ListEnumStatusDevolucaoCdcFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumStatusDevolucaoCdcNullableWithAggregatesFilter<$PrismaModel> | $Enums.StatusDevolucaoCdc | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumStatusDevolucaoCdcNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumStatusDevolucaoCdcNullableFilter<$PrismaModel>
 }
 
 

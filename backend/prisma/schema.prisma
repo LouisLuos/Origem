@@ -511,6 +511,14 @@ enum StatusLogistico {
   @@map("StatusLogistico")
 }
 
+enum StatusDevolucaoCdc {
+  SOLICITADA_AGUARDANDO_POSTAGEM
+  EM_TRANSITO_REVERSO
+  CONCLUIDA_ESTORNADA
+
+  @@map("StatusDevolucaoCdc")
+}
+
 /// Subpedido desmembrado por ateliê após aprovação do pagamento (HU-12 / TC05 / TC11).
 /// Valores financeiros históricos são protegidos contra mutação por trigger SQL.
 model Subpedido {
@@ -530,9 +538,20 @@ model Subpedido {
   statusLogistico             StatusLogistico @default(AGUARDANDO_POSTAGEM) @map("status_logistico")
   codigoRastreio              String?         @map("codigo_rastreio") @db.VarChar(80)
   dataLimitePostagem          DateTime        @map("data_limite_postagem") @db.Timestamp(3)
-  dataPostagem                DateTime?       @map("data_postagem") @db.Timestamp(3)
-  dataEntrega                 DateTime?       @map("data_entrega") @db.Timestamp(3)
-  criadoEm                    DateTime        @default(now()) @map("criado_em") @db.Timestamp(3)
+  dataPostagem                 DateTime?           @map("data_postagem") @db.Timestamp(3)
+  dataEntrega                  DateTime?           @map("data_entrega") @db.Timestamp(3)
+  devolucaoStatus              StatusDevolucaoCdc? @map("devolucao_status")
+  devolucaoSolicitadaEm        DateTime?           @map("devolucao_solicitada_em") @db.Timestamp(3)
+  codigoPostagemReversa        String?             @unique @map("codigo_postagem_reversa") @db.VarChar(80)
+  prazoPostagemReversaEm       DateTime?           @map("prazo_postagem_reversa_em") @db.Timestamp(3)
+  codigoRastreioReverso        String?             @map("codigo_rastreio_reverso") @db.VarChar(80)
+  devolucaoRetornoConfirmadoEm DateTime?           @map("devolucao_retorno_confirmado_em") @db.Timestamp(3)
+  devolucaoRepasseCongelado    Boolean             @default(false) @map("devolucao_repasse_congelado")
+  devolucaoRepasseCancelado    Boolean             @default(false) @map("devolucao_repasse_cancelado")
+  valorEstornoDevolucao        Decimal?            @map("valor_estorno_devolucao") @db.Decimal(10, 2)
+  referenciaEstornoDevolucao   String?             @map("referencia_estorno_devolucao") @db.VarChar(120)
+  devolucaoObservacaoComprador String?             @map("devolucao_observacao_comprador") @db.VarChar(500)
+  criadoEm                     DateTime            @default(now()) @map("criado_em") @db.Timestamp(3)
   atualizadoEm                DateTime        @default(now()) @updatedAt @map("atualizado_em") @db.Timestamp(3)
   pedido                      Pedido          @relation(fields: [pedidoId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   atelie                      Atelie          @relation(fields: [atelieId], references: [id], onDelete: Restrict, onUpdate: Cascade)

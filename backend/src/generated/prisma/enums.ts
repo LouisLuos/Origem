@@ -123,3 +123,12 @@ export const StatusLogistico = {
 } as const
 
 export type StatusLogistico = (typeof StatusLogistico)[keyof typeof StatusLogistico]
+
+
+export const StatusDevolucaoCdc = {
+  SOLICITADA_AGUARDANDO_POSTAGEM: 'SOLICITADA_AGUARDANDO_POSTAGEM',
+  EM_TRANSITO_REVERSO: 'EM_TRANSITO_REVERSO',
+  CONCLUIDA_ESTORNADA: 'CONCLUIDA_ESTORNADA'
+} as const
+
+export type StatusDevolucaoCdc = (typeof StatusDevolucaoCdc)[keyof typeof StatusDevolucaoCdc]

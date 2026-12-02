@@ -419,6 +419,17 @@ export const SubpedidoScalarFieldEnum = {
   dataLimitePostagem: 'dataLimitePostagem',
   dataPostagem: 'dataPostagem',
   dataEntrega: 'dataEntrega',
+  devolucaoStatus: 'devolucaoStatus',
+  devolucaoSolicitadaEm: 'devolucaoSolicitadaEm',
+  codigoPostagemReversa: 'codigoPostagemReversa',
+  prazoPostagemReversaEm: 'prazoPostagemReversaEm',
+  codigoRastreioReverso: 'codigoRastreioReverso',
+  devolucaoRetornoConfirmadoEm: 'devolucaoRetornoConfirmadoEm',
+  devolucaoRepasseCongelado: 'devolucaoRepasseCongelado',
+  devolucaoRepasseCancelado: 'devolucaoRepasseCancelado',
+  valorEstornoDevolucao: 'valorEstornoDevolucao',
+  referenciaEstornoDevolucao: 'referenciaEstornoDevolucao',
+  devolucaoObservacaoComprador: 'devolucaoObservacaoComprador',
   criadoEm: 'criadoEm',
   atualizadoEm: 'atualizadoEm'
 } as const
