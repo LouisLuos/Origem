@@ -218,6 +218,26 @@ export function DevolucaoArrependimentoSection() {
                       </div>
                     )}
 
+                    {dev.status === 'SOLICITADA_AGUARDANDO_POSTAGEM' && (
+                      <div className="border-t border-border pt-2 text-xs text-ink-soft">
+                        <p className="font-medium uppercase tracking-wider">
+                          Como embalar e postar
+                        </p>
+                        <ol className="list-decimal pt-1 pl-4">
+                          <li>
+                            Embale a peça com proteção interna (plástico-bolha, papel ou
+                            isopor), sobretudo se for frágil, preferencialmente na embalagem
+                            original.
+                          </li>
+                          <li>Feche e lacre bem a caixa.</li>
+                          <li>
+                            Leve o pacote a uma agência dos Correios e informe o código de postagem
+                            reversa — não há cobrança.
+                          </li>
+                        </ol>
+                      </div>
+                    )}
+
                     <div className="flex flex-wrap items-center gap-2 text-xs text-ink-soft">
                       <ShieldCheck className="h-4 w-4 text-oliva-600" aria-hidden="true" />
                       {dev.repasseArtesaoCancelado ? (

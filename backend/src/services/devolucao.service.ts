@@ -1,20 +1,20 @@
-import crypto from 'node:crypto';
 import type { StatusDevolucaoCdc, StatusLogistico } from '../generated/prisma/enums.js';
 import {
   PRAZO_ARREPENDIMENTO_DIAS,
   PRAZO_ARREPENDIMENTO_MS,
-  PRAZO_POSTAGEM_REVERSA_MS,
-  type CodigoPostagemReversaGerado,
   type DevolucaoRepository,
   type EstornoGatewayProvider,
-  type EstornoIntegralProcessado,
-  type GerarCodigoPostagemReversaInput,
   type ItemSubpedidoDevolucaoRecord,
   type LogisticaReversaProvider,
-  type ProcessarEstornoIntegralInput,
   type SubpedidoDevolucaoRecord,
 } from '../repositories/contracts/devolucoes.contracts.js';
 import { prismaDevolucaoRepository } from '../repositories/prismaDevolucao.repository.js';
+import {
+  createEstornoGatewayProviderFromEnv,
+  createLogisticaReversaProviderFromEnv,
+  LocalCorreiosReversaProvider,
+  LocalEstornoGatewayProvider,
+} from '../integrations/devolucao.providers.js';
 import { AppError } from '../utils/AppError.js';
 
 export interface SubpedidoDevolucaoResumoDto {
@@ -70,50 +70,8 @@ export interface DevolucaoServiceDeps {
   readonly now?: () => Date;
 }
 
-/**
- * Adaptador padrão de logística reversa gratuita via Correios (CDC Art. 49).
- */
-export class CorreiosLogisticaReversaAdapter implements LogisticaReversaProvider {
-  async gerarCodigoPostagemPrePago(
-    input: GerarCodigoPostagemReversaInput,
-  ): Promise<CodigoPostagemReversaGerado> {
-    const sufixo = crypto
-      .createHash('sha256')
-      .update(`${input.subpedidoId}:${input.pedidoId}:${input.solicitadaEm.toISOString()}`)
-      .digest('hex')
-      .slice(0, 10)
-      .toUpperCase();
-
-    return {
-      codigoPostagemReversa: `COR-REV-${sufixo}`,
-      prazoPostagemReversaEm: new Date(input.solicitadaEm.getTime() + PRAZO_POSTAGEM_REVERSA_MS),
-      custoComprador: 0,
-      transportadora: 'CORREIOS',
-    };
-  }
-}
-
-/**
- * Adaptador padrão de estorno integral (100%) no gateway de pagamento.
- */
-export class OrigemEstornoGatewayAdapter implements EstornoGatewayProvider {
-  async processarEstornoIntegral(
-    input: ProcessarEstornoIntegralInput,
-  ): Promise<EstornoIntegralProcessado> {
-    const sufixo = crypto
-      .createHash('sha256')
-      .update(`${input.subpedidoId}:${input.compradorId}:${input.valorIntegral.toFixed(2)}`)
-      .digest('hex')
-      .slice(0, 12)
-      .toUpperCase();
-
-    return {
-      referenciaEstorno: `EST-CDC-${sufixo}`,
-      valorEstornado: input.valorIntegral,
-      percentualReembolso: 100,
-    };
-  }
-}
+export class CorreiosLogisticaReversaAdapter extends LocalCorreiosReversaProvider {}
+export class OrigemEstornoGatewayAdapter extends LocalEstornoGatewayProvider {}
 
 function montarResumoDto(
   record: SubpedidoDevolucaoRecord,
@@ -205,9 +163,9 @@ export class DevolucaoService {
   constructor(deps: DevolucaoServiceDeps = {}) {
     this.repository = deps.repository ?? prismaDevolucaoRepository;
     this.logisticaReversaProvider =
-      deps.logisticaReversaProvider ?? new CorreiosLogisticaReversaAdapter();
+      deps.logisticaReversaProvider ?? createLogisticaReversaProviderFromEnv();
     this.estornoGatewayProvider =
-      deps.estornoGatewayProvider ?? new OrigemEstornoGatewayAdapter();
+      deps.estornoGatewayProvider ?? createEstornoGatewayProviderFromEnv();
     this.now = deps.now ?? (() => new Date());
   }
 
