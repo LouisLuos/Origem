@@ -27,7 +27,8 @@ export const confirmarRetornoFisicoBodySchema = z.object({
     .trim()
     .min(5, 'Informe o código de rastreio reverso dos Correios.')
     .max(80, 'Código de rastreio reverso excede o limite permitido.'),
-  pacoteIntegro: z.boolean().default(true),
+  // Obrigatório: o estorno integral exige confirmação explícita de que o pacote voltou íntegro.
+  pacoteIntegro: z.boolean({ error: 'Informe explicitamente se o pacote retornou íntegro.' }),
 });
 
 export type SolicitarDevolucaoBody = z.infer<typeof solicitarDevolucaoBodySchema>;

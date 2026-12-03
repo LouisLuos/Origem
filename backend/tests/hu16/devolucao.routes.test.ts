@@ -270,6 +270,20 @@ describe('HU-16 / TC15 — Rotas HTTP /api/v1/devolucoes', () => {
     );
     assert.equal(resCompradorConfirmar.status, 403);
 
+    // pacoteIntegro é obrigatório: omiti-lo não pode liberar o estorno por padrão.
+    const resSemPacoteIntegro = await fetch(
+      `${baseUrl}/api/v1/devolucoes/subpedidos/${SUBPEDIDO_DENTRO_PRAZO_ID}/confirmar-retorno`,
+      {
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer token-admin',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ codigoRastreioReverso: 'BR111222333PE' }),
+      },
+    );
+    assert.equal(resSemPacoteIntegro.status, 400);
+
     const resAdminConfirmar = await fetch(
       `${baseUrl}/api/v1/devolucoes/subpedidos/${SUBPEDIDO_DENTRO_PRAZO_ID}/confirmar-retorno`,
       {

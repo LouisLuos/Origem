@@ -191,6 +191,21 @@ const envSchema = z
     FRETE_HTTP_ENDPOINT: optionalUrl('FRETE_HTTP_ENDPOINT deve ser uma URL válida.'),
     FRETE_HTTP_API_KEY: optionalTrimmedString(),
     FRETE_TIMEOUT_MS: z.coerce.number().int().min(500).max(30_000).default(5000),
+    // Devolução por arrependimento — logística reversa e estorno (HU-16)
+    DEVOLUCAO_LOGISTICA_PROVIDER: z.preprocess(
+      (v) => (typeof v === 'string' && v.trim() === '' ? undefined : v),
+      z.enum(['disabled', 'http_webhook', 'local_sandbox']).optional(),
+    ),
+    DEVOLUCAO_LOGISTICA_HTTP_ENDPOINT: optionalUrl('DEVOLUCAO_LOGISTICA_HTTP_ENDPOINT deve ser uma URL válida.'),
+    DEVOLUCAO_LOGISTICA_HTTP_API_KEY: optionalTrimmedString(),
+    DEVOLUCAO_LOGISTICA_TIMEOUT_MS: z.coerce.number().int().min(500).max(30_000).default(10_000),
+    DEVOLUCAO_ESTORNO_PROVIDER: z.preprocess(
+      (v) => (typeof v === 'string' && v.trim() === '' ? undefined : v),
+      z.enum(['disabled', 'http_webhook', 'local_sandbox']).optional(),
+    ),
+    DEVOLUCAO_ESTORNO_HTTP_ENDPOINT: optionalUrl('DEVOLUCAO_ESTORNO_HTTP_ENDPOINT deve ser uma URL válida.'),
+    DEVOLUCAO_ESTORNO_HTTP_API_KEY: optionalTrimmedString(),
+    DEVOLUCAO_ESTORNO_TIMEOUT_MS: z.coerce.number().int().min(500).max(30_000).default(10_000),
     // Intervalo de varredura do Relay de Outbox no Worker (HU-10 + HU-17)
     OUTBOX_RELAY_INTERVAL_MS: z.coerce.number().int().min(200).max(300_000).default(5000),
   })
@@ -218,6 +233,44 @@ const envSchema = z
           code: 'custom',
           path: ['FRETE_PROVIDER'],
           message: 'FRETE_PROVIDER=stub_local não é permitido em produção.',
+        });
+      }
+
+      if (data.DEVOLUCAO_LOGISTICA_PROVIDER === 'local_sandbox') {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['DEVOLUCAO_LOGISTICA_PROVIDER'],
+          message: 'DEVOLUCAO_LOGISTICA_PROVIDER=local_sandbox não é permitido em produção.',
+        });
+      }
+
+      if (data.DEVOLUCAO_ESTORNO_PROVIDER === 'local_sandbox') {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['DEVOLUCAO_ESTORNO_PROVIDER'],
+          message: 'DEVOLUCAO_ESTORNO_PROVIDER=local_sandbox não é permitido em produção.',
+        });
+      }
+
+      if (
+        data.DEVOLUCAO_LOGISTICA_PROVIDER === 'http_webhook' &&
+        !data.DEVOLUCAO_LOGISTICA_HTTP_ENDPOINT
+      ) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['DEVOLUCAO_LOGISTICA_HTTP_ENDPOINT'],
+          message: 'DEVOLUCAO_LOGISTICA_HTTP_ENDPOINT é obrigatório para logística reversa HTTP.',
+        });
+      }
+
+      if (
+        data.DEVOLUCAO_ESTORNO_PROVIDER === 'http_webhook' &&
+        !data.DEVOLUCAO_ESTORNO_HTTP_ENDPOINT
+      ) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['DEVOLUCAO_ESTORNO_HTTP_ENDPOINT'],
+          message: 'DEVOLUCAO_ESTORNO_HTTP_ENDPOINT é obrigatório para estorno HTTP.',
         });
       }
 

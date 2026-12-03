@@ -1,6 +1,7 @@
 import type { Prisma } from '../generated/prisma/client.js';
 import type { PapelUsuario } from '../generated/prisma/enums.js';
 import { prisma } from '../config/database.js';
+import { AppError } from '../utils/AppError.js';
 import type {
   DevolucaoRepository,
   RegistrarRetornoEstornoDevolucaoInput,
@@ -70,6 +71,17 @@ function toSubpedidoDevolucaoRecord(row: SubpedidoDevolucaoRow): SubpedidoDevolu
   };
 }
 
+async function repasseJaLiquidado(
+  tx: Prisma.TransactionClient,
+  subpedidoId: string,
+): Promise<boolean> {
+  const repasse = await tx.repassePix.findUnique({
+    where: { subpedidoId },
+    select: { status: true },
+  });
+  return repasse?.status === 'LIQUIDADO_PIX';
+}
+
 export class PrismaDevolucaoRepository implements DevolucaoRepository {
   async findSubpedidoById(subpedidoId: string): Promise<SubpedidoDevolucaoRecord | null> {
     const row = await prisma.subpedido.findUnique({
@@ -110,18 +122,53 @@ export class PrismaDevolucaoRepository implements DevolucaoRepository {
   async registrarSolicitacaoDevolucao(
     input: RegistrarSolicitacaoDevolucaoInput,
   ): Promise<SubpedidoDevolucaoRecord> {
-    const updated = await prisma.subpedido.update({
-      where: { id: input.subpedidoId },
-      data: {
-        statusLogistico: 'DEVOLUCAO_SOLICITADA',
-        devolucaoStatus: 'SOLICITADA_AGUARDANDO_POSTAGEM',
-        devolucaoSolicitadaEm: input.solicitadaEm,
-        codigoPostagemReversa: input.codigoPostagemReversa,
-        prazoPostagemReversaEm: input.prazoPostagemReversaEm,
-        devolucaoRepasseCongelado: true,
-        devolucaoObservacaoComprador: input.observacaoComprador,
-      },
-      include: subpedidoDevolucaoInclude,
+    const updated = await prisma.$transaction(async (tx) => {
+      // UPDATE condicional: trava a linha e só transiciona se o subpedido ainda estiver
+      // ENTREGUE e sem devolução. Uma requisição concorrente reavalia o WHERE após o
+      // commit da primeira e afeta 0 linhas.
+      const reivindicado = await tx.subpedido.updateMany({
+        where: {
+          id: input.subpedidoId,
+          statusLogistico: 'ENTREGUE',
+          devolucaoStatus: null,
+        },
+        data: {
+          statusLogistico: 'DEVOLUCAO_SOLICITADA',
+          devolucaoStatus: 'SOLICITADA_AGUARDANDO_POSTAGEM',
+          devolucaoSolicitadaEm: input.solicitadaEm,
+          codigoPostagemReversa: input.codigoPostagemReversa,
+          prazoPostagemReversaEm: input.prazoPostagemReversaEm,
+          devolucaoObservacaoComprador: input.observacaoComprador,
+        },
+      });
+      if (reivindicado.count === 0) {
+        throw new AppError(
+          'O subpedido já possui devolução registrada ou mudou de estado durante a solicitação.',
+          409,
+          'DEVOLUCAO_CONFLITO_CONCORRENTE',
+        );
+      }
+
+      await tx.repassePix.updateMany({
+        where: {
+          subpedidoId: input.subpedidoId,
+          status: { in: ['RETIDO_EM_CUSTODIA', 'CONGELADO_POR_DISPUTA'] },
+        },
+        data: {
+          status: 'CONGELADO_POR_ARREPENDIMENTO',
+          motivoCongelamento: 'DEVOLUCAO_CDC_ARREPENDIMENTO',
+          congeladoEm: input.solicitadaEm,
+        },
+      });
+
+      // Reflete o estado real: um repasse já liquidado via Pix não pode ser congelado.
+      const repasseLiquidado = await repasseJaLiquidado(tx, input.subpedidoId);
+
+      return tx.subpedido.update({
+        where: { id: input.subpedidoId },
+        data: { devolucaoRepasseCongelado: !repasseLiquidado },
+        include: subpedidoDevolucaoInclude,
+      });
     });
     return toSubpedidoDevolucaoRecord(updated);
   }
@@ -129,18 +176,51 @@ export class PrismaDevolucaoRepository implements DevolucaoRepository {
   async registrarRetornoEEstorno(
     input: RegistrarRetornoEstornoDevolucaoInput,
   ): Promise<SubpedidoDevolucaoRecord> {
-    const updated = await prisma.subpedido.update({
-      where: { id: input.subpedidoId },
-      data: {
-        devolucaoStatus: 'CONCLUIDA_ESTORNADA',
-        codigoRastreioReverso: input.codigoRastreioReverso,
-        devolucaoRetornoConfirmadoEm: input.retornoConfirmadoEm,
-        devolucaoRepasseCongelado: true,
-        devolucaoRepasseCancelado: true,
-        valorEstornoDevolucao: input.valorEstornoDevolucao,
-        referenciaEstornoDevolucao: input.referenciaEstornoDevolucao,
-      },
-      include: subpedidoDevolucaoInclude,
+    const updated = await prisma.$transaction(async (tx) => {
+      // UPDATE condicional: impede que duas confirmações concorrentes concluam o estorno.
+      const reivindicado = await tx.subpedido.updateMany({
+        where: {
+          id: input.subpedidoId,
+          devolucaoStatus: { in: ['SOLICITADA_AGUARDANDO_POSTAGEM', 'EM_TRANSITO_REVERSO'] },
+        },
+        data: {
+          devolucaoStatus: 'CONCLUIDA_ESTORNADA',
+          statusRepasse: 'ESTORNADO',
+          codigoRastreioReverso: input.codigoRastreioReverso,
+          devolucaoRetornoConfirmadoEm: input.retornoConfirmadoEm,
+          valorEstornoDevolucao: input.valorEstornoDevolucao,
+          referenciaEstornoDevolucao: input.referenciaEstornoDevolucao,
+        },
+      });
+      if (reivindicado.count === 0) {
+        throw new AppError(
+          'O estorno integral desta devolução já foi processado ou não há devolução ativa.',
+          409,
+          'DEVOLUCAO_JA_ESTORNADA',
+        );
+      }
+
+      await tx.repassePix.updateMany({
+        where: {
+          subpedidoId: input.subpedidoId,
+          status: { in: ['CONGELADO_POR_ARREPENDIMENTO', 'CONGELADO_POR_DISPUTA', 'RETIDO_EM_CUSTODIA'] },
+        },
+        data: {
+          status: 'CANCELADO',
+          motivoCongelamento: 'DEVOLUCAO_CDC_ESTORNO_INTEGRAL',
+        },
+      });
+
+      const repasseLiquidado = await repasseJaLiquidado(tx, input.subpedidoId);
+
+      return tx.subpedido.update({
+        where: { id: input.subpedidoId },
+        data: {
+          devolucaoRepasseCongelado: !repasseLiquidado,
+          devolucaoRepasseCancelado: !repasseLiquidado,
+        },
+        include: subpedidoDevolucaoInclude,
+      });
     });
     return toSubpedidoDevolucaoRecord(updated);
   }

@@ -137,6 +137,7 @@ export type StatusDevolucaoCdc = (typeof StatusDevolucaoCdc)[keyof typeof Status
 export const StatusRepassePix = {
   RETIDO_EM_CUSTODIA: 'RETIDO_EM_CUSTODIA',
   CONGELADO_POR_DISPUTA: 'CONGELADO_POR_DISPUTA',
+  CONGELADO_POR_ARREPENDIMENTO: 'CONGELADO_POR_ARREPENDIMENTO',
   LIQUIDADO_PIX: 'LIQUIDADO_PIX',
   CANCELADO: 'CANCELADO'
 } as const
