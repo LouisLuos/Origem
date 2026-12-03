@@ -1,7 +1,13 @@
 import { Router } from 'express';
 import type { NextFunction, Request, Response } from 'express';
+import { env } from '../config/env.js';
+import {
+  localSandboxEmailRecuperacaoQueue,
+  type LocalSandboxEmailRecuperacaoQueue,
+} from '../integrations/localSandboxRecuperacaoSenha.adapter.js';
 import { createAuthMiddleware } from '../middlewares/auth.middleware.js';
 import { authRepository } from '../repositories/auth.repository.js';
+import type { AuthIdentityProvider } from '../repositories/contracts/auth.contracts.js';
 import type { AuthRepository, AuthUserRecord } from '../repositories/contracts/authentication.contracts.js';
 import { authService, createAuthService, type AuthService } from '../services/auth.service.js';
 import { AppError } from '../utils/AppError.js';
@@ -30,7 +36,11 @@ export interface AuthRoutesDeps {
   readonly service?: AuthService;
   readonly repository?: AuthRepository;
   readonly tokenService?: SessionTokenService;
+  readonly authProvider?: AuthIdentityProvider;
   readonly recuperacaoService?: RecuperacaoSenhaService;
+  /** Fila/caixa de saída STUB acadêmica (somente fora de produção). */
+  readonly sandboxEmailOutbox?: LocalSandboxEmailRecuperacaoQueue | null;
+  readonly sandboxEnabled?: boolean;
 }
 
 const ROLE_ORDER = ['ADMIN', 'ARTESAO', 'CURADOR', 'COMPRADOR'] as const;
@@ -65,7 +75,14 @@ export function createAuthRoutes(deps?: AuthRoutesDeps): Router {
       : authService);
   const tokenService = deps?.tokenService ?? sessionTokenService;
   const recuperacaoService = deps?.recuperacaoService ?? recuperacaoSenhaService;
-  const authenticate = createAuthMiddleware(jwtAuthIdentityProvider);
+  const authenticate = createAuthMiddleware(deps?.authProvider ?? jwtAuthIdentityProvider);
+  const sandboxAtivo =
+    env.NODE_ENV !== 'production' &&
+    (deps?.sandboxEnabled ?? env.EMAIL_PROVIDER === 'local_sandbox');
+  const sandboxOutbox = sandboxAtivo
+    ? (deps?.sandboxEmailOutbox ?? localSandboxEmailRecuperacaoQueue)
+    : null;
+  const solicitacoesEmAndamento = new Map<string, Promise<void>>();
 
   router.post('/register', async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -110,7 +127,7 @@ export function createAuthRoutes(deps?: AuthRoutesDeps): Router {
   router.post('/forgot-password', (req: Request, res: Response, next: NextFunction) => {
     try {
       const { email } = forgotPasswordBodySchema.parse(req.body);
-      recuperacaoService.solicitar(email).catch((error: unknown) => {
+      const tarefa = recuperacaoService.solicitar(email).catch((error: unknown) => {
         console.error(
           JSON.stringify({
             timestamp: new Date().toISOString(),
@@ -120,11 +137,55 @@ export function createAuthRoutes(deps?: AuthRoutesDeps): Router {
           }),
         );
       });
+      if (sandboxOutbox) {
+        solicitacoesEmAndamento.set(email, tarefa);
+        void tarefa.finally(() => {
+          if (solicitacoesEmAndamento.get(email) === tarefa) {
+            solicitacoesEmAndamento.delete(email);
+          }
+        });
+      }
       res.status(200).json({ mensagem: MENSAGEM_SOLICITACAO_RECUPERACAO });
     } catch (error) {
       next(error);
     }
   });
+
+  // Endpoint estritamente acadêmico/sandbox (proibido em produção):
+  // permite visualizar o último link/token simulado na caixa de saída em memória sem envio real de e-mail.
+  router.get(
+    '/sandbox/recuperacao-ultimo-link',
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        if (env.NODE_ENV === 'production' || !sandboxOutbox) {
+          throw new AppError(
+            'Visualização sandbox de recuperação de senha indisponível neste ambiente.',
+            404,
+            'SANDBOX_INDISPONIVEL',
+          );
+        }
+
+        const { email } = forgotPasswordBodySchema.parse({ email: req.query.email });
+        const emAndamento = solicitacoesEmAndamento.get(email);
+        if (emAndamento) {
+          await emAndamento;
+        }
+
+        const envio = sandboxOutbox.obterUltimoPorEmail(email);
+        res.status(200).json({
+          simulado: true,
+          ambiente: 'sandbox',
+          aviso:
+            envio !== null
+              ? 'Simulação acadêmica local (EMAIL_PROVIDER=local_sandbox): nenhum e-mail real foi enviado.'
+              : 'Nenhum e-mail simulado foi gerado para este endereço (conta inexistente ou inativa).',
+          envio,
+        });
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
 
   router.post('/reset-password', async (req: Request, res: Response, next: NextFunction) => {
     try {

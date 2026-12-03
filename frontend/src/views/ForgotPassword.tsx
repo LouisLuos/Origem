@@ -3,29 +3,68 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import Link from 'next/link'
-import { MailCheck } from 'lucide-react'
-import { Button, Container, Input } from '@/design-system'
-import { passwordRecoveryService } from '@/services/passwordRecoveryService'
+import { Copy, Check, MailCheck, ShieldAlert } from 'lucide-react'
+import { Badge, Button, ButtonLink, Container, Input } from '@/design-system'
+import {
+  passwordRecoveryService,
+  type SandboxRecoveryLookupResponse,
+} from '@/services/passwordRecoveryService'
 import { errorMessage } from '@/utils/errors'
+import {
+  extractRelativeResetPath,
+  validateRecoveryEmail,
+} from '@/utils/passwordRecovery.util'
+
+const SANDBOX_PREVIEW_ENABLED =
+  process.env.NODE_ENV !== 'production' &&
+  process.env.NEXT_PUBLIC_PASSWORD_RECOVERY_SANDBOX !== 'false'
 
 export function ForgotPassword() {
   const [email, setEmail] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [sentMessage, setSentMessage] = useState<string | null>(null)
+  const [sandboxPreview, setSandboxPreview] = useState<SandboxRecoveryLookupResponse | null>(null)
+  const [copiedToken, setCopiedToken] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault()
-    if (!/^\S+@\S+\.\S+$/.test(email.trim())) return setError('Informe um e-mail válido.')
+    const validationError = validateRecoveryEmail(email)
+    if (validationError) return setError(validationError)
 
     setError(null)
+    setSandboxPreview(null)
+    setCopiedToken(false)
     setIsSubmitting(true)
     try {
-      setSentMessage(await passwordRecoveryService.requestReset(email))
+      const message = await passwordRecoveryService.requestReset(email)
+      setSentMessage(message)
+
+      if (SANDBOX_PREVIEW_ENABLED) {
+        const preview = await passwordRecoveryService.getSandboxLastLink(email)
+        if (preview?.simulado && preview.envio) {
+          setSandboxPreview(preview)
+        }
+      }
     } catch (reason) {
       setError(errorMessage(reason, 'Não foi possível solicitar a recuperação de senha.'))
     } finally {
       setIsSubmitting(false)
+    }
+  }
+
+  const sandboxResetPath = sandboxPreview?.envio
+    ? extractRelativeResetPath(sandboxPreview.envio)
+    : null
+
+  const handleCopyToken = async () => {
+    const token = sandboxPreview?.envio?.token
+    if (!token || typeof navigator === 'undefined' || !navigator.clipboard) return
+    try {
+      await navigator.clipboard.writeText(token)
+      setCopiedToken(true)
+    } catch {
+      // Ignora indisponibilidade de clipboard no navegador
     }
   }
 
@@ -45,6 +84,46 @@ export function ForgotPassword() {
                 </p>
               </div>
             </div>
+
+            {SANDBOX_PREVIEW_ENABLED && sandboxPreview?.envio && sandboxResetPath && (
+              <div
+                role="region"
+                aria-label="Simulação acadêmica de link de recuperação"
+                className="flex flex-col gap-3 border border-terracota/40 bg-aubergine-400/10 p-4 text-sm"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-ink">
+                    <ShieldAlert className="h-4 w-4 text-terracota-600" aria-hidden="true" />
+                    Link simulado (Sandbox Acadêmico)
+                  </span>
+                  <Badge tone="neutral">Sem envio real</Badge>
+                </div>
+                <p className="text-xs text-ink-soft">{sandboxPreview.aviso}</p>
+                <div className="flex flex-col gap-1 border border-border bg-surface p-2.5 text-xs">
+                  <span className="text-ink-soft">Token descartável (uso único · 30 min):</span>
+                  <code className="break-all font-mono text-ink">{sandboxPreview.envio.token}</code>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <ButtonLink href={sandboxResetPath} variant="primary" size="sm">
+                    Abrir tela de redefinição
+                  </ButtonLink>
+                  <Button type="button" variant="outline" size="sm" onClick={() => void handleCopyToken()}>
+                    {copiedToken ? (
+                      <>
+                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                        Token copiado
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                        Copiar token
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </div>
+            )}
+
             <Link href="/entrar" className="text-sm font-medium text-terracota-600 underline-offset-4 hover:underline">
               Voltar para entrar
             </Link>

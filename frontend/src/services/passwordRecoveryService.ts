@@ -1,4 +1,28 @@
 import { apiRequest } from './api'
+import { passwordRequirements } from '@/utils/passwordRecovery.util'
+
+export { passwordRequirements }
+
+export interface SandboxRecoveryDispatch {
+  readonly simulado: true
+  readonly modo: 'local_sandbox'
+  readonly recuperacaoId: string
+  readonly emailDestinatario: string
+  readonly assunto: string
+  readonly urlRedefinicao: string
+  readonly caminhoRelativo: string
+  readonly token: string
+  readonly validadeMinutos: number
+  readonly geradoEm: string
+  readonly expiraEm: string
+}
+
+export interface SandboxRecoveryLookupResponse {
+  readonly simulado: true
+  readonly ambiente: 'sandbox'
+  readonly aviso: string
+  readonly envio: SandboxRecoveryDispatch | null
+}
 
 /** Recuperação de senha (HU-02). */
 export const passwordRecoveryService = {
@@ -19,11 +43,20 @@ export const passwordRecoveryService = {
     )
     return mensagem
   },
-}
 
-export const passwordRequirements = [
-  { label: 'Ao menos 8 caracteres', test: (value: string) => value.length >= 8 },
-  { label: 'Uma letra maiúscula', test: (value: string) => /[A-Z]/.test(value) },
-  { label: 'Um número', test: (value: string) => /\d/.test(value) },
-  { label: 'Um símbolo', test: (value: string) => /[^A-Za-z0-9]/.test(value) },
-] as const
+  /**
+   * Consulta estritamente acadêmica/sandbox: obtém o último link simulado quando o backend
+   * está em `EMAIL_PROVIDER=local_sandbox` fora de produção. Retorna `null` em produção ou quando desativado.
+   */
+  async getSandboxLastLink(email: string): Promise<SandboxRecoveryLookupResponse | null> {
+    try {
+      return await apiRequest<SandboxRecoveryLookupResponse>(
+        `/auth/sandbox/recuperacao-ultimo-link?email=${encodeURIComponent(email.trim())}`,
+        {},
+        'Simulação sandbox indisponível.',
+      )
+    } catch {
+      return null
+    }
+  },
+}
