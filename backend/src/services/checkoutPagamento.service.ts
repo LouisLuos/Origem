@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { invalidarCacheCatalogoSilenciosamente } from '../cache/catalogCache.js';
 import { pingRedis } from '../cache/redis.client.js';
 import { env } from '../config/env.js';
 import { createFreteProviderFromEnv } from '../integrations/frete.provider.js';
@@ -546,6 +547,10 @@ export function createCheckoutPagamentoService(deps?: CheckoutPagamentoServiceDe
         agora: new Date(),
         correlationId: input.correlationId,
       });
+
+      if (!resultado.duplicado) {
+        await invalidarCacheCatalogoSilenciosamente();
+      }
 
       if (resultado.outboxRegistrado) {
         dispararOutboxNaoBloqueante();

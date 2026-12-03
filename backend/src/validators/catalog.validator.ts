@@ -60,3 +60,15 @@ export const listarArtesaosQuerySchema = z
 
 export const produtoIdParamSchema = createIdParamSchema('produto');
 export const artesaoIdParamSchema = createIdParamSchema('artesão');
+
+export const recomendacoesQuerySchema = z.object({
+  limite: z.preprocess(
+    (v) => (v === undefined || v === '' ? undefined : v),
+    z.coerce
+      .number({ message: 'O parâmetro limite deve ser um número inteiro.' })
+      .int('O parâmetro limite deve ser um número inteiro.')
+      .min(1, 'O parâmetro limite deve ser no mínimo 1.')
+      .max(6, 'O parâmetro limite deve ser no máximo 6.')
+      .optional(),
+  ),
+});

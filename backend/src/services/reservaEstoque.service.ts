@@ -1,3 +1,4 @@
+import { invalidarCacheCatalogoSilenciosamente, type CatalogCache } from '../cache/catalogCache.js';
 import type {
   CancelamentoReservaResultado,
   ConfirmacaoReservaResultado,
@@ -20,6 +21,7 @@ export interface ReservaEstoqueService {
 
 export interface ReservaEstoqueServiceDeps {
   readonly repository?: ReservaEstoqueRepository;
+  readonly cache?: Pick<CatalogCache, 'invalidate'>;
 }
 
 export function createReservaEstoqueService(
@@ -29,12 +31,14 @@ export function createReservaEstoqueService(
 
   return {
     async reservar(usuarioId, entrada) {
-      return repository.criarGrupoReserva({
+      const resultado = await repository.criarGrupoReserva({
         usuarioId,
         idempotencyKey: entrada.idempotencyKey,
         payloadHash: entrada.payloadHash,
         itens: entrada.itens,
       });
+      await invalidarCacheCatalogoSilenciosamente(deps?.cache);
+      return resultado;
     },
 
     async listarMinhas(usuarioId, agora) {
@@ -42,19 +46,29 @@ export function createReservaEstoqueService(
     },
 
     async cancelarGrupo(grupoId, usuarioId) {
-      return repository.cancelarPorGrupo(grupoId, usuarioId);
+      const resultado = await repository.cancelarPorGrupo(grupoId, usuarioId);
+      await invalidarCacheCatalogoSilenciosamente(deps?.cache);
+      return resultado;
     },
 
     async cancelarItem(reservaId, usuarioId) {
-      return repository.cancelarReservaItem(reservaId, usuarioId);
+      const resultado = await repository.cancelarReservaItem(reservaId, usuarioId);
+      await invalidarCacheCatalogoSilenciosamente(deps?.cache);
+      return resultado;
     },
 
     async confirmarGrupo(grupoId, usuarioId) {
-      return repository.confirmarPorGrupo(grupoId, usuarioId);
+      const resultado = await repository.confirmarPorGrupo(grupoId, usuarioId);
+      await invalidarCacheCatalogoSilenciosamente(deps?.cache);
+      return resultado;
     },
 
     async expirarVencidas(agora) {
-      return repository.expirarReservasVencidas(agora);
+      const resultado = await repository.expirarReservasVencidas(agora);
+      if (resultado.reservasExpiradas > 0) {
+        await invalidarCacheCatalogoSilenciosamente(deps?.cache);
+      }
+      return resultado;
     },
   };
 }

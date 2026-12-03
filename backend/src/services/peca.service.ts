@@ -19,6 +19,7 @@ import {
   type FotoPecaValidada,
 } from '../validators/peca.validator.js';
 import { AppError } from '../utils/AppError.js';
+import { invalidarCacheCatalogoSilenciosamente, type CatalogCache } from '../cache/catalogCache.js';
 import { criarArmazenamentoFotosPeca } from '../config/fotosStorage.js';
 import { prismaPecaRepository } from '../repositories/prismaPeca.repository.js';
 import { sharpProcessadorImagemPeca } from '../utils/sharpImagemPeca.processor.js';
@@ -27,6 +28,7 @@ export interface PecaServiceDeps {
   readonly repository?: PecaRepository;
   readonly processadorImagem?: ProcessadorImagemPeca;
   readonly armazenamento?: ArmazenamentoFotosPeca;
+  readonly cache?: Pick<CatalogCache, 'invalidate'>;
 }
 
 export interface PecaService {
@@ -103,7 +105,7 @@ export function createPecaService(deps?: PecaServiceDeps): PecaService {
       const armazenadas = await otimizarEArmazenar(atelieId, dados.fotos);
 
       try {
-        return await repository.criarComFotos({
+        const criada = await repository.criarComFotos({
           atelieId,
           titulo: dados.titulo,
           descricao: dados.descricao,
@@ -122,6 +124,8 @@ export function createPecaService(deps?: PecaServiceDeps): PecaService {
             isPrincipal: index === dados.indiceFotoPrincipal,
           })),
         });
+        await invalidarCacheCatalogoSilenciosamente(deps?.cache);
+        return criada;
       } catch (err) {
         await removerSemPropagar(armazenadas);
         throw err;
@@ -155,6 +159,7 @@ export function createPecaService(deps?: PecaServiceDeps): PecaService {
       if (!atualizada) {
         throw new AppError('Peça não encontrada neste ateliê.', 404);
       }
+      await invalidarCacheCatalogoSilenciosamente(deps?.cache);
       return atualizada;
     },
 
@@ -172,6 +177,7 @@ export function createPecaService(deps?: PecaServiceDeps): PecaService {
       if (!fotos) {
         const atualizada = await repository.atualizarDados({ atelieId, pecaId, ...campos });
         if (!atualizada) throw naoEncontrada();
+        await invalidarCacheCatalogoSilenciosamente(deps?.cache);
         return atualizada;
       }
 
@@ -217,6 +223,7 @@ export function createPecaService(deps?: PecaServiceDeps): PecaService {
           .filter((foto) => !mantidas.has(foto.id))
           .map((foto) => ({ url: foto.url, caminho: foto.caminhoArmazenamento })),
       );
+      await invalidarCacheCatalogoSilenciosamente(deps?.cache);
       return atualizada;
     },
   };

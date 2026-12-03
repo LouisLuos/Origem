@@ -3,6 +3,7 @@ import {
   prismaCatalogoFtsRepository,
   type CatalogoFtsRepository,
   type ItemCatalogoFts,
+  type MecanismoBuscaCatalogo,
 } from '../repositories/catalogoFts.repository.js';
 
 export interface ListarCatalogoQuery {
@@ -24,7 +25,7 @@ export interface ListarCatalogoResultado {
     readonly totalPaginas: number;
     readonly temProxima: boolean;
     readonly temAnterior: boolean;
-    readonly mecanismoBusca: 'postgresql_fts_gin_ts_rank';
+    readonly mecanismoBusca: MecanismoBuscaCatalogo;
     readonly tempoExecucaoMs: number;
     readonly filtros: {
       readonly q: string | null;
@@ -52,7 +53,7 @@ export class CatalogoService {
     const polos = normalizarLista(query.polos);
     const tipologias = normalizarLista(query.tipologias);
 
-    const { itens, totalItens } = await this.repository.buscar({
+    const { itens, totalItens, mecanismoBusca } = await this.repository.buscar({
       q,
       polos,
       tipologias,
@@ -72,7 +73,7 @@ export class CatalogoService {
         totalPaginas,
         temProxima: page < totalPaginas,
         temAnterior: page > 1,
-        mecanismoBusca: 'postgresql_fts_gin_ts_rank',
+        mecanismoBusca: mecanismoBusca ?? 'postgresql_fts_gin_ts_rank',
         tempoExecucaoMs,
         filtros: {
           q: q ?? null,

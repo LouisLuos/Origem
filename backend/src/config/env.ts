@@ -74,6 +74,8 @@ const envSchema = z
       .default(DEV_DEFAULT_JWT_SECRET),
     JWT_EXPIRES_IN: z.string().default('7d'),
     IA_RECOMENDADOR_URL: z.string().url().optional().default('http://localhost:3002'),
+    IA_RECOMENDADOR_TIMEOUT_MS: z.coerce.number().int().min(200).max(30_000).default(2500),
+    CATALOG_CACHE_TTL_SECONDS: z.coerce.number().int().min(1).max(3600).default(60),
     APP_PUBLIC_URL: z.preprocess(
       (v) => (typeof v === 'string' && v.trim() === '' ? undefined : v),
       z.string().url('APP_PUBLIC_URL deve ser uma URL válida.').default('http://localhost:5173'),

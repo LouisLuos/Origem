@@ -1,21 +1,29 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
-import { ChevronRight, Heart, Minus, Plus, RotateCcw, ShieldCheck, ShoppingBag, Truck } from 'lucide-react'
+import { ChevronRight, Heart, Minus, Plus, RotateCcw, ShieldCheck, ShoppingBag, Sparkles, Truck } from 'lucide-react'
 import { Badge, Button, ButtonLink, Container, ProductCard, currency } from '@/design-system'
 import { getAvatarUrl } from '@/utils/avatar'
 import { getProductGalleryImages } from '@/utils/media'
-import { ResourceGate } from '@/components/AsyncState'
+import { LoadingBlock, ResourceGate } from '@/components/AsyncState'
 import { useArtisans } from '@/context/ArtisanContext'
 import { useCatalog } from '@/context/CatalogContext'
 import { useCart } from '@/context/CartContext'
 import { useFavorites } from '@/context/FavoritesContext'
 import { useProductFilter } from '@/context/ProductFilterContext'
+import {
+  recommendationService,
+  type ProductRecommendationsResponse,
+} from '@/services/recommendationService'
 import { findArtisanOf } from '@/utils/artisanMatch'
 import { resolveProductDetailStockState } from '@/utils/cartReservation.util'
+import {
+  formatRecommendationOriginLabel,
+  formatRecommendationReasons,
+} from '@/utils/recommendation.util'
 
 function DetailSection({ title, children, defaultOpen }: { title: string; children: ReactNode; defaultOpen?: boolean }) {
   return (
@@ -47,13 +55,44 @@ export function ProductDetail() {
   const { isFavorite: isFavoriteProduct, toggleFavorite } = useFavorites()
   const { selectTechnique } = useProductFilter()
 
-  const { products, getProduct, status, error, reload } = useCatalog()
+  const { getProduct, status, error, reload } = useCatalog()
   const { artisans } = useArtisans()
 
   const product = getProduct(id)
+  const productIdForRecommendations = product?.id ?? null
 
   const [activeImage, setActiveImage] = useState(0)
   const [quantity, setQuantity] = useState(1)
+  const [recommendations, setRecommendations] = useState<ProductRecommendationsResponse | null>(null)
+  const [recommendationsStatus, setRecommendationsStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle')
+
+  useEffect(() => {
+    if (!productIdForRecommendations) {
+      setRecommendations(null)
+      setRecommendationsStatus('idle')
+      return
+    }
+
+    let cancelled = false
+    setRecommendationsStatus('loading')
+
+    recommendationService
+      .listByProduct(productIdForRecommendations, 4)
+      .then((response) => {
+        if (cancelled) return
+        setRecommendations(response)
+        setRecommendationsStatus('ready')
+      })
+      .catch(() => {
+        if (cancelled) return
+        setRecommendations(null)
+        setRecommendationsStatus('error')
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [productIdForRecommendations])
 
   if (status !== 'ready' && !product) {
     return <ResourceGate status={status} label="Carregando peça…" error={error} onRetry={reload} spacing="detail" />
@@ -100,9 +139,7 @@ export function ProductDetail() {
     ? reservedByCurrentUser
     : Math.min(quantity, maxQuantity)
   const artisan = findArtisanOf(product, artisans)
-  const relatedProducts = products
-    .filter((item) => item.technique === product.technique && item.id !== product.id)
-    .slice(0, 4)
+  const recommendedProducts = recommendations?.dados ?? []
 
   const goToTechnique = () => {
     selectTechnique(product.technique)
@@ -340,21 +377,46 @@ export function ProductDetail() {
           </div>
         </div>
 
-        {relatedProducts.length > 0 && (
-          <div className="mt-16 flex flex-col gap-8 border-t border-border pt-16 sm:mt-20 sm:pt-20">
-            <h2 className="text-xl font-semibold text-ink sm:text-2xl">Você também pode gostar</h2>
-            <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
-              {relatedProducts.map((related) => (
-                <ProductCard
-                  key={related.id}
-                  product={related}
-                  isFavorite={isFavoriteProduct(related.id)}
-                  onToggleFavorite={toggleFavorite}
-                  onAddToCart={addItem}
-                />
-              ))}
+        {(recommendationsStatus === 'loading' || recommendedProducts.length > 0) && (
+          <section
+            aria-label="Recomendações de peças afins"
+            className="mt-16 flex flex-col gap-8 border-t border-border pt-16 sm:mt-20 sm:pt-20"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-xl font-semibold text-ink sm:text-2xl">Você também pode gostar</h2>
+              {recommendations && (
+                <Badge tone={recommendations.origem === 'ia' ? 'oliva' : 'neutral'} className="inline-flex items-center gap-1.5">
+                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  {formatRecommendationOriginLabel(recommendations.origem)}
+                </Badge>
+              )}
             </div>
-          </div>
+
+            {recommendationsStatus === 'loading' ? (
+              <LoadingBlock label="Buscando peças recomendadas…" />
+            ) : (
+              <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+                {recommendedProducts.map((recommended) => {
+                  const reasons = formatRecommendationReasons(recommended.motivos)
+                  return (
+                    <div key={recommended.id} className="flex flex-col gap-2">
+                      <ProductCard
+                        product={recommended}
+                        isFavorite={isFavoriteProduct(recommended.id)}
+                        onToggleFavorite={toggleFavorite}
+                        onAddToCart={addItem}
+                      />
+                      {reasons.length > 0 && (
+                        <p className="text-xs text-ink-soft">
+                          {reasons.join(' · ')}
+                        </p>
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+          </section>
         )}
       </Container>
     </main>
