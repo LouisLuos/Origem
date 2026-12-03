@@ -105,15 +105,20 @@ def test_api_contract(monkeypatch):
     monkeypatch.setenv("DOCKER_SOCKET", "/nonexistent/origem.sock")
     monkeypatch.setenv("CATALOG_HEALTH_URL", "http://127.0.0.1:1/health")
     monkeypatch.setenv("RECOMMENDATION_HEALTH_URL", "http://127.0.0.1:1/health")
+    monkeypatch.setenv("NETWORK_PROBE_HOST", "127.0.0.1")
+    monkeypatch.setenv("NETWORK_PROBE_COUNT", "2")
+    monkeypatch.setenv("NETWORK_PROBE_TIMEOUT", "0.5")
     prefix = "/api/v1/monitoring"
     with TestClient(app) as client:
         until = time.monotonic() + 12
         while time.monotonic() < until:
             snapshot = client.get(prefix + "/snapshot").json()
-            if len(snapshot["sampled_at"]) == 3:
+            if len(snapshot["sampled_at"]) >= 4:
                 break
             time.sleep(0.05)
         assert snapshot["host"] and snapshot["containers"] is None and "containers" in snapshot["errors"]
+        assert snapshot["network"] is not None
+        assert client.get(prefix + "/network").status_code == 200
         assert client.get(prefix + "/services/catalog").json()["healthy"] is False
         assert client.get(prefix + "/services/missing").status_code == 404
         events = client.get(prefix + "/events").json()
@@ -122,3 +127,4 @@ def test_api_contract(monkeypatch):
         assert client.get(prefix + "/events?limit=0").status_code == 422
         assert client.get("/health").status_code == 200
         assert prefix + "/snapshot" in client.get("/openapi.json").json()["paths"]
+        assert prefix + "/network" in client.get("/openapi.json").json()["paths"]

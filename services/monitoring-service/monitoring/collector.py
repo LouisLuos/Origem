@@ -53,6 +53,12 @@ class Store:
             elif source == "services":
                 for row in value:
                     self._transition(row.name, "health", "up" if row.healthy else "down", now)
+            elif source == "network":
+                state = "available" if value.probe_available else "degraded"
+                self._transition("network", "network", state, now, initial=False)
+                if value.packet_loss_percent is not None:
+                    loss_state = "packet_loss" if value.packet_loss_percent > 0 else "no_loss"
+                    self._transition("network", "network", loss_state, now, initial=loss_state == "packet_loss")
             elif source == "containers":
                 current = HashTable()
                 for row in value:
@@ -97,6 +103,10 @@ class Store:
                 raise LookupError("sem amostra")
             index = sequential_search(rows, name, key=lambda item: item.name)
             return rows[index] if index >= 0 else None
+
+    def network(self):
+        with self.lock:
+            return self.snapshot.network.model_copy(deep=True) if self.snapshot.network else None
 
 
 class Collector:

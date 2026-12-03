@@ -38,7 +38,8 @@ Base no navegador local: `http://localhost:3003/api/v1/monitoring`. Em código e
 
 | GET | Resposta |
 | --- | --- |
-| `/snapshot` | Objeto com `host`, `containers`, `services`, `sampled_at`, `errors` e `memory_threshold_percent`. Cada fonte tem seu próprio timestamp UTC e intervalo. |
+| `/snapshot` | Objeto com `host`, `containers`, `services`, `network`, `sampled_at`, `errors` e `memory_threshold_percent`. Cada fonte tem seu próprio timestamp UTC e intervalo. |
+| `/network` | Última amostra real de rede (`NetworkSample`) com latência (atual/média/P95), jitter, perda de pacotes, vazão RX/TX, descartes/erros de interface e histórico recente. Retorna 503 se ainda sem amostra. |
 | `/services/{name}` | Última sondagem de `catalog` ou `recommendation`. 404 para nome desconhecido após a primeira amostra, 503 para fonte sem amostra. |
 | `/events?after=0&limit=100` | Array crescente por ID. `after` é exclusivo. Limite de 1 a 256, 422 para parâmetros inválidos. |
 | `/events/{id}` | Evento com `id`, `timestamp`, `source`, `kind` e `state`. 404 se expirado ou inexistente. |
@@ -51,6 +52,7 @@ Base no navegador local: `http://localhost:3003/api/v1/monitoring`. Em código e
 | `host` | `cpu_percent_per_core` na ordem das CPUs lógicas, `memory_total_bytes`, `memory_used_bytes` (total menos disponível), `memory_percent`, `disk_total_bytes`, `disk_used_bytes`, `disk_percent`, `disk_path`, `disk_read_bytes` e `disk_write_bytes` acumulados dos dispositivos visíveis. `processes`, `visible_threads`, `processes_without_thread_count` e `top_processes_by_threads` com PID, nome e número de threads. |
 | `containers[]` | `id`, `name`, `status`, `cpu_percent` (100% equivale a um núcleo), `cpu_limit_cores`, `cpuset`, `memory_usage_bytes` (uso bruto do Engine), `memory_limit_bytes` (limite configurado), `restarts`, `oom_killed`, `stats_available`. |
 | `services[]` | `name`, `healthy`, `http_status` (null em falha de transporte), `latency_ms` incluindo o tempo da tentativa, `uptime_seconds` informado pela própria API desde a inicialização. Em falha que impeça obter o uptime, o valor é null. |
+| `network` | `probe_target`, `probe_method` (`icmp` ou `tcp_connect`), `probe_available`, `probe_error`, `probes_sent`, `probes_received`, `latency_current_ms`, `latency_avg_ms`, `latency_p95_ms`, `jitter_ms`, `packet_loss_percent`, `interface_available`, `rx_bytes_per_sec`, `tx_bytes_per_sec`, `rx_mbps`, `tx_mbps`, `packets_dropped_in/out`, `errors_in/out`, `interval_dropped_in/out`, `interval_errors_in/out` e `history[]` (últimas 30 amostras). |
 
 **Eventos e alertas.** `kind=health` registra `up/down`. `kind=memory` registra entrada em `high` e recuperação em `normal`. `kind=container` registra estado do Engine, remoção observada, mudança de contador de reinícios e `oom_killed` observado. `kind=collection` registra indisponibilidade e recuperação de uma fonte. Datas em UTC. Os últimos 256 eventos ficam na memória. Ao reiniciar o monitor os IDs recomeçam. Após reinício ou lacuna na sequência, releia a janela retida a partir de zero. Para identificar alertas ativos desde a primeira consulta, compare a RAM do host e o uso/limite de cada container com `memory_threshold_percent`.
 
@@ -99,3 +101,44 @@ Os fontes abaixo ficam em `services/monitoring-service/monitoring/`. Listas Pyth
 | Busca sequencial | `algorithms.py` e `collector.py`, consulta de serviço por nome | O(n), auxiliar O(1). |
 | Busca binária | `algorithms.py` e `collector.py`, consulta de evento no vetor ordenado por ID | Busca O(log n) e auxiliar O(1). Materializar o vetor da fila custa O(n) de tempo e espaço. |
 | Race condition e correção | `concurrency.py`, uma barreira força duas ou mais threads a ler o mesmo contador antes de escrever. A versão protegida engloba leitura e escrita no lock | Com quatro threads e quatro incrementos, o resultado reproduzível é 1 sem proteção e 4 com proteção. |
+
+---
+
+## Métricas Reais de Rede (`monitoring/network.py`)
+
+A quarta thread produtora (`network`) coleta métricas reais de rede mantendo separação estrita entre **sondas de rede (ICMP/TCP)**, **contadores de interface do SO (`psutil.net_io_counters`)** e **saúde HTTP das APIs (`services`)**. Quando qualquer fonte está indisponível por permissão, ausência de amostra anterior ou reinício de contador, o campo é publicado como `null` (**Sem leitura** no painel) — nunca como zero inventado.
+
+### Origem, Fórmulas e Unidades
+
+| Métrica | Origem Real | Fórmula | Unidade |
+|---|---|---|---|
+| **Latência atual** (`latency_current_ms`) | Último RTT válido da rajada de sondas (`ping` ICMP ou fallback `socket.create_connection` TCP) | $L_{\text{atual}} = \text{RTT}_k$ (`null` se a rajada atual não tiver respostas) | `ms` |
+| **Latência média** (`latency_avg_ms`) | Janela deslizante (`Queue`, até 40 RTTs válidos) | $\bar{L} = \frac{1}{n}\sum_{i=1}^{n} L_i$ | `ms` |
+| **Latência P95** (`latency_p95_ms`) | Janela deslizante ordenada via `merge_sort` próprio | Interpolação linear na posição $p = 0{,}95 \cdot (n - 1)$ sobre os RTTs ordenados | `ms` |
+| **Jitter** (`jitter_ms`) | Diferenças consecutivas de RTT (exige $\ge 2$ medições válidas) | $J = \frac{1}{n-1}\sum_{i=2}^{n} \lvert L_i - L_{i-1} \rvert$ | `ms` |
+| **Perda de pacotes** (`packet_loss_percent`) | Sondas reais enviadas vs respondidas na rajada (padrão 4 pacotes, alvo `NETWORK_PROBE_HOST=1.1.1.1`) | $\text{Perda} = \frac{\text{Enviados} - \text{Recebidos}}{\text{Enviados}} \times 100$ | `%` |
+| **Vazão RX / TX** (`rx_bytes_per_sec`, `tx_bytes_per_sec`, `rx_mbps`, `tx_mbps`) | Delta entre duas leituras consecutivas de `psutil.net_io_counters()` em intervalo $\Delta t > 0$ (retorna `null` na 1ª amostra ou em reinício de contador) | $\text{B/s} = \frac{B_t - B_{t-1}}{\Delta t}$, $\text{Mbps} = \frac{\text{B/s} \times 8}{10^6}$ | `B/s` e `Mbps` |
+| **Descartes e erros de interface** (`packets_dropped_in/out`, `errors_in/out`, `interval_*`) | Contadores cumulativos e deltas por ciclo de `psutil.net_io_counters()` | $\Delta C = C_t - C_{t-1}$ (`null` se $C_t < C_{t-1}$) | pacotes / erros |
+
+### Evidência de Coleta Real e Interpretação Técnica
+
+Amostra real coletada em **03/12/2026** via `NetworkSource(probe_host="1.1.1.1", probe_count=4)` (ICMP real em Windows 11):
+- **Sonda ICMP:** `4/4` respostas, **`packet_loss_percent = 0.0%`**, **`latency_current_ms = 113.0 ms`**, **`latency_avg_ms = 114.25 ms`**, **`latency_p95_ms = 115.85 ms`**, **`jitter_ms = 1.333 ms`**.
+- **Interpretação:** perda zero e jitter muito baixo (`1,333 ms`) indicam enlace estável sem congestionamento nem variação abrupta entre pacotes. A latência P95 (`115,85 ms`) está adequada para navegação web e APIs REST (< 150 ms). A ausência de `psutil` no Python global do host foi reportada fielmente como `interface_available: false` e campos de vazão/descartes em `null`.
+
+### Limitações por Ambiente (Local, Docker e Nuvem/Render)
+
+- **Execução local (Windows/Linux):** `ping` ICMP funciona nativamente; contadores de interface exigem `psutil` instalado (`.venv`).
+- **Docker Compose:** a imagem `monitoring-service` inclui `iputils-ping` e `psutil`. Em Docker Desktop/WSL2, `psutil.net_io_counters()` mede as interfaces da VM Linux do Engine.
+- **Hospedagem gratuita em nuvem (ex.: Render):**
+  - O socket `/var/run/docker.sock` não existe: o coletor detecta a ausência (ou `ENABLE_DOCKER_MONITOR=false`), marca `containers` como indisponível e mantém `host`, `services` e `network` operando normalmente.
+  - Se o container não tiver permissão para ICMP (`CAP_NET_RAW` / `ping_group_range`), o coletor alterna automaticamente para sondas reais de handshake **TCP** (`socket.create_connection` em `NETWORK_PROBE_TCP_PORT=443`) e informa explicitamente `probe_method: "tcp_connect"` no payload e no painel.
+  - Configure `CORS_ORIGINS` no `monitoring-service` e `NEXT_PUBLIC_MONITORING_API_URL` no frontend para apontar para a URL pública da nuvem.
+
+### Como Demonstrar ao Professor
+
+1. Com o ambiente ativo (`docker compose up --build -d --wait`), abra `http://localhost:5173/monitoramento#rede`.
+2. Mostre os badges de disponibilidade separados (**Sondas ICMP/TCP** vs **Interface SO**) e a interpretação automática no topo da seção.
+3. Aponte os 4 cards: **Latência (atual/média/P95)**, **Perda de pacotes e Jitter**, **Vazão RX/TX (Mbps e B/s)** e **Descartes/Erros de interface** (ressaltando a separação entre perda de sonda, erro de interface e falha HTTP).
+4. Gere tráfego real (ex.: abrir `/laboratorio-de-desempenho` ou baixar uma página) e aguarde o ciclo de 5 s para observar a variação real de RX/TX e o histórico na tabela inferior.
+5. Para comprovar resiliência sem Docker Socket (cenário Render), remova a montagem do socket ou defina `ENABLE_DOCKER_MONITOR=false`: o card de Containers exibirá **Sem leitura**, enquanto **Rede**, **Hardware** e **Serviços** permanecerão operacionais.

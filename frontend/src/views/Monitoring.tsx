@@ -1,10 +1,18 @@
 'use client'
 
-import { Activity, AlertTriangle, Boxes, Cpu, History, Layers, type LucideIcon } from 'lucide-react'
+import { Activity, AlertTriangle, Boxes, Cpu, History, Layers, Network, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Badge, Container } from '@/design-system'
 import { useMonitoring } from '@/hooks/useMonitoring'
-import type { ContainerSample, HostSample, MonitorEvent, ServiceSample, Snapshot, Source } from '@/services/monitoringService'
+import type {
+  ContainerSample,
+  HostSample,
+  MonitorEvent,
+  NetworkSample,
+  ServiceSample,
+  Snapshot,
+  Source,
+} from '@/services/monitoringService'
 
 const missing = 'Sem leitura'
 const card = 'min-w-0 border border-border bg-surface p-5 sm:p-6'
@@ -12,12 +20,13 @@ const number = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 })
 const date = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'medium' })
 const labels: Record<string, string> = {
   up: 'Disponível', down: 'Indisponível', available: 'Disponível', unavailable: 'Indisponível',
+  degraded: 'Degradada', packet_loss: 'Perda de pacotes', no_loss: 'Sem perda de pacotes',
   high: 'Memória alta', normal: 'Memória normal', running: 'Em execução', exited: 'Encerrado',
   restarting: 'Reiniciando', restarted: 'Reiniciado', removed: 'Removido', paused: 'Pausado',
   dead: 'Inativo', created: 'Criado', oom_killed: 'Encerrado por falta de memória',
 }
-const kinds = { health: 'Saúde', memory: 'Memória', container: 'Container', collection: 'Coleta' }
-const adverse = new Set(['high', 'down', 'unavailable', 'oom_killed', 'dead', 'exited', 'restarting'])
+const kinds = { health: 'Saúde', memory: 'Memória', container: 'Container', collection: 'Coleta', network: 'Rede' }
+const adverse = new Set(['high', 'down', 'unavailable', 'degraded', 'packet_loss', 'oom_killed', 'dead', 'exited', 'restarting'])
 
 function metric(value: number | null, unit = '') {
   return value == null ? missing : number.format(value) + unit
@@ -144,6 +153,153 @@ function Services({ rows }: { rows: ServiceSample[] }) {
   </article>)}</div>
 }
 
+function interpretNetwork(net: NetworkSample): string {
+  if (!net.probe_available && !net.interface_available) {
+    return 'Sem leitura de sondas nem de contadores de interface neste ambiente.'
+  }
+  const notes: string[] = []
+  if (!net.probe_available) {
+    notes.push(`Sondagem indisponível (${net.probe_error ?? 'sem resposta'})`)
+  } else {
+    if (net.packet_loss_percent != null) {
+      if (net.packet_loss_percent === 0) notes.push('Sem perda de pacotes nas sondas')
+      else if (net.packet_loss_percent <= 5) notes.push(`Perda moderada (${metric(net.packet_loss_percent, '%')})`)
+      else notes.push(`Perda elevada (${metric(net.packet_loss_percent, '%')}) — risco de retransmissões`)
+    }
+    if (net.latency_p95_ms != null) {
+      if (net.latency_p95_ms <= 50) notes.push(`latência P95 excelente (${metric(net.latency_p95_ms, ' ms')})`)
+      else if (net.latency_p95_ms <= 150) notes.push(`latência P95 adequada (${metric(net.latency_p95_ms, ' ms')})`)
+      else notes.push(`latência P95 elevada (${metric(net.latency_p95_ms, ' ms')})`)
+    }
+    if (net.jitter_ms != null) {
+      notes.push(net.jitter_ms <= 15 ? `jitter estável (${metric(net.jitter_ms, ' ms')})` : `jitter alto (${metric(net.jitter_ms, ' ms')})`)
+    }
+  }
+  if (!net.interface_available) {
+    notes.push('contadores de interface (vazão/erros) indisponíveis')
+  } else if (net.rx_bytes_per_sec == null || net.tx_bytes_per_sec == null) {
+    notes.push('aguardando segunda amostra para calcular vazão RX/TX')
+  }
+  return notes.join(' · ') + '.'
+}
+
+function NetworkPanel({ net }: { net: NetworkSample }) {
+  const probeLabel = net.probe_method === 'icmp'
+    ? 'ICMP (ping)'
+    : net.probe_method === 'tcp_connect'
+      ? 'TCP handshake (fallback)'
+      : 'Indisponível'
+  const recentHistory = net.history.slice(-10).reverse()
+  return <div className="space-y-4">
+    <div className={card}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <Badge tone={net.probe_available ? 'oliva' : 'terracota'}>
+            Sondas ({probeLabel}): {net.probe_available ? 'Disponível' : 'Indisponível'}
+          </Badge>
+          <Badge tone={net.interface_available ? 'oliva' : 'terracota'}>
+            Interface SO: {net.interface_available ? 'Disponível' : 'Indisponível'}
+          </Badge>
+          <span className="text-xs text-ink-soft">Alvo: <code>{net.probe_target}</code></span>
+        </div>
+        {net.probes_sent != null && net.probes_received != null && (
+          <span className="text-xs text-ink-soft">
+            Última rajada: {net.probes_received}/{net.probes_sent} respostas
+          </span>
+        )}
+      </div>
+      <p className="mt-3 text-sm text-ink-soft">{interpretNetwork(net)}</p>
+    </div>
+
+    <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
+      <div className={card}>
+        <h3>Latência (sondas)</h3>
+        <dl className="mt-3 grid grid-cols-3 gap-2">
+          <Field label="Atual">{metric(net.latency_current_ms, ' ms')}</Field>
+          <Field label="Média">{metric(net.latency_avg_ms, ' ms')}</Field>
+          <Field label="P95">{metric(net.latency_p95_ms, ' ms')}</Field>
+        </dl>
+      </div>
+      <div className={card}>
+        <h3>Perda e Jitter</h3>
+        <dl className="mt-3 grid grid-cols-2 gap-3">
+          <Field label="Perda de pacotes">{metric(net.packet_loss_percent, '%')}</Field>
+          <Field label="Jitter">{metric(net.jitter_ms, ' ms')}</Field>
+        </dl>
+        {net.probe_error && <p className="mt-2 text-xs text-ink-soft">Motivo: {net.probe_error}</p>}
+      </div>
+      <div className={card}>
+        <h3>Vazão de rede (interface)</h3>
+        <dl className="mt-3 grid grid-cols-2 gap-3">
+          <Field label="RX">{net.rx_mbps == null ? missing : `${metric(net.rx_mbps, ' Mbps')}`}</Field>
+          <Field label="TX">{net.tx_mbps == null ? missing : `${metric(net.tx_mbps, ' Mbps')}`}</Field>
+        </dl>
+        <p className="mt-2 text-xs text-ink-soft">
+          RX: {net.rx_bytes_per_sec == null ? missing : `${bytes(net.rx_bytes_per_sec)}/s`} · TX:{' '}
+          {net.tx_bytes_per_sec == null ? missing : `${bytes(net.tx_bytes_per_sec)}/s`}
+        </p>
+      </div>
+      <div className={card}>
+        <h3>Descartes e erros (interface)</h3>
+        <dl className="mt-3 grid grid-cols-2 gap-2">
+          <Field label="Drop IN / OUT">
+            {net.packets_dropped_in == null || net.packets_dropped_out == null
+              ? missing
+              : `${metric(net.packets_dropped_in)} / ${metric(net.packets_dropped_out)}`}
+          </Field>
+          <Field label="Erros IN / OUT">
+            {net.errors_in == null || net.errors_out == null
+              ? missing
+              : `${metric(net.errors_in)} / ${metric(net.errors_out)}`}
+          </Field>
+        </dl>
+        <p className="mt-2 text-xs text-ink-soft">
+          Intervalo: drop {net.interval_dropped_in ?? missing}/{net.interval_dropped_out ?? missing} ·
+          erros {net.interval_errors_in ?? missing}/{net.interval_errors_out ?? missing}
+        </p>
+      </div>
+    </div>
+
+    <div className={card}>
+      <h3>Histórico recente de medições de rede</h3>
+      {recentHistory.length ? (
+        <div className="mt-3 overflow-x-auto">
+          <table className="w-full text-left text-xs sm:text-sm">
+            <thead className="border-b border-border text-ink-soft">
+              <tr>
+                <th className="py-2 pr-3">Horário</th>
+                <th className="py-2 pr-3 text-right">Latência</th>
+                <th className="py-2 pr-3 text-right">P95</th>
+                <th className="py-2 pr-3 text-right">Jitter</th>
+                <th className="py-2 pr-3 text-right">Perda</th>
+                <th className="py-2 pr-3 text-right">RX</th>
+                <th className="py-2 text-right">TX</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {recentHistory.map((row) => (
+                <tr key={row.timestamp}>
+                  <td className="py-2 pr-3 tabular-nums text-ink-soft">
+                    {date.format(new Date(row.timestamp))}
+                  </td>
+                  <td className="py-2 pr-3 text-right tabular-nums">{metric(row.latency_current_ms, ' ms')}</td>
+                  <td className="py-2 pr-3 text-right tabular-nums">{metric(row.latency_p95_ms, ' ms')}</td>
+                  <td className="py-2 pr-3 text-right tabular-nums">{metric(row.jitter_ms, ' ms')}</td>
+                  <td className="py-2 pr-3 text-right tabular-nums">{metric(row.packet_loss_percent, '%')}</td>
+                  <td className="py-2 pr-3 text-right tabular-nums">{metric(row.rx_mbps, ' Mbps')}</td>
+                  <td className="py-2 text-right tabular-nums">{metric(row.tx_mbps, ' Mbps')}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p className="mt-2 text-sm text-ink-soft">Aguardando amostras de rede…</p>
+      )}
+    </div>
+  </div>
+}
+
 function EventList({ rows }: { rows: MonitorEvent[] }) {
   return <ol className="divide-y divide-border">{rows.map(e => <li key={e.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-3 text-sm">
     <time className="tabular-nums text-ink-soft" dateTime={e.timestamp}>{date.format(new Date(e.timestamp))}</time>
@@ -165,12 +321,16 @@ export function Monitoring() {
     </Container></div>
     <Container className="space-y-9 pt-6">
       <nav aria-label="Seções do monitoramento" className="flex flex-wrap gap-x-5 text-sm font-semibold text-terracota-700">
-        {[['#hardware', 'Hardware e SO'], ['#containers', 'Containers'], ['#servicos', 'Serviços'], ['#eventos', 'Eventos']].map(([href, label]) =>
+        {[['#hardware', 'Hardware e SO'], ['#rede', 'Rede'], ['#containers', 'Containers'], ['#servicos', 'Serviços'], ['#eventos', 'Eventos']].map(([href, label]) =>
           <a key={href} href={href} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">{label}</a>)}
       </nav>
       <Section id="hardware" title="Hardware e sistema operacional" icon={Cpu} sampled={sample?.sampled_at.host}
         origin="Métricas do SO do coletor via psutil. No Docker Desktop, a origem é a VM Linux.">
         {sample?.host ? <Host host={sample.host} threshold={sample.memory_threshold_percent} /> : <SourceState source="host" sample={sample} failed={snapshot.failed} />}
+      </Section>
+      <Section id="rede" title="Rede (sondas reais e interface)" icon={Network} sampled={sample?.sampled_at.network}
+        origin="Sondas reais (ICMP/TCP) para latência, perda e jitter separadas dos contadores de interface (vazão RX/TX, descartes e erros via psutil).">
+        {sample?.network ? <NetworkPanel net={sample.network} /> : <SourceState source="network" sample={sample} failed={snapshot.failed} />}
       </Section>
       <Section id="containers" title="Containers" icon={Boxes} sampled={sample?.sampled_at.containers}
         origin="Docker Engine · containers deste projeto Compose. 100% de CPU equivale a um núcleo.">
