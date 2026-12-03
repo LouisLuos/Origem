@@ -6,4 +6,4 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY origem_aed/ ./origem_aed/
 COPY catalog-service/app/ ./app/
 COPY catalog-service/data/ ./data/
-CMD ["python", "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "3001"]
+CMD ["sh", "-c", "python -m uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-3001}"]

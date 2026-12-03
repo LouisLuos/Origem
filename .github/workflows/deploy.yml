@@ -1,0 +1,58 @@
+name: CD — Deploy automático no Render (após CI)
+
+on:
+  workflow_run:
+    workflows: ["Build e testes do Origem"]
+    types: [completed]
+    branches: [David, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-render:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verificar segredos de Deploy Hook do Render
+        id: check
+        env:
+          HOOK_CATALOG: ${{ secrets.RENDER_DEPLOY_HOOK_CATALOG }}
+          HOOK_RECOMMENDATION: ${{ secrets.RENDER_DEPLOY_HOOK_RECOMMENDATION }}
+          HOOK_MONITORING: ${{ secrets.RENDER_DEPLOY_HOOK_MONITORING }}
+          HOOK_FRONTEND: ${{ secrets.RENDER_DEPLOY_HOOK_FRONTEND }}
+        run: |
+          if [ -z "$HOOK_CATALOG" ] && [ -z "$HOOK_RECOMMENDATION" ] && [ -z "$HOOK_MONITORING" ] && [ -z "$HOOK_FRONTEND" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "Nenhum RENDER_DEPLOY_HOOK_* configurado nos Secrets do repositório."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Disparar deploy dos serviços configurados no Render
+        if: steps.check.outputs.configured == 'true'
+        env:
+          HOOK_CATALOG: ${{ secrets.RENDER_DEPLOY_HOOK_CATALOG }}
+          HOOK_RECOMMENDATION: ${{ secrets.RENDER_DEPLOY_HOOK_RECOMMENDATION }}
+          HOOK_MONITORING: ${{ secrets.RENDER_DEPLOY_HOOK_MONITORING }}
+          HOOK_FRONTEND: ${{ secrets.RENDER_DEPLOY_HOOK_FRONTEND }}
+        run: |
+          trigger_hook() {
+            local name="$1"
+            local url="$2"
+            if [ -n "$url" ]; then
+              echo "Acionando deploy de $name..."
+              curl --fail --silent --show-error -X POST "$url" >/dev/null
+              echo "Deploy de $name acionado com sucesso."
+            else
+              echo "Deploy hook de $name não configurado; pulando."
+            fi
+          }
+          trigger_hook "origem-catalog" "$HOOK_CATALOG"
+          trigger_hook "origem-recommendation" "$HOOK_RECOMMENDATION"
+          trigger_hook "origem-monitoring" "$HOOK_MONITORING"
+          trigger_hook "origem-frontend" "$HOOK_FRONTEND"
+

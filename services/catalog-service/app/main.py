@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import os
 import time
 from contextlib import asynccontextmanager
 from typing import Literal
@@ -313,6 +314,15 @@ async def medir_lote(
 # ---------------------------------------------------------------------------
 
 
+def _require_admin_token(request: Request) -> None:
+    expected = os.getenv("INVENTORY_ADMIN_TOKEN", "").strip()
+    if not expected:
+        return
+    provided = request.headers.get("x-admin-token", "").strip()
+    if provided != expected:
+        raise HTTPException(status_code=401, detail="Token administrativo inválido ou ausente.")
+
+
 @app.get("/api/v1/estoque", response_model=EstoqueResumoResponse, tags=["Estoque e Pedidos (AED)"])
 async def consultar_estoque(ordenado: bool = Query(default=False)):
     """Retorna o estoque mantido em memória (LinkedList) ou em ordem de código (BST)."""
@@ -331,8 +341,9 @@ async def consultar_estoque(ordenado: bool = Query(default=False)):
     status_code=201,
     tags=["Estoque e Pedidos (AED)"],
 )
-async def cadastrar_produto_estoque(body: CadastroProdutoEstoqueRequest):
+async def cadastrar_produto_estoque(body: CadastroProdutoEstoqueRequest, request: Request):
     """Cadastra produto sincronizando LinkedList, HashTable, SearchTree e vetor ordenado."""
+    _require_admin_token(request)
     try:
         return inventory_manager.cadastrar_produto(
             codigo=body.codigo,
@@ -354,8 +365,9 @@ async def cadastrar_produto_estoque(body: CadastroProdutoEstoqueRequest):
     response_model=ProdutoEstoquePublico,
     tags=["Estoque e Pedidos (AED)"],
 )
-async def remover_produto_estoque(codigo: str):
+async def remover_produto_estoque(codigo: str, request: Request):
     """Remove produto de todas as estruturas de estoque e empilha operação para desfazer."""
+    _require_admin_token(request)
     try:
         return inventory_manager.remover_produto(codigo)
     except ProductNotFoundError as exc:
@@ -432,8 +444,9 @@ async def consultar_historico_estoque():
     response_model=DesfazerResponse,
     tags=["Estoque e Pedidos (AED)"],
 )
-async def desfazer_operacao_estoque():
+async def desfazer_operacao_estoque(request: Request):
     """Desfaz a última operação elegível da pilha de histórico sob controle de concorrência."""
+    _require_admin_token(request)
     try:
         return inventory_manager.desfazer_ultima_operacao()
     except EmptyHistoryError as exc:

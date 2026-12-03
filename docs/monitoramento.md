@@ -132,7 +132,7 @@ Amostra real coletada em **03/12/2026** via `NetworkSource(probe_host="1.1.1.1",
 - **Docker Compose:** a imagem `monitoring-service` inclui `iputils-ping` e `psutil`. Em Docker Desktop/WSL2, `psutil.net_io_counters()` mede as interfaces da VM Linux do Engine.
 - **Hospedagem gratuita em nuvem (ex.: Render):**
   - O socket `/var/run/docker.sock` não existe: o coletor detecta a ausência (ou `ENABLE_DOCKER_MONITOR=false`), marca `containers` como indisponível e mantém `host`, `services` e `network` operando normalmente.
-  - Se o container não tiver permissão para ICMP (`CAP_NET_RAW` / `ping_group_range`), o coletor alterna automaticamente para sondas reais de handshake **TCP** (`socket.create_connection` em `NETWORK_PROBE_TCP_PORT=443`) e informa explicitamente `probe_method: "tcp_connect"` no payload e no painel.
+  - Se o container não tiver permissão para ICMP (`CAP_NET_RAW` / `ping_group_range`), o coletor alterna automaticamente para sondas reais de handshake **TCP** (`socket.create_connection` em `NETWORK_PROBE_TCP_PORT=443`), informa explicitamente `probe_method: "tcp_connect"` e mantém `packet_loss_percent` como `null` (**Sem leitura**), sem apresentar falhas de conexão TCP como perda real de pacotes ICMP.
   - Configure `CORS_ORIGINS` no `monitoring-service` e `NEXT_PUBLIC_MONITORING_API_URL` no frontend para apontar para a URL pública da nuvem.
 
 ### Como Demonstrar ao Professor

@@ -6,4 +6,4 @@ COPY monitoring-service/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY origem_aed/ ./origem_aed/
 COPY monitoring-service/monitoring/ ./monitoring/
-CMD ["python", "-m", "uvicorn", "monitoring.api:app", "--host", "0.0.0.0", "--port", "3003"]
+CMD ["sh", "-c", "python -m uvicorn monitoring.api:app --host 0.0.0.0 --port ${PORT:-3003}"]

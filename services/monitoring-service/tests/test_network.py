@@ -170,7 +170,7 @@ def test_network_source_fallback_tcp_e_ausencia_interface():
             "rtts": [21.0, 23.0, 22.0, 24.0],
             "sent": 4,
             "received": 4,
-            "loss_percent": 0.0,
+            "loss_percent": None,
             "error": None,
         },
     )
@@ -179,6 +179,7 @@ def test_network_source_fallback_tcp_e_ausencia_interface():
     assert sample.rx_bytes_per_sec is None and sample.packets_dropped_in is None
     assert sample.probe_available is True
     assert sample.probe_method == "tcp_connect"
+    assert sample.packet_loss_percent is None
     assert sample.latency_current_ms == 24.0
     assert sample.jitter_ms == 1.667
 

@@ -1,0 +1,88 @@
+# Render Blueprint — Deploy Acadêmico Gratuito do Projeto ORIGEM (branch David)
+# Todas as 4 instâncias utilizam o plano gratuito (512 MB RAM, <1 vCPU, 750 h/mês no workspace,
+# suspensão após 15 min de inatividade e disco efêmero). Sem credenciais neste arquivo.
+
+services:
+  - type: web
+    name: origem-catalog
+    runtime: docker
+    branch: David
+    plan: free
+    autoDeploy: false
+    dockerContext: ./services
+    dockerfilePath: ./services/catalog-service/Dockerfile
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: USE_POSTGRES
+        value: "false"
+      - key: RECOMMENDATION_SERVICE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: INVENTORY_ADMIN_TOKEN
+        sync: false
+
+  - type: web
+    name: origem-recommendation
+    runtime: docker
+    branch: David
+    plan: free
+    autoDeploy: false
+    dockerContext: ./services/recommendation-service
+    dockerfilePath: ./services/recommendation-service/Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: CATALOG_SERVICE_URL
+        sync: false
+      - key: DEFAULT_WORKERS
+        value: "2"
+      - key: MAX_WORKERS
+        value: "2"
+      - key: CORS_ORIGINS
+        sync: false
+
+  - type: web
+    name: origem-monitoring
+    runtime: docker
+    branch: David
+    plan: free
+    autoDeploy: false
+    dockerContext: ./services
+    dockerfilePath: ./services/monitoring-service/Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: ENABLE_DOCKER_MONITOR
+        value: "false"
+      - key: CATALOG_HEALTH_URL
+        sync: false
+      - key: RECOMMENDATION_HEALTH_URL
+        sync: false
+      - key: NETWORK_PROBE_HOST
+        value: "1.1.1.1"
+      - key: NETWORK_PROBE_TCP_PORT
+        value: "443"
+      - key: NETWORK_PROBE_COUNT
+        value: "4"
+      - key: SAMPLE_SECONDS
+        value: "10"
+      - key: MEMORY_ALERT_PERCENT
+        value: "85"
+      - key: CORS_ORIGINS
+        sync: false
+      - key: MONITORING_API_TOKEN
+        sync: false
+
+  - type: web
+    name: origem-frontend
+    runtime: docker
+    branch: David
+    plan: free
+    autoDeploy: false
+    dockerContext: ./frontend
+    dockerfilePath: ./frontend/Dockerfile
+    healthCheckPath: /
+    envVars:
+      - key: BACKEND_API_URL
+        sync: false
+      - key: NEXT_PUBLIC_MONITORING_API_URL
+        sync: false

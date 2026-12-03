@@ -259,14 +259,15 @@ def probe_tcp_rtt(host: str, port: int = 443, count: int = 4, timeout_s: float =
         except OSError as exc:
             last_error = type(exc).__name__
 
-    loss_percent = compute_packet_loss_percent(count, received)
+    # Falhas de handshake TCP não equivalem a perda real de pacotes ICMP;
+    # mantemos packet_loss_percent como None no fallback TCP.
     return {
         "supported": True,
         "method": "tcp_connect",
         "rtts": rtts,
         "sent": count,
         "received": received,
-        "loss_percent": loss_percent,
+        "loss_percent": None,
         "error": last_error if received == 0 else None,
     }
 

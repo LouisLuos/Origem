@@ -14,6 +14,16 @@ O ORIGEM é um marketplace de artesanato e economia criativa de Pernambuco. Na b
 - Vinicius Gabriel dos Santos
 - Eduardo Henrique Albuquerque
 
+## Documentação Completa do Projeto
+
+- [AED e Concorrência no Domínio Comercial (Estoque e Pedidos)](docs/aed-estoque-pedidos.md)
+- [Monitoramento de Infraestrutura e Métricas Reais de Rede](docs/monitoramento.md)
+- [Arquitetura em Nuvem, 3 Cenários, Orçamento e Plano de Migração](docs/arquitetura-nuvem-e-custos.md)
+- [Topologia de Rede, Fluxo do Domínio e Protocolos](docs/topologia-e-redes.md)
+- [Roteiro de Apresentação Final (10 min + Perguntas)](docs/roteiro-apresentacao-final.md)
+- [Blueprint de Deploy Gratuito no Render](render.yaml) · [Pipeline CI](.github/workflows/build-test.yml) · [Pipeline CD](.github/workflows/deploy.yml)
+- [Arquitetura Distribuída e Benchmarks do Recomendador (FCCPD U2)](docs/fccpd-unidade-2/arquitetura-e-benchmark.md)
+
 ## Como executar e acessar
 
 **Pré-requisitos:** Git, Docker Engine em modo Linux com Docker Compose v2 que aceite `--wait`, acesso à internet no primeiro build e portas locais **5173, 3001, 3002 e 3003** livres. No Windows, use o Docker Desktop com containers Linux. O Compose instala as dependências nas imagens e inicia o catálogo com o JSON versionado. Para executar também os testes no host, use Python 3.13.
