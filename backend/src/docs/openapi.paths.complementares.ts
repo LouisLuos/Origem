@@ -732,7 +732,7 @@ export const pathsComplementares: Record<string, unknown> = {
       tags: ['Checkout'],
       summary: 'Demonstração acadêmica: simular evento do gateway local_sandbox para um pedido próprio',
       description:
-        'Assina o evento com HMAC e o processa pelo mesmo pipeline de POST /pagamentos/webhook/{gateway}. Bloqueado em produção e disponível apenas com PAYMENT_GATEWAY=local_sandbox.',
+        'Assina o evento com HMAC e o processa pelo mesmo pipeline de POST /pagamentos/webhook/{gateway}. Disponível apenas com PAYMENT_GATEWAY=local_sandbox; em produção, só com SIMULACOES_ACADEMICAS_EM_PRODUCAO=true.',
       security: auth,
       requestBody: json({
         type: 'object',
@@ -747,7 +747,7 @@ export const pathsComplementares: Record<string, unknown> = {
       responses: {
         '200': ok('Evento simulado e processado; retorna o pedido atualizado'),
         ...naoAutenticado,
-        '403': erro('Ambiente de produção ou pedido de outro usuário (PROVEDOR_PAGAMENTO_NAO_CONFIGURADO)'),
+        '403': erro('Produção sem SIMULACOES_ACADEMICAS_EM_PRODUCAO (PROVEDOR_PAGAMENTO_NAO_CONFIGURADO) ou pedido de outro usuário'),
         '404': erro('Pedido não encontrado (PEDIDO_NAO_ENCONTRADO)'),
         '422': erro('Identificador inválido ou pedido sem cobrança sandbox (PAGAMENTO_NAO_LOCALIZADO)'),
         '503': erro('Gateway configurado não é local_sandbox (PROVEDOR_PAGAMENTO_NAO_CONFIGURADO)'),

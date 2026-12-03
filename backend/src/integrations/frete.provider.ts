@@ -131,6 +131,7 @@ export class HttpCotacaoFreteProvider implements ProvedorCotacaoFrete {
 export function validarConfiguracaoProvedorFrete(
   config: Partial<{
     NODE_ENV: 'development' | 'production' | 'test';
+    SIMULACOES_ACADEMICAS_EM_PRODUCAO: boolean;
     FRETE_PROVIDER: 'disabled' | 'http_webhook' | 'stub_local';
     FRETE_HTTP_ENDPOINT: string;
     FRETE_HTTP_API_KEY: string;
@@ -145,7 +146,9 @@ export function validarConfiguracaoProvedorFrete(
   }
 
   if (modo === 'stub_local') {
-    if ((config.NODE_ENV ?? env.NODE_ENV) === 'production') {
+    const simulacoesPermitidas =
+      config.SIMULACOES_ACADEMICAS_EM_PRODUCAO ?? env.SIMULACOES_ACADEMICAS_EM_PRODUCAO;
+    if ((config.NODE_ENV ?? env.NODE_ENV) === 'production' && !simulacoesPermitidas) {
       erros.push('FRETE_PROVIDER=stub_local é proibido em ambiente de produção.');
     }
     return {
@@ -174,6 +177,7 @@ export function validarConfiguracaoProvedorFrete(
 export function createFreteProviderFromEnv(
   config: Partial<{
     NODE_ENV: 'development' | 'production' | 'test';
+    SIMULACOES_ACADEMICAS_EM_PRODUCAO: boolean;
     FRETE_PROVIDER: 'disabled' | 'http_webhook' | 'stub_local';
     FRETE_HTTP_ENDPOINT: string;
     FRETE_HTTP_API_KEY: string;

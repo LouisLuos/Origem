@@ -16,6 +16,7 @@ export interface GatewayConfigValidationResult {
 
 export type PaymentEnvSubset = Partial<{
   NODE_ENV: 'development' | 'production' | 'test';
+  SIMULACOES_ACADEMICAS_EM_PRODUCAO: boolean;
   PAYMENT_GATEWAY: 'disabled' | 'pagarme_v5' | 'mercado_pago' | 'http_sandbox' | 'local_sandbox';
   PAYMENT_ENVIRONMENT: AmbienteGateway;
   PAYMENT_GATEWAY_TIMEOUT_MS: number;
@@ -103,7 +104,9 @@ export function validarConfiguracaoGatewayPagamento(
   }
 
   if (modo === 'local_sandbox') {
-    if ((config.NODE_ENV ?? env.NODE_ENV) === 'production') {
+    const simulacoesPermitidas =
+      config.SIMULACOES_ACADEMICAS_EM_PRODUCAO ?? env.SIMULACOES_ACADEMICAS_EM_PRODUCAO;
+    if ((config.NODE_ENV ?? env.NODE_ENV) === 'production' && !simulacoesPermitidas) {
       erros.push('local_sandbox é proibido em ambiente de produção.');
     }
     return {

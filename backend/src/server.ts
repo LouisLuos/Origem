@@ -9,6 +9,11 @@ const server = app.listen(env.PORT, () => {
   console.log(`🚀 Servidor backend Origem ativo em http://localhost:${env.PORT}`);
   console.log(`📡 Endpoints base disponíveis em http://localhost:${env.PORT}/api/v1`);
   console.log(`🩺 Health check disponível em http://localhost:${env.PORT}/api/v1/health`);
+  if (env.NODE_ENV === 'production' && env.SIMULACOES_ACADEMICAS_EM_PRODUCAO) {
+    console.warn(
+      `⚠️ Simulações acadêmicas ativas em produção: frete=${env.FRETE_PROVIDER ?? 'disabled'}, pagamento=${env.PAYMENT_GATEWAY ?? 'disabled'}. Nenhuma cobrança ou cotação real é feita nos modos simulados.`,
+    );
+  }
 });
 
 let encerrando = false;
