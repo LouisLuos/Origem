@@ -76,7 +76,7 @@ npm run dev
 BACKEND_API_URL=https://origem-bnhv.onrender.com/api/v1
 ```
 
-Mais detalhes em [`frontend/README.md`](./frontend/README.md) e nos contratos da API em [`docs/05-desenvolvimento-web/contratos-api.md`](./docs/05-desenvolvimento-web/contratos-api.md).
+Mais detalhes em [`frontend/README.md`](./frontend/README.md). A documentação da API está em [`docs/api.md`](./docs/api.md) e no Swagger do backend (`/api/v1/docs`).
 
 ---
 

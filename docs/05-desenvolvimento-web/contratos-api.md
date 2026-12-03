@@ -1,5 +1,8 @@
 # Contratos da API (Fake API → backend da Avaliação 2)
 
+> **Documento histórico (Avaliação 1).** Descreve a Fake API em memória. A documentação do
+> backend entregue está em [`docs/api.md`](../api.md) e no Swagger em `/api/v1/docs`.
+
 A Fake API simula o backend real. O frontend a consome apenas por `frontend/src/services/`, então
 trocar pelo backend da Avaliação 2 exige só ajustar `NEXT_PUBLIC_API_URL` e, se necessário, os services.
 

@@ -49,7 +49,8 @@ docs/
 ### 📂 3. Demais Pastas de Disciplinas
 * **`02-banco-de-dados/`:** Estrutura reservada para DER, Modelo Lógico, DDL e carga sintética.
 * **`04-engenharia-software-e-ia/`:** Estrutura reservada para especificação de IA, baseline e features.
-* **`05-desenvolvimento-web/`:** Estrutura reservada para contratos de API REST e especificações frontend.
+* **[Documentação da API](./api.md):** Convenções, autenticação, índice de todas as rotas do backend e situação das integrações; contrato detalhado no Swagger (`/api/v1/docs`).
+* **`05-desenvolvimento-web/`:** Checklist e roteiro da Avaliação 1 e os contratos históricos da Fake API.
 * **`06-projeto-integrador-iv/`:** Estrutura reservada para atas de integração, matriz de riscos e checkpoints.
 
 ---
