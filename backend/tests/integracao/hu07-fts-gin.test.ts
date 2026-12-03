@@ -148,5 +148,17 @@ describe('HU-07 / TC06 — Busca Textual FTS com Índice GIN e ts_rank (PostgreS
     assert.ok(idxTop >= 0 && idxSec >= 0);
     assert.ok(idxTop < idxSec, 'Peça com termos no título (peso A) deve ranquear acima da descrição (peso B)');
     assert.ok(body.dados[idxTop]!.rank > body.dados[idxSec]!.rank);
+
+    // Seleção múltipla: OR entre polos, AND com a tipologia, resolvido no PostgreSQL.
+    const resMulti = await fetch(
+      `${baseUrl}/api/catalogo?polo=Tracunha%C3%A9m&polo=Bezerros&tipologia=Xilogravura&tipologia=Barro%2FCer%C3%A2mica&limit=100`,
+    );
+    assert.equal(resMulti.status, 200);
+    const bodyMulti = (await resMulti.json()) as ListarCatalogoResultado;
+    const polosRetornados = new Set(bodyMulti.dados.map((item) => item.polo));
+    assert.ok(polosRetornados.has('Tracunhaém'));
+    assert.ok(polosRetornados.has('Bezerros'));
+    assert.equal(polosRetornados.has('Caruaru'), false);
+    assert.deepEqual(bodyMulti.meta.filtros.polos, ['Tracunhaém', 'Bezerros']);
   });
 });

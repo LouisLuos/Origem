@@ -9,8 +9,10 @@ export interface ListarCatalogoQuery {
   readonly page?: number;
   readonly limit?: number;
   readonly q?: string;
-  readonly polo?: string;
-  readonly tipologia?: string;
+  /** Seleção múltipla: peças de qualquer um dos polos informados (OR). */
+  readonly polos?: readonly string[];
+  /** Seleção múltipla: peças de qualquer uma das tipologias informadas (OR). */
+  readonly tipologias?: readonly string[];
 }
 
 export interface ListarCatalogoResultado {
@@ -26,13 +28,17 @@ export interface ListarCatalogoResultado {
     readonly tempoExecucaoMs: number;
     readonly filtros: {
       readonly q: string | null;
-      readonly polo: string | null;
-      readonly tipologia: string | null;
+      readonly polos: readonly string[];
+      readonly tipologias: readonly string[];
     };
   };
 }
 
 const DEFAULT_LIMIT = 20;
+
+function normalizarLista(valores: readonly string[] | undefined): string[] {
+  return (valores ?? []).map((v) => v.trim()).filter((v) => v.length > 0);
+}
 const MAX_LIMIT = 100;
 
 export class CatalogoService {
@@ -43,13 +49,13 @@ export class CatalogoService {
     const page = Math.max(1, query.page ?? 1);
     const limit = Math.min(MAX_LIMIT, Math.max(1, query.limit ?? DEFAULT_LIMIT));
     const q = query.q?.trim() || undefined;
-    const polo = query.polo?.trim() || undefined;
-    const tipologia = query.tipologia?.trim() || undefined;
+    const polos = normalizarLista(query.polos);
+    const tipologias = normalizarLista(query.tipologias);
 
     const { itens, totalItens } = await this.repository.buscar({
       q,
-      polo,
-      tipologia,
+      polos,
+      tipologias,
       page,
       limit,
     });
@@ -70,8 +76,8 @@ export class CatalogoService {
         tempoExecucaoMs,
         filtros: {
           q: q ?? null,
-          polo: polo ?? null,
-          tipologia: tipologia ?? null,
+          polos,
+          tipologias,
         },
       },
     };

@@ -11,8 +11,10 @@ export interface ItemCatalogoFts extends ProdutoPublico {
 
 export interface BuscarCatalogoFtsInput {
   readonly q?: string;
-  readonly polo?: string;
-  readonly tipologia?: string;
+  /** Filtro OR entre os polos informados; vazio = sem filtro de polo. */
+  readonly polos: readonly string[];
+  /** Filtro OR entre as tipologias informadas; vazio = sem filtro de tipologia. */
+  readonly tipologias: readonly string[];
   readonly page: number;
   readonly limit: number;
 }
@@ -51,8 +53,10 @@ interface CatalogoFtsRawRow {
 export const prismaCatalogoFtsRepository: CatalogoFtsRepository = {
   async buscar(input: BuscarCatalogoFtsInput): Promise<BuscarCatalogoFtsResultado> {
     const termo = input.q?.trim();
-    const polo = input.polo?.trim();
-    const tipologia = input.tipologia?.trim();
+    const polos = input.polos.map((v) => v.trim()).filter(Boolean);
+    const tipologias = input.tipologias.map((v) => v.trim()).filter(Boolean);
+    const emMinusculas = (valores: string[]) =>
+      Prisma.join(valores.map((v) => Prisma.sql`LOWER(${v})`));
     const offset = (input.page - 1) * input.limit;
 
     const condicoes: Prisma.Sql[] = [
@@ -61,12 +65,13 @@ export const prismaCatalogoFtsRepository: CatalogoFtsRepository = {
       Prisma.sql`a."status" = 'ATIVO'`,
     ];
 
-    if (polo) {
-      condicoes.push(Prisma.sql`LOWER(a."polo_cultural") = LOWER(${polo})`);
+    // Polo AND tipologia entre si; OR dentro de cada seleção múltipla (valores parametrizados).
+    if (polos.length > 0) {
+      condicoes.push(Prisma.sql`LOWER(a."polo_cultural") IN (${emMinusculas(polos)})`);
     }
 
-    if (tipologia) {
-      condicoes.push(Prisma.sql`LOWER(p."tipologia") = LOWER(${tipologia})`);
+    if (tipologias.length > 0) {
+      condicoes.push(Prisma.sql`LOWER(p."tipologia") IN (${emMinusculas(tipologias)})`);
     }
 
     const rankExpr = termo

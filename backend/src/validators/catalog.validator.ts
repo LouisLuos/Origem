@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import {
   createIdParamSchema,
+  optionalTextListQuery,
   optionalTextQuery,
   paginationQueryFields,
 } from './request.validator.js';
@@ -17,21 +18,28 @@ export const listarProdutosQuerySchema = z.object({
 /**
  * Schema de validação da busca textual FTS e filtros dinâmicos do catálogo
  * (`GET /api/v1/catalogo` e alias `GET /api/catalogo` — HU-07 / TC06).
+ * `polo` e `tipologia` aceitam seleção múltipla com o parâmetro repetido
+ * (`?polo=Caruaru&polo=Tracunhaém`); `hub` e `technique` são aliases somados à lista.
  */
 export const listarCatalogoQuerySchema = z
   .object({
     ...paginationQueryFields,
     q: optionalTextQuery('q'),
-    polo: optionalTextQuery('polo'),
-    hub: optionalTextQuery('hub'),
-    tipologia: optionalTextQuery('tipologia'),
-    technique: optionalTextQuery('technique'),
+    polo: optionalTextListQuery('polo'),
+    hub: optionalTextListQuery('hub'),
+    tipologia: optionalTextListQuery('tipologia'),
+    technique: optionalTextListQuery('technique'),
   })
   .transform(({ polo, hub, tipologia, technique, ...rest }) => ({
     ...rest,
-    polo: polo ?? hub,
-    tipologia: tipologia ?? technique,
+    polos: unirSemDuplicatas(polo, hub),
+    tipologias: unirSemDuplicatas(tipologia, technique),
   }));
+
+function unirSemDuplicatas(principal: string[], alias: string[]): string[] {
+  const vistos = new Set(principal.map((v) => v.toLowerCase()));
+  return [...principal, ...alias.filter((v) => !vistos.has(v.toLowerCase()))];
+}
 
 /**
  * Schema de validação da query string de listagem de artesãos (`GET /api/v1/artesaos`).
