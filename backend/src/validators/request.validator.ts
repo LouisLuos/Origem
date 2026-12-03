@@ -77,6 +77,52 @@ export function optionalTextQuery(fieldName: string) {
   });
 }
 
+export const MAX_QUERY_LIST_ITEMS = 20;
+export const MAX_QUERY_LIST_ITEM_LENGTH = 80;
+
+/**
+ * Valida parâmetros textuais de seleção múltipla vindos de query strings HTTP.
+ * Aceita o parâmetro repetido (`?polo=A&polo=B`) ou um único valor. Itens vazios são
+ * descartados e duplicatas (sem diferenciar maiúsculas) removidas; nenhuma vírgula é
+ * interpretada, pois valores homologados podem conter pontuação. Retorna `[]` se ausente.
+ */
+export function optionalTextListQuery(fieldName: string) {
+  const typeMsg = `O parâmetro '${fieldName}' deve ser texto ou uma lista de textos.`;
+  const maxItemsMsg = `O parâmetro '${fieldName}' aceita no máximo ${MAX_QUERY_LIST_ITEMS} valores.`;
+  const maxLengthMsg = `Cada valor de '${fieldName}' deve ter no máximo ${MAX_QUERY_LIST_ITEM_LENGTH} caracteres.`;
+
+  return z.unknown().optional().transform((val, ctx): string[] => {
+    if (val === undefined) {
+      return [];
+    }
+
+    const brutos = Array.isArray(val) ? val : [val];
+    if (!brutos.every((item): item is string => typeof item === 'string')) {
+      return failValidation(ctx, typeMsg);
+    }
+
+    const valores: string[] = [];
+    const vistos = new Set<string>();
+    for (const bruto of brutos) {
+      const valor = bruto.trim();
+      if (valor === '') continue;
+      if (valor.length > MAX_QUERY_LIST_ITEM_LENGTH) {
+        return failValidation(ctx, maxLengthMsg);
+      }
+      const chave = valor.toLowerCase();
+      if (vistos.has(chave)) continue;
+      vistos.add(chave);
+      valores.push(valor);
+    }
+
+    if (valores.length > MAX_QUERY_LIST_ITEMS) {
+      return failValidation(ctx, maxItemsMsg);
+    }
+
+    return valores;
+  });
+}
+
 /**
  * Campos de paginação compartilhados pelos endpoints de listagem da API.
  */

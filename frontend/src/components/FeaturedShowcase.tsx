@@ -1,16 +1,20 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { ChevronDown, X } from 'lucide-react'
 import { Container, ProductCard } from '@/design-system'
-import { useCatalog } from '@/context/CatalogContext'
 import { ErrorBlock, LoadingBlock } from './AsyncState'
 import { priceRangeOptions, useProductFilter } from '@/context/ProductFilterContext'
 import { useCart } from '@/context/CartContext'
 import { useFavorites } from '@/context/FavoritesContext'
 import { ProductFilters } from './ProductFilters'
+import { useResource } from '@/hooks/useResource'
+import { useDebouncedValue } from '@/hooks/useDebouncedValue'
+import { catalogService } from '@/services/catalogService'
+import type { CatalogItem } from '@/services/catalogTypes'
 
 const PAGE_SIZE = 9
+const SEARCH_DEBOUNCE_MS = 300
 
 type SortOption = 'relevancia' | 'preco-asc' | 'preco-desc' | 'nome-asc'
 
@@ -33,15 +37,22 @@ export function FeaturedShowcase() {
     togglePriceRange,
     clearFilters,
     hasActiveFilters,
-    matchesFilters,
+    matchesPriceRange,
   } = useProductFilter()
-  const { products, status, error, reload } = useCatalog()
+  // Busca textual e filtros de polo/técnica resolvidos no banco (FTS + GIN, HU-07).
+  const debouncedQuery = useDebouncedValue(query.trim(), SEARCH_DEBOUNCE_MS)
+  const searchCatalog = useCallback(
+    () => catalogService.search({ q: debouncedQuery, polos: hubs, tipologias: techniques }),
+    [debouncedQuery, hubs, techniques],
+  )
+  const { data: results, status, error, reload } = useResource(searchCatalog, [] as CatalogItem[])
   const { addItem } = useCart()
   const { isFavorite, toggleFavorite } = useFavorites()
   const [sort, setSort] = useState<SortOption>('relevancia')
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
 
-  const filteredProducts = products.filter(matchesFilters)
+  // "Relevância" mantém a ordem da API (ts_rank quando há busca textual).
+  const filteredProducts = results.filter(matchesPriceRange)
   const sortedProducts = [...filteredProducts].sort((a, b) => {
     if (sort === 'preco-asc') return a.price - b.price
     if (sort === 'preco-desc') return b.price - a.price

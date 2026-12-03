@@ -93,14 +93,14 @@ function criarRepositorioFtsFake(chamadas: BuscarCatalogoFtsInput[]): CatalogoFt
       chamadas.push(input);
       let filtrado = [...ACERVO_FAKE];
 
-      if (input.polo) {
-        const poloNorm = input.polo.toLowerCase();
-        filtrado = filtrado.filter((item) => item.polo.toLowerCase() === poloNorm);
+      if (input.polos.length > 0) {
+        const polos = input.polos.map((p) => p.toLowerCase());
+        filtrado = filtrado.filter((item) => polos.includes(item.polo.toLowerCase()));
       }
 
-      if (input.tipologia) {
-        const tipNorm = input.tipologia.toLowerCase();
-        filtrado = filtrado.filter((item) => item.tipologia.toLowerCase() === tipNorm);
+      if (input.tipologias.length > 0) {
+        const tipologias = input.tipologias.map((t) => t.toLowerCase());
+        filtrado = filtrado.filter((item) => tipologias.includes(item.tipologia.toLowerCase()));
       }
 
       if (input.q) {
@@ -168,7 +168,7 @@ describe('HU-07 / TC06 — Catálogo FTS com filtros de polo, tipologia e ranque
         const body = (await res.json()) as ListarCatalogoResultado;
         assert.equal(body.meta.mecanismoBusca, 'postgresql_fts_gin_ts_rank');
         assert.equal(body.meta.filtros.q, 'maracatu barro');
-        assert.equal(body.meta.filtros.polo, 'Tracunhaém');
+        assert.deepEqual(body.meta.filtros.polos, ['Tracunhaém']);
         assert.equal(body.meta.totalItens, 2);
         assert.ok(body.meta.tempoExecucaoMs < 150);
 
@@ -182,7 +182,7 @@ describe('HU-07 / TC06 — Catálogo FTS com filtros de polo, tipologia e ranque
 
     assert.equal(chamadas.length, 2);
     assert.equal(chamadas[0]?.q, 'maracatu barro');
-    assert.equal(chamadas[0]?.polo, 'Tracunhaém');
+    assert.deepEqual(chamadas[0]?.polos, ['Tracunhaém']);
   });
 
   it('aceita aliases hub e technique e rejeita paginação inválida com HTTP 400', async () => {
@@ -198,6 +198,65 @@ describe('HU-07 / TC06 — Catálogo FTS com filtros de polo, tipologia e ranque
 
       const badRes = await fetch(`${baseUrl}/api/v1/catalogo?page=0`);
       assert.equal(badRes.status, 400);
+    });
+  });
+  it('aceita seleção múltipla de polos (OR) combinada com tipologia (AND)', async () => {
+    const chamadas: BuscarCatalogoFtsInput[] = [];
+    const service = new CatalogoService(criarRepositorioFtsFake(chamadas));
+
+    await comServidor(service, async (baseUrl) => {
+      const res = await fetch(
+        `${baseUrl}/api/v1/catalogo?polo=Tracunha%C3%A9m&polo=Bezerros&tipologia=Barro%2FCer%C3%A2mica`,
+      );
+      assert.equal(res.status, 200);
+      const body = (await res.json()) as ListarCatalogoResultado;
+
+      assert.deepEqual(body.meta.filtros.polos, ['Tracunhaém', 'Bezerros']);
+      assert.deepEqual(body.meta.filtros.tipologias, ['Barro/Cerâmica']);
+      // Bezerros só tem Xilogravura: a tipologia (AND) exclui; Caruaru fica fora dos polos (OR).
+      assert.deepEqual(
+        body.dados.map((item) => item.id),
+        ['peca-trac-1', 'peca-trac-2'],
+      );
+
+      const semTipologia = await fetch(`${baseUrl}/api/v1/catalogo?polo=Tracunha%C3%A9m&polo=Bezerros`);
+      const bodySem = (await semTipologia.json()) as ListarCatalogoResultado;
+      assert.deepEqual(
+        bodySem.dados.map((item) => item.id).sort(),
+        ['peca-beze-1', 'peca-trac-1', 'peca-trac-2'],
+      );
+    });
+  });
+
+  it('aceita várias tipologias, soma aliases e remove duplicatas sem diferenciar maiúsculas', async () => {
+    const chamadas: BuscarCatalogoFtsInput[] = [];
+    const service = new CatalogoService(criarRepositorioFtsFake(chamadas));
+
+    await comServidor(service, async (baseUrl) => {
+      const res = await fetch(
+        `${baseUrl}/api/v1/catalogo?tipologia=Xilogravura&technique=xilogravura&technique=Barro%2FCer%C3%A2mica&hub=Caruaru&polo=Bezerros`,
+      );
+      assert.equal(res.status, 200);
+      const body = (await res.json()) as ListarCatalogoResultado;
+      assert.deepEqual(body.meta.filtros.tipologias, ['Xilogravura', 'Barro/Cerâmica']);
+      assert.deepEqual(body.meta.filtros.polos, ['Bezerros', 'Caruaru']);
+      assert.deepEqual(
+        body.dados.map((item) => item.id).sort(),
+        ['peca-beze-1', 'peca-caru-1'],
+      );
+    });
+  });
+
+  it('rejeita listas acima do limite ou valores longos com HTTP 400', async () => {
+    const service = new CatalogoService(criarRepositorioFtsFake([]));
+
+    await comServidor(service, async (baseUrl) => {
+      const muitos = Array.from({ length: 21 }, (_, i) => `polo=Polo${i}`).join('&');
+      const resMuitos = await fetch(`${baseUrl}/api/v1/catalogo?${muitos}`);
+      assert.equal(resMuitos.status, 400);
+
+      const resLongo = await fetch(`${baseUrl}/api/v1/catalogo?tipologia=${'x'.repeat(81)}`);
+      assert.equal(resLongo.status, 400);
     });
   });
 });

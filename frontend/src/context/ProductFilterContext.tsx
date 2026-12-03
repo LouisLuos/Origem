@@ -3,7 +3,6 @@
 import { createContext, useContext, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { Product } from '@/design-system/components/ProductCard'
-import { matchesSearch } from '@/utils/text'
 
 export interface PriceRangeOption {
   id: string
@@ -29,7 +28,11 @@ export interface ProductFilterContextValue {
   selectTechnique: (technique: string) => void
   clearFilters: () => void
   hasActiveFilters: boolean
-  matchesFilters: (product: Product) => boolean
+  /**
+   * Faixa de preço, aplicada no cliente sobre o resultado da API. Busca textual, polos e
+   * técnicas são resolvidos no banco por `GET /catalogo` (HU-07).
+   */
+  matchesPriceRange: (product: Product) => boolean
 }
 
 const ProductFilterContext = createContext<ProductFilterContextValue | null>(null)
@@ -68,12 +71,9 @@ export function ProductFilterProvider({ children }: { children: ReactNode }) {
         setPriceRanges([])
       },
       hasActiveFilters: query.trim().length > 0 || techniques.length > 0 || hubs.length > 0 || priceRanges.length > 0,
-      matchesFilters: (product) =>
-        matchesSearch(query, [product.title, product.artisan, product.hub, product.technique]) &&
-        (techniques.length === 0 || techniques.includes(product.technique)) &&
-        (hubs.length === 0 || hubs.includes(product.hub)) &&
-        (priceRanges.length === 0 ||
-          priceRangeOptions.some((range) => priceRanges.includes(range.id) && range.test(product.price))),
+      matchesPriceRange: (product) =>
+        priceRanges.length === 0 ||
+        priceRangeOptions.some((range) => priceRanges.includes(range.id) && range.test(product.price)),
     }),
     [query, techniques, hubs, priceRanges],
   )
