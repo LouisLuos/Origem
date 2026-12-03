@@ -594,7 +594,7 @@ export function createCheckoutPagamentoService(deps?: CheckoutPagamentoServiceDe
       readonly webhook: ProcessamentoWebhookResultado;
       readonly pedido: PedidoDetalhado;
     }> {
-      if (env.NODE_ENV === 'production') {
+      if (env.NODE_ENV === 'production' && !env.SIMULACOES_ACADEMICAS_EM_PRODUCAO) {
         throw new AppError(
           'Simulação local de webhook é proibida em ambiente de produção.',
           403,

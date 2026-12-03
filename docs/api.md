@@ -173,7 +173,7 @@ tabela acima); **Dono** (só o próprio recurso); **ADMIN**. Todas as rotas abai
 | `GET /pedidos/meus` | Autenticado | HU-10 | Últimos 25 pedidos |
 | `GET /pedidos/{pedidoId}` | Dono | HU-10 | Detalhe por UUID ou código `OR-...` |
 | `POST /pagamentos/webhook/{gateway}` | Assinatura do gateway | HU-10 | Webhook com HMAC/Basic e deduplicação |
-| `POST /pagamentos/sandbox/simular-webhook` | Dono (fora de produção) | HU-10 | Simula aprovação ou recusa no `local_sandbox` |
+| `POST /pagamentos/sandbox/simular-webhook` | Dono (`local_sandbox` ativo) | HU-10 | Simula aprovação ou recusa no `local_sandbox` |
 | `GET /notificacoes/minhas` | Autenticado | HU-17 | Log das notificações enviadas ao usuário |
 
 ### Pós-venda
@@ -205,7 +205,14 @@ atribuição vem do título da HU no backlog, porque essas rotas não trazem o n
 ## 5. Integrações externas: o que é real e o que é simulado
 
 Cada integração é escolhida por variável de ambiente. Os modos `local_sandbox` e `stub_local`
-são simulações acadêmicas e **o backend se recusa a iniciar com eles em produção**.
+são simulações acadêmicas e **o backend se recusa a iniciar com eles em produção**, com uma
+exceção: no deploy de demonstração, `SIMULACOES_ACADEMICAS_EM_PRODUCAO=true` libera o frete
+`stub_local` e o pagamento `local_sandbox` (inclusive `POST /pagamentos/sandbox/simular-webhook`).
+Nesse caso o backend exige um `PAYMENT_LOCAL_SANDBOX_WEBHOOK_SECRET` próprio e registra um aviso
+na inicialização. Nada é cobrado, e as transações do `local_sandbox` ficam em memória: um pedido
+Pix pendente perde a cobrança se o servidor reiniciar. Os outros modos simulados continuam
+bloqueados em produção. No frontend, o cartão de teste exige
+`NEXT_PUBLIC_PAYMENT_SANDBOX_MODE=local_sandbox`.
 
 | Integração | Variável | Modos | Situação |
 |---|---|---|---|

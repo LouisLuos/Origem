@@ -1,5 +1,6 @@
 import dotenv from 'dotenv';
 import { z } from 'zod';
+import { DEFAULT_LOCAL_SANDBOX_WEBHOOK_SECRET } from '../integrations/localSandbox.gateway.js';
 
 dotenv.config({ path: ['.env.local', '.env'] });
 
@@ -66,6 +67,9 @@ const envSchema = z
   .object({
     PORT: z.coerce.number().default(3001),
     NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
+    // Demonstração acadêmica: permite frete stub_local e pagamento local_sandbox com NODE_ENV=production.
+    // Desligado por padrão; nenhum valor é cobrado nem consultado em transportadora real.
+    SIMULACOES_ACADEMICAS_EM_PRODUCAO: coerceBooleanWithDefault(false),
     DATABASE_URL: z.string().min(1, 'DATABASE_URL é obrigatória'),
     CORS_ORIGIN: z.string().optional(),
     JWT_SECRET: z
@@ -222,7 +226,12 @@ const envSchema = z
     }
 
     if (data.NODE_ENV === 'production') {
-      if (data.PAYMENT_GATEWAY === 'http_sandbox' || data.PAYMENT_GATEWAY === 'local_sandbox') {
+      const simulacoesPermitidas = data.SIMULACOES_ACADEMICAS_EM_PRODUCAO;
+
+      if (
+        data.PAYMENT_GATEWAY === 'http_sandbox' ||
+        (data.PAYMENT_GATEWAY === 'local_sandbox' && !simulacoesPermitidas)
+      ) {
         ctx.addIssue({
           code: 'custom',
           path: ['PAYMENT_GATEWAY'],
@@ -230,11 +239,27 @@ const envSchema = z
         });
       }
 
-      if (data.FRETE_PROVIDER === 'stub_local') {
+      if (
+        data.PAYMENT_GATEWAY === 'local_sandbox' &&
+        simulacoesPermitidas &&
+        (!data.PAYMENT_LOCAL_SANDBOX_WEBHOOK_SECRET ||
+          data.PAYMENT_LOCAL_SANDBOX_WEBHOOK_SECRET === DEFAULT_LOCAL_SANDBOX_WEBHOOK_SECRET)
+      ) {
+        // O segredo padrão é público no repositório: em produção, qualquer um poderia assinar webhooks.
+        ctx.addIssue({
+          code: 'custom',
+          path: ['PAYMENT_LOCAL_SANDBOX_WEBHOOK_SECRET'],
+          message:
+            'PAYMENT_LOCAL_SANDBOX_WEBHOOK_SECRET próprio é obrigatório para usar local_sandbox em produção.',
+        });
+      }
+
+      if (data.FRETE_PROVIDER === 'stub_local' && !simulacoesPermitidas) {
         ctx.addIssue({
           code: 'custom',
           path: ['FRETE_PROVIDER'],
-          message: 'FRETE_PROVIDER=stub_local não é permitido em produção.',
+          message:
+            'FRETE_PROVIDER=stub_local não é permitido em produção (exceto com SIMULACOES_ACADEMICAS_EM_PRODUCAO=true).',
         });
       }
 
