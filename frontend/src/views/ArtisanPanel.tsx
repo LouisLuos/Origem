@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Eye, EyeOff, Lock, Minus, Pencil, Plus, ShieldAlert, Trash2, Users } from 'lucide-react'
+import { Eye, EyeOff, Lock, Minus, Pencil, Plus, ShieldAlert, Trash2, UserRound, Users } from 'lucide-react'
 import { Navigate } from '@/components/Navigate'
 import { Badge, Button, Container, Input, cn, currency } from '@/design-system'
 import { culturalHubs, techniques } from '@/design-system/tokens'
@@ -11,6 +11,7 @@ import { ErrorBlock, LoadingBlock, ResourceGate } from '@/components/AsyncState'
 import { CuratorManagementSection } from '@/components/CuratorManagementSection'
 import { FinancialPixSection } from '@/components/FinancialPixSection'
 import { RepassesPixExtratoSection } from '@/components/RepassesPixExtratoSection'
+import { ArtisanPublicProfileSection } from '@/components/ArtisanPublicProfileSection'
 import { PieceCatalogForm } from '@/components/PieceCatalogForm'
 import { AtelierSetupForm } from '@/components/AtelierSetupForm'
 import {
@@ -34,7 +35,7 @@ import type { CatalogItem, CatalogItemInput } from '@/context/CatalogContext'
 
 const LOW_STOCK = 3
 
-type PanelTab = 'catalog' | 'curators' | 'financial'
+type PanelTab = 'catalog' | 'curators' | 'financial' | 'profile'
 
 interface FormState {
   title: string
@@ -207,6 +208,8 @@ export function ArtisanPanel() {
     selectedAtelier?.permissoes.includes('EDITAR_DADOS_ATELIE'),
   )
   const canAccessFinancialTab = canViewFinancial || canUpdatePix
+  // Foto e capa são do artesão titular (a pessoa), não do ateliê: curadores não editam.
+  const canEditPublicProfile = selectedAtelier?.papelNoAtelie === 'TITULAR'
   const isSuspendedForCurator = Boolean(
     selectedAtelier &&
     selectedAtelier.papelNoAtelie === 'CURADOR' &&
@@ -218,7 +221,9 @@ export function ArtisanPanel() {
       ? 'curators'
       : activeTab === 'financial' && canAccessFinancialTab
         ? 'financial'
-        : 'catalog'
+        : activeTab === 'profile' && canEditPublicProfile
+          ? 'profile'
+          : 'catalog'
 
   const handleSelectAtelier = (nextAtelieId: string) => {
     setSelectedAtelieId(nextAtelieId)
@@ -228,6 +233,7 @@ export function ArtisanPanel() {
     const nextCtx = atelierLinks.find((item) => item.atelieId === nextAtelieId)
     if (
       (activeTab === 'curators' && !nextCtx?.permissoes.includes('GERENCIAR_CURADORES')) ||
+      (activeTab === 'profile' && nextCtx?.papelNoAtelie !== 'TITULAR') ||
       (activeTab === 'financial' &&
         !nextCtx?.permissoes.includes('CONSULTAR_DADOS_FINANCEIROS') &&
         !nextCtx?.permissoes.includes('ALTERAR_CHAVE_PIX'))
@@ -406,7 +412,9 @@ export function ArtisanPanel() {
                 ? 'Meu catálogo'
                 : resolvedTab === 'curators'
                   ? 'Gestão de curadores'
-                  : 'Dados financeiros e Chave Pix'}
+                  : resolvedTab === 'profile'
+                    ? 'Perfil público'
+                    : 'Dados financeiros e Chave Pix'}
             </h1>
           </div>
           {resolvedTab === 'catalog' && status === 'ready' && (
@@ -599,6 +607,24 @@ export function ArtisanPanel() {
                         Dados financeiros
                       </button>
                     )}
+
+                    {canEditPublicProfile && (
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={resolvedTab === 'profile'}
+                        onClick={() => setActiveTab('profile')}
+                        className={cn(
+                          'inline-flex cursor-pointer items-center gap-2 border px-4 py-2 text-sm font-medium transition-colors',
+                          resolvedTab === 'profile'
+                            ? 'border-terracota bg-terracota text-creme-50'
+                            : 'border-border text-ink-soft hover:text-ink',
+                        )}
+                      >
+                        <UserRound className="h-4 w-4" aria-hidden="true" />
+                        Perfil público
+                      </button>
+                    )}
                   </div>
                 </>
               )}
@@ -629,6 +655,10 @@ export function ArtisanPanel() {
               />
             )}
           </>
+        )}
+
+        {!atelierEditData && resolvedTab === 'profile' && canEditPublicProfile && (
+          <ArtisanPublicProfileSection />
         )}
 
         {resolvedTab === 'catalog' && (

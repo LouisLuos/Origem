@@ -47,12 +47,17 @@ export function ArtisanSpotlight() {
           {filteredArtisans.slice(0, 3).map((artisan) => (
             <Link key={artisan.id} href={`/artesaos/${artisan.id}`} className="flex cursor-pointer flex-col">
               <div className="overflow-hidden">
-                <img
-                  src={artisan.photoUrl}
-                  alt={artisan.photoAlt}
-                  loading="lazy"
-                  className="h-96 w-full object-cover object-top transition-transform duration-300 hover:scale-105"
-                />
+                {artisan.photoUrl ? (
+                  <img
+                    src={artisan.photoUrl}
+                    alt={artisan.photoAlt}
+                    loading="lazy"
+                    className="h-96 w-full object-cover object-top transition-transform duration-300 hover:scale-105"
+                  />
+                ) : (
+                  // Sem foto cadastrada: mesmo quadro, sem imagem quebrada.
+                  <div aria-hidden="true" className="h-96 w-full bg-surface-muted" />
+                )}
               </div>
               <div className="flex flex-col items-center gap-1 pt-4 text-center">
                 <span className="text-[11px] uppercase tracking-widest text-ink-soft/70">

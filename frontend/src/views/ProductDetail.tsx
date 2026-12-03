@@ -344,11 +344,15 @@ export function ProductDetail() {
                 {artisan ? (
                   <div className="flex flex-col gap-3">
                     <div className="flex items-center gap-3">
-                      <img
-                        src={getAvatarUrl(artisan.photoUrl)}
-                        alt={artisan.photoAlt}
-                        className="h-14 w-14 shrink-0 object-cover"
-                      />
+                      {artisan.photoUrl ? (
+                        <img
+                          src={getAvatarUrl(artisan.photoUrl)}
+                          alt={artisan.photoAlt}
+                          className="h-14 w-14 shrink-0 object-cover"
+                        />
+                      ) : (
+                        <div aria-hidden="true" className="h-14 w-14 shrink-0 bg-surface-muted" />
+                      )}
                       <p>{artisan.bio}</p>
                     </div>
                     <Link

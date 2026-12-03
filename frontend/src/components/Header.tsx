@@ -381,12 +381,16 @@ export function Header() {
                                 onClick={() => setIsSearchOpen(false)}
                                 className="-ml-2 flex min-w-0 flex-1 items-center gap-3 px-2 py-2.5 transition-colors hover:bg-aubergine/10 hover:text-terracota-600"
                               >
-                                <img
-                                  src={artisan.photoUrl}
-                                  alt=""
-                                  aria-hidden="true"
-                                  className="h-12 w-12 shrink-0 bg-surface-muted object-cover object-top"
-                                />
+                                {artisan.photoUrl ? (
+                                  <img
+                                    src={artisan.photoUrl}
+                                    alt=""
+                                    aria-hidden="true"
+                                    className="h-12 w-12 shrink-0 bg-surface-muted object-cover object-top"
+                                  />
+                                ) : (
+                                  <span aria-hidden="true" className="h-12 w-12 shrink-0 bg-surface-muted" />
+                                )}
                                 <span className="flex min-w-0 flex-col">
                                   <span className="truncate text-sm font-medium text-ink">{artisan.name}</span>
                                   <span className="truncate text-xs text-ink-soft">

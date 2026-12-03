@@ -31,11 +31,15 @@ export function createLocalDiskArmazenamentoFotosPeca(config: LocalDiskStorageCo
   }
 
   return {
-    async salvar({ atelieId, conteudo, extensao }) {
-      if (!isUuid(atelieId) || !/^[a-z0-9]{2,5}$/.test(extensao)) {
+    async salvar({ atelieId, pasta = 'atelies', conteudo, extensao }) {
+      if (
+        !isUuid(atelieId) ||
+        (pasta !== 'atelies' && pasta !== 'artesaos') ||
+        !/^[a-z0-9]{2,5}$/.test(extensao)
+      ) {
         throw new AppError('Parâmetros de armazenamento inválidos.', 400);
       }
-      const caminho = `atelies/${atelieId}/${randomUUID()}.${extensao}`;
+      const caminho = `${pasta}/${atelieId}/${randomUUID()}.${extensao}`;
       const destino = resolverDentroDaRaiz(caminho);
       try {
         await mkdir(path.dirname(destino), { recursive: true });
