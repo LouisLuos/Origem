@@ -137,9 +137,15 @@ export interface ArquivoArmazenado {
  * Contrato de armazenamento das fotos.
  * PENDÊNCIA: bucket, políticas e credenciais do Supabase Storage (ou outro provedor) não configurados.
  */
+/** Pasta raiz do arquivo no Storage: fotos de peças ficam em `atelies/`, imagens de perfil em `artesaos/`. */
+export type PastaArmazenamentoFotos = 'atelies' | 'artesaos';
+
 export interface ArmazenamentoFotosPeca {
   salvar(arquivo: {
+    /** UUID do dono da pasta: o ateliê (padrão) ou o artesão quando `pasta = 'artesaos'`. */
     readonly atelieId: string;
+    /** Padrão `atelies`. */
+    readonly pasta?: PastaArmazenamentoFotos;
     readonly conteudo: Buffer;
     readonly tipoMime: string;
     readonly extensao: string;

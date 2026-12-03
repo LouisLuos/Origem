@@ -81,16 +81,26 @@ export function ArtisanProfile({ initialArtisan }: ArtisanProfileProps) {
 
       <div className="relative">
         <div className="aspect-21/9 w-full overflow-hidden bg-surface-muted">
-          <img src={artisan.coverUrl} alt={artisan.coverAlt} className="h-full w-full object-cover" />
+          {artisan.coverUrl && (
+            <img src={artisan.coverUrl} alt={artisan.coverAlt} className="h-full w-full object-cover" />
+          )}
           <div className="absolute inset-0 bg-aubergine/30" aria-hidden="true" />
         </div>
 
         <Container className="absolute inset-x-0 bottom-0 translate-y-1/2">
-          <img
-            src={getAvatarUrl(artisan.photoUrl)}
-            alt={artisan.photoAlt}
-            className="h-32 w-32 border-4 border-creme object-cover sm:h-40 sm:w-40"
-          />
+          {artisan.photoUrl ? (
+            <img
+              src={getAvatarUrl(artisan.photoUrl)}
+              alt={artisan.photoAlt}
+              className="h-32 w-32 border-4 border-creme object-cover sm:h-40 sm:w-40"
+            />
+          ) : (
+            // Sem foto cadastrada: mesmo quadro, sem imagem quebrada.
+            <div
+              aria-hidden="true"
+              className="h-32 w-32 border-4 border-creme bg-surface-muted sm:h-40 sm:w-40"
+            />
+          )}
         </Container>
       </div>
 

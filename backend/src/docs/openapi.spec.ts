@@ -48,6 +48,7 @@ export function buildOpenApiSpec(serverBaseUrl = '/api/v1'): OpenApiDocument {
       { name: 'Checkout', description: 'Cotação de frete multi-origem, pagamento idempotente e webhook (HU-10)' },
       { name: 'Pedidos', description: 'Histórico e detalhamento de pedidos do comprador autenticado' },
       { name: 'Notificações', description: 'Consulta auditada das notificações assíncronas processadas via fila/worker (HU-17)' },
+      { name: 'Perfil do Artesão', description: 'Foto de perfil e capa da página pública do artesão autenticado (HU-08)' },
     ],
     components: {
       securitySchemes: {
@@ -615,6 +616,62 @@ export function buildOpenApiSpec(serverBaseUrl = '/api/v1'): OpenApiDocument {
           responses: {
             '200': { description: 'Logs de notificações com destinatário mascarado e status de entrega' },
             '401': { description: 'Não autenticado' },
+          },
+        },
+      },
+
+      // Perfil público do artesão (HU-08)
+      '/artesaos/me/imagens': {
+        get: {
+          tags: ['Perfil do Artesão'],
+          summary: 'Consultar foto de perfil e capa do artesão autenticado',
+          security: authSecurity,
+          responses: {
+            '200': { description: 'Imagens atuais (null quando ausentes) e caminho da página pública' },
+            '401': { description: 'Não autenticado' },
+            '403': { description: 'Usuário não é artesão habilitado (ARTESAO_NAO_HABILITADO)' },
+          },
+        },
+      },
+      '/artesaos/me/imagens/{tipo}': {
+        put: {
+          tags: ['Perfil do Artesão'],
+          summary: 'Enviar ou substituir a foto de perfil ou a capa (JPEG/PNG até 5 MB, convertida para WebP)',
+          security: authSecurity,
+          parameters: [{ name: 'tipo', in: 'path', required: true, schema: { type: 'string', enum: ['foto', 'capa'] } }],
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  required: ['tipoMime', 'conteudoBase64'],
+                  properties: {
+                    tipoMime: { type: 'string', enum: ['image/jpeg', 'image/png'] },
+                    conteudoBase64: { type: 'string', description: 'Base64 puro, sem prefixo data:' },
+                    textoAlternativo: { type: 'string', maxLength: 200, nullable: true },
+                  },
+                },
+              },
+            },
+          },
+          responses: {
+            '200': { description: 'Imagem gravada; imagem anterior enviada por este fluxo é removida do Storage' },
+            '400': { description: 'Tipo, formato, tamanho ou texto alternativo inválidos' },
+            '403': { description: 'Usuário não é artesão habilitado' },
+            '409': { description: 'Imagem alterada em outra sessão durante o envio' },
+            '413': { description: 'Corpo da requisição acima do limite' },
+            '502': { description: 'Armazenamento de imagens indisponível; o perfil não foi alterado' },
+          },
+        },
+        delete: {
+          tags: ['Perfil do Artesão'],
+          summary: 'Remover a foto de perfil ou a capa',
+          security: authSecurity,
+          parameters: [{ name: 'tipo', in: 'path', required: true, schema: { type: 'string', enum: ['foto', 'capa'] } }],
+          responses: {
+            '200': { description: 'Imagem removida (idempotente)' },
+            '403': { description: 'Usuário não é artesão habilitado' },
           },
         },
       },

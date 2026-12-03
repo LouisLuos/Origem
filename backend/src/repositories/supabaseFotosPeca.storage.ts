@@ -24,8 +24,8 @@ export function createSupabaseArmazenamentoFotosPeca(
   const bucket = client.storage.from(config.bucket);
 
   return {
-    async salvar({ atelieId, conteudo, tipoMime, extensao }) {
-      const caminho = `atelies/${atelieId}/${randomUUID()}.${extensao}`;
+    async salvar({ atelieId, pasta = 'atelies', conteudo, tipoMime, extensao }) {
+      const caminho = `${pasta}/${atelieId}/${randomUUID()}.${extensao}`;
       const { error } = await bucket.upload(caminho, conteudo, {
         contentType: tipoMime,
         cacheControl: '31536000',
