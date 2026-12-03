@@ -1,7 +1,9 @@
 name: origem
 services:
   catalog:
-    build: ./services/catalog-service
+    build:
+      context: ./services
+      dockerfile: catalog-service/Dockerfile
     ports: ["127.0.0.1:3001:3001"]
     environment:
       USE_POSTGRES: "false"
@@ -31,7 +33,9 @@ services:
     depends_on:
       - catalog
   monitoring:
-    build: ./services/monitoring-service
+    build:
+      context: ./services
+      dockerfile: monitoring-service/Dockerfile
     pid: host
     ports: ["127.0.0.1:3003:3003"]
     environment:

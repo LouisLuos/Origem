@@ -11,18 +11,39 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from .config import CORS_ORIGINS, RECOMMENDATION_SERVICE_URL
+from .inventory import (
+    DuplicateProductError,
+    EmptyHistoryError,
+    InsufficientStockError,
+    OrderNotFoundError,
+    ProductNotFoundError,
+    UndoConflictError,
+    inventory_manager,
+)
 from .repository import catalog_repository
 from .schemas import (
     ArtesaoPublico,
+    BuscaProdutoResponse,
+    CadastroProdutoEstoqueRequest,
     CestasResponse,
+    CriarPedidoRequest,
+    DesfazerResponse,
+    EstoqueResumoResponse,
     HealthResponse,
+    HistoricoResponse,
+    ListaPedidosResponse,
+    MovimentacaoEstoqueRequest,
     PaginatedArtesaos,
     PaginatedProdutos,
+    PedidoPublico,
     ProductSummary,
+    ProdutoEstoquePublico,
     ProdutoPublico,
     RecommendationGatewayResponse,
     RecommendationItemPublico,
     RecommendationMetrics,
+    SimulacaoConcorrenteRequest,
+    SimulacaoConcorrenteResponse,
 )
 
 logging.basicConfig(
@@ -37,6 +58,8 @@ async def lifespan(app: FastAPI):
     app.state.started_at = time.monotonic()
     app.state.http_client = httpx.AsyncClient(timeout=20.0)
     snapshot = catalog_repository.get_snapshot(force_refresh=True)
+    inventory_manager.carregar_catalogo(snapshot.produtos)
+    inventory_manager.start()
     logger.info(
         "Catalog Service iniciado | data_source=%s | products=%d | artisans=%d | recommendation_url=%s",
         snapshot.data_source,
@@ -45,6 +68,7 @@ async def lifespan(app: FastAPI):
         RECOMMENDATION_SERVICE_URL,
     )
     yield
+    inventory_manager.close()
     await app.state.http_client.aclose()
 
 
@@ -59,7 +83,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=CORS_ORIGINS,
     allow_credentials=True,
-    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
     allow_headers=["*"],
 )
 
@@ -282,3 +306,200 @@ async def medir_lote(
         "result_digest": batch["result_digest"],
         "input_digest": batch["input_digest"],
     }
+
+
+# ---------------------------------------------------------------------------
+# Endpoints comerciais de Estoque, Pedidos, AED e Concorrência (Frente A)
+# ---------------------------------------------------------------------------
+
+
+@app.get("/api/v1/estoque", response_model=EstoqueResumoResponse, tags=["Estoque e Pedidos (AED)"])
+async def consultar_estoque(ordenado: bool = Query(default=False)):
+    """Retorna o estoque mantido em memória (LinkedList) ou em ordem de código (BST)."""
+    resumo = inventory_manager.resumo_estado()
+    itens = (
+        inventory_manager.listar_estoque_ordenado_bst()
+        if ordenado
+        else inventory_manager.listar_estoque()
+    )
+    return EstoqueResumoResponse(**resumo, itens=itens)
+
+
+@app.post(
+    "/api/v1/estoque/produtos",
+    response_model=ProdutoEstoquePublico,
+    status_code=201,
+    tags=["Estoque e Pedidos (AED)"],
+)
+async def cadastrar_produto_estoque(body: CadastroProdutoEstoqueRequest):
+    """Cadastra produto sincronizando LinkedList, HashTable, SearchTree e vetor ordenado."""
+    try:
+        return inventory_manager.cadastrar_produto(
+            codigo=body.codigo,
+            nome=body.nome,
+            artesao=body.artesao,
+            polo=body.polo,
+            tecnica=body.tecnica,
+            preco=body.preco,
+            quantidade=body.quantidade,
+        )
+    except DuplicateProductError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.delete(
+    "/api/v1/estoque/produtos/{codigo}",
+    response_model=ProdutoEstoquePublico,
+    tags=["Estoque e Pedidos (AED)"],
+)
+async def remover_produto_estoque(codigo: str):
+    """Remove produto de todas as estruturas de estoque e empilha operação para desfazer."""
+    try:
+        return inventory_manager.remover_produto(codigo)
+    except ProductNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@app.post(
+    "/api/v1/estoque/{codigo}/entrada",
+    response_model=ProdutoEstoquePublico,
+    tags=["Estoque e Pedidos (AED)"],
+)
+async def registrar_entrada_estoque(codigo: str, body: MovimentacaoEstoqueRequest):
+    """Registra entrada de estoque (+quantidade) e empilha operação na pilha de histórico."""
+    try:
+        return inventory_manager.registrar_entrada(
+            codigo=codigo, quantidade=body.quantidade, motivo=body.motivo
+        )
+    except ProductNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post(
+    "/api/v1/estoque/{codigo}/saida",
+    response_model=ProdutoEstoquePublico,
+    tags=["Estoque e Pedidos (AED)"],
+)
+async def registrar_saida_estoque(codigo: str, body: MovimentacaoEstoqueRequest):
+    """Registra saída de estoque (-quantidade), impedindo saldo negativo."""
+    try:
+        return inventory_manager.registrar_saida(
+            codigo=codigo, quantidade=body.quantidade, motivo=body.motivo
+        )
+    except ProductNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except InsufficientStockError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get(
+    "/api/v1/estoque/busca/{codigo}",
+    response_model=BuscaProdutoResponse,
+    tags=["Estoque e Pedidos (AED)"],
+)
+async def buscar_produto_estoque(
+    codigo: str,
+    metodo: Literal["hash", "bst", "binaria"] = Query(default="hash"),
+):
+    """Localiza um produto utilizando Tabela Hash, Árvore Binária de Busca (BST) ou Busca Binária."""
+    try:
+        return inventory_manager.buscar_produto(codigo=codigo, metodo=metodo)
+    except ProductNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get(
+    "/api/v1/estoque/historico",
+    response_model=HistoricoResponse,
+    tags=["Estoque e Pedidos (AED)"],
+)
+async def consultar_historico_estoque():
+    """Lista o histórico de operações na ordem LIFO da pilha (topo primeiro)."""
+    ops = inventory_manager.listar_historico()
+    return HistoricoResponse(total=len(ops), operacoes=ops)
+
+
+@app.post(
+    "/api/v1/estoque/desfazer",
+    response_model=DesfazerResponse,
+    tags=["Estoque e Pedidos (AED)"],
+)
+async def desfazer_operacao_estoque():
+    """Desfaz a última operação elegível da pilha de histórico sob controle de concorrência."""
+    try:
+        return inventory_manager.desfazer_ultima_operacao()
+    except EmptyHistoryError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except UndoConflictError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
+@app.post(
+    "/api/v1/pedidos",
+    response_model=PedidoPublico,
+    status_code=201,
+    tags=["Estoque e Pedidos (AED)"],
+)
+async def criar_pedido_comercial(body: CriarPedidoRequest):
+    """Enfileira pedido na fila FIFO, insere na lista priorizada e despacha para workers multithread."""
+    try:
+        return inventory_manager.criar_pedido(
+            codigo_produto=body.codigoProduto,
+            quantidade=body.quantidade,
+            prioridade=body.prioridade,
+            cliente=body.cliente,
+            aguardar=body.aguardar,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post(
+    "/api/v1/pedidos/simulacao-concorrente",
+    response_model=SimulacaoConcorrenteResponse,
+    tags=["Estoque e Pedidos (AED)"],
+)
+async def simular_disputa_concorrente(body: SimulacaoConcorrenteRequest):
+    """Dispara múltiplas threads simultâneas disputando o mesmo produto para comprovar ausência de overselling."""
+    try:
+        return inventory_manager.simular_pedidos_concorrentes(
+            codigo_produto=body.codigoProduto,
+            total_requisicoes=body.totalRequisicoes,
+            quantidade_por_pedido=body.quantidadePorPedido,
+            prioridades=list(body.prioridades) if body.prioridades else None,
+        )
+    except ProductNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get(
+    "/api/v1/pedidos",
+    response_model=ListaPedidosResponse,
+    tags=["Estoque e Pedidos (AED)"],
+)
+async def listar_pedidos_comerciais():
+    """Lista todos os pedidos, a fila FIFO de recebimento e a fila priorizada pendente."""
+    return inventory_manager.listar_pedidos()
+
+
+@app.get(
+    "/api/v1/pedidos/{pedido_id}",
+    response_model=PedidoPublico,
+    tags=["Estoque e Pedidos (AED)"],
+)
+async def consultar_pedido_comercial(pedido_id: str):
+    """Consulta o estado atual de um pedido específico."""
+    try:
+        return inventory_manager.consultar_pedido(pedido_id)
+    except OrderNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc

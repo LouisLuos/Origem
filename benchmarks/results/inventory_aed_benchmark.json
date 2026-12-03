@@ -1,0 +1,43 @@
+{
+  "timestamp_utc": "2026-12-03T21:00:20.302149+00:00",
+  "python": "3.14.7",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "seed": 42,
+  "repeats": 3,
+  "lookups_por_metodo": 500,
+  "resultados": [
+    {
+      "volume": 100,
+      "lookups": 500,
+      "repeats": 3,
+      "carga_indexacao_mediana_ms": 0.614,
+      "busca_hash_500_mediana_ms": 1.475,
+      "busca_bst_500_mediana_ms": 1.518,
+      "busca_binaria_500_mediana_ms": 1.765,
+      "insercao_ordenada_n_pedidos_mediana_ms": 0.159,
+      "disputa_concorrente_20_threads_mediana_ms": 2.301
+    },
+    {
+      "volume": 1000,
+      "lookups": 500,
+      "repeats": 3,
+      "carga_indexacao_mediana_ms": 26.648,
+      "busca_hash_500_mediana_ms": 1.626,
+      "busca_bst_500_mediana_ms": 1.724,
+      "busca_binaria_500_mediana_ms": 2.251,
+      "insercao_ordenada_n_pedidos_mediana_ms": 14.577,
+      "disputa_concorrente_20_threads_mediana_ms": 2.277
+    },
+    {
+      "volume": 5000,
+      "lookups": 500,
+      "repeats": 3,
+      "carga_indexacao_mediana_ms": 601.925,
+      "busca_hash_500_mediana_ms": 1.703,
+      "busca_bst_500_mediana_ms": 1.885,
+      "busca_binaria_500_mediana_ms": 2.373,
+      "insercao_ordenada_n_pedidos_mediana_ms": 377.204,
+      "disputa_concorrente_20_threads_mediana_ms": 2.532
+    }
+  ]
+}

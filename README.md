@@ -31,8 +31,9 @@ Com os quatro serviços em execução, abra o painel. Aguarde duas coletas para 
 | O que acessar | Endereço local |
 | --- | --- |
 | Aplicação | [Vitrine do ORIGEM](http://localhost:5173) |
+| Estoque e pedidos (AED + Threads) | [Painel comercial de estoque e pedidos](http://localhost:5173/estoque-e-pedidos) |
 | Painel da AV2 | [Monitoramento de infraestrutura](http://localhost:5173/monitoramento) |
-| API do catálogo | [Swagger](http://localhost:3001/docs) · [Health check](http://localhost:3001/api/v1/health) |
+| API do catálogo e estoque | [Swagger](http://localhost:3001/docs) · [Health check](http://localhost:3001/api/v1/health) · [Estoque](http://localhost:3001/api/v1/estoque) |
 | API do recomendador | [Swagger](http://localhost:3002/docs) · [Health check](http://localhost:3002/health) |
 | API de monitoramento | [Swagger](http://localhost:3003/docs) · [Últimas amostras](http://localhost:3003/api/v1/monitoring/snapshot) · [Eventos](http://localhost:3003/api/v1/monitoring/events) |
 
@@ -79,7 +80,11 @@ O limiar padrão de memória é **85%**. Para o host, o coletor usa a porcentage
 | Busca sequencial | Localiza um serviço pelo nome no snapshot já ordenado por saúde e latência. |
 | Busca binária | Localiza um evento pelo ID crescente em um vetor. A busca custa O(log n); copiar a fila para o vetor torna a consulta completa O(n). |
 
-[Implementação das estruturas](services/monitoring-service/monitoring/structures.py) · [Ordenações e buscas](services/monitoring-service/monitoring/algorithms.py) · [Mapa de técnicas e complexidade de tempo e espaço](docs/monitoramento.md#mapa-de-técnicas)
+[Implementação das estruturas compartilhadas](services/origem_aed/structures.py) · [Ordenações e buscas](services/origem_aed/algorithms.py) · [Mapa de técnicas do monitoramento](docs/monitoramento.md#mapa-de-técnicas) · [Módulo comercial de estoque, pedidos e concorrência (AED)](docs/aed-estoque-pedidos.md)
+
+### AED e concorrência no domínio comercial (`catalog-service`)
+
+O pacote compartilhado `services/origem_aed/` também alimenta o módulo comercial de estoque e pedidos em [services/catalog-service/app/inventory.py](services/catalog-service/app/inventory.py) (em memória, sem alterar o banco remoto): `LinkedList` para o estoque vivo, `HashTable` por código do produto, `SearchTree` (BST) e `binary_search` para localização, `Queue` FIFO para recebimento de pedidos, `ordered_insert` para priorização da saída por prioridade do pedido, `Stack` com `desfazer` real e threads consumidoras (`threading.Thread` + `SyncBuffer`). Veja a documentação completa, contratos REST e benchmarks em 100/1.000/5.000 registros em [docs/aed-estoque-pedidos.md](docs/aed-estoque-pedidos.md) e execute `python benchmarks/benchmark_inventory_aed.py`.
 
 ## Concorrência e demonstração prática
 

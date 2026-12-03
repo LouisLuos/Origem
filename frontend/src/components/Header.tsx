@@ -19,6 +19,7 @@ const MAX_ARTISAN_SEARCH_RESULTS = 3
 const navLinks = [
   { label: 'Categorias', href: '/#categorias' },
   { label: 'Produtos', href: '/#vitrine' },
+  { label: 'Estoque e pedidos', href: '/estoque-e-pedidos' },
   { label: 'Laboratório de desempenho', href: '/laboratorio-de-desempenho' },
   { label: 'Monitoramento', href: '/monitoramento' },
   { label: 'Artesãos', href: '/#artesaos' },

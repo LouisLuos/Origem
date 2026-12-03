@@ -105,3 +105,125 @@ class HealthResponse(BaseModel):
     totalProducts: int
     totalArtisans: int
     recommendationServiceUrl: str
+
+
+class ProdutoEstoquePublico(BaseModel):
+    codigo: str
+    nome: str
+    artesao: str
+    polo: str
+    tecnica: str
+    preco: float
+    quantidade: int
+    ativo: bool = True
+
+
+class CadastroProdutoEstoqueRequest(BaseModel):
+    codigo: str = Field(min_length=1, max_length=64)
+    nome: str = Field(min_length=1, max_length=160)
+    artesao: str = Field(min_length=1, max_length=120)
+    polo: str = Field(min_length=1, max_length=100)
+    tecnica: str = Field(min_length=1, max_length=100)
+    preco: float = Field(ge=0)
+    quantidade: int = Field(ge=0)
+
+
+class MovimentacaoEstoqueRequest(BaseModel):
+    quantidade: int = Field(gt=0)
+    motivo: str | None = Field(default=None, max_length=180)
+
+
+class EstoqueResumoResponse(BaseModel):
+    persistencia: str
+    totalProdutos: int
+    totalUnidades: int
+    totalPedidos: int
+    pendentesPriorizados: int
+    tamanhoHistoricoPilha: int
+    workersAtivos: int
+    estruturas: dict[str, str]
+    itens: list[ProdutoEstoquePublico]
+
+
+class BuscaProdutoResponse(BaseModel):
+    metodo: Literal["hash", "bst", "binaria"]
+    complexidadeTempo: str
+    complexidadeEspaco: str
+    tempoUs: float
+    produto: ProdutoEstoquePublico
+
+
+class CriarPedidoRequest(BaseModel):
+    codigoProduto: str = Field(min_length=1, max_length=64)
+    quantidade: int = Field(gt=0)
+    prioridade: Literal[1, 2, 3] = 3
+    cliente: str = Field(default="Visitante ORIGEM", max_length=120)
+    aguardar: bool = True
+
+
+class SimulacaoConcorrenteRequest(BaseModel):
+    codigoProduto: str = Field(min_length=1, max_length=64)
+    totalRequisicoes: int = Field(default=10, ge=2, le=50)
+    quantidadePorPedido: int = Field(default=1, ge=1, le=20)
+    prioridades: list[Literal[1, 2, 3]] | None = None
+
+
+class PedidoPublico(BaseModel):
+    id: str
+    codigo_produto: str
+    quantidade: int
+    prioridade: int
+    cliente: str
+    status: Literal["enfileirado", "concluido", "rejeitado_estoque", "cancelado"]
+    sequencia: int
+    criado_em: str
+    processado_em: str | None = None
+    motivo: str | None = None
+
+
+class ListaPedidosResponse(BaseModel):
+    pedidos: list[PedidoPublico]
+    filaRecebimentoFifo: list[str]
+    filaPriorizadaPendente: list[PedidoPublico]
+    workersAtivos: int
+
+
+class SimulacaoConcorrenteResponse(BaseModel):
+    codigoProduto: str
+    estoqueInicial: int
+    estoqueFinal: int
+    totalRequisicoes: int
+    quantidadePorPedido: int
+    concluidos: int
+    rejeitados: int
+    estoqueNegativoPrevenido: bool
+    oversellingPrevenido: bool
+    pedidos: list[PedidoPublico]
+
+
+class OperacaoHistoricoPublica(BaseModel):
+    id: int
+    tipo: Literal[
+        "cadastro_produto",
+        "remocao_produto",
+        "entrada_estoque",
+        "saida_estoque",
+        "pedido_concluido",
+    ]
+    codigo_produto: str
+    quantidade: int
+    descricao: str
+    timestamp: str
+    pedido_id: str | None = None
+    snapshot_anterior: dict | None = None
+
+
+class HistoricoResponse(BaseModel):
+    total: int
+    operacoes: list[OperacaoHistoricoPublica]
+
+
+class DesfazerResponse(BaseModel):
+    operacaoDesfeita: OperacaoHistoricoPublica
+    saldoAtual: int | None = None
+    operacoesRestantes: int
