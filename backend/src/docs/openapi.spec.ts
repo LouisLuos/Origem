@@ -1,3 +1,5 @@
+import { pathsComplementares, schemasComplementares, tagsComplementares } from './openapi.paths.complementares.js';
+
 export interface OpenApiDocument {
   readonly openapi: '3.0.3';
   readonly info: {
@@ -23,7 +25,8 @@ const errorResponseSchema = {
 const authSecurity = [{ cookieAuth: [] }, { bearerAuth: [] }];
 
 /**
- * Especificação OpenAPI 3.0.3 enxuta e fiel ao fluxo oficial de demonstração do Origem.
+ * Especificação OpenAPI 3.0.3 do backend do Origem. A cobertura de rotas é verificada por
+ * `tests/docs/openapi-cobertura.test.ts`.
  */
 export function buildOpenApiSpec(serverBaseUrl = '/api/v1'): OpenApiDocument {
   return {
@@ -32,7 +35,7 @@ export function buildOpenApiSpec(serverBaseUrl = '/api/v1'): OpenApiDocument {
       title: 'Origem Marketplace API',
       version: '1.0.0',
       description:
-        'API REST do marketplace Origem (artesanato e economia criativa de Pernambuco). Documentação focada no fluxo completo de demonstração: autenticação, recuperação de senha, catálogo FTS, cache, recomendações, endereços, reservas, checkout multi-origem, pedidos e notificações assíncronas.',
+        'API REST do marketplace Origem (artesanato e economia criativa de Pernambuco). Cobre todas as rotas do backend: autenticação, catálogo FTS, artesãos, ateliês e curadores, peças, reservas, checkout multi-origem, pedidos, subpedidos e etiquetas, devoluções (CDC), repasses Pix, disputas e notificações. Erros seguem o formato { erro, codigo? }. Integrações externas (pagamento, frete, logística reversa, Pix) dependem de configuração por ambiente; os modos sandbox são simulações acadêmicas. Guia completo: docs/api.md.',
     },
     servers: [
       { url: serverBaseUrl, description: 'API v1 (mesma origem / proxy Vercel ou local)' },
@@ -49,6 +52,7 @@ export function buildOpenApiSpec(serverBaseUrl = '/api/v1'): OpenApiDocument {
       { name: 'Pedidos', description: 'Histórico e detalhamento de pedidos do comprador autenticado' },
       { name: 'Notificações', description: 'Consulta auditada das notificações assíncronas processadas via fila/worker (HU-17)' },
       { name: 'Perfil do Artesão', description: 'Foto de perfil e capa da página pública do artesão autenticado (HU-08)' },
+      ...tagsComplementares,
     ],
     components: {
       securitySchemes: {
@@ -137,6 +141,7 @@ export function buildOpenApiSpec(serverBaseUrl = '/api/v1'): OpenApiDocument {
             principal: { type: 'boolean', example: true },
           },
         },
+        ...schemasComplementares,
       },
     },
     paths: {
@@ -675,6 +680,7 @@ export function buildOpenApiSpec(serverBaseUrl = '/api/v1'): OpenApiDocument {
           },
         },
       },
+      ...pathsComplementares,
     },
   };
 }
