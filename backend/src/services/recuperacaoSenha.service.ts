@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { env } from '../config/env.js';
-import { filaEmailRecuperacaoSenha } from '../integrations/emailRecuperacaoSenha.queue.js';
+import { createEnvioEmailRecuperacaoFromEnv } from '../integrations/emailRecuperacaoSenha.queue.js';
 import type { PasswordHasher } from '../repositories/contracts/authentication.contracts.js';
 import type {
   EnvioEmailRecuperacao,
@@ -38,7 +38,7 @@ export function createRecuperacaoSenhaService(
   deps: RecuperacaoSenhaServiceDeps = {},
 ): RecuperacaoSenhaService {
   const repository = deps.repository ?? prismaRecuperacaoSenhaRepository;
-  const envioEmail = deps.envioEmail ?? filaEmailRecuperacaoSenha;
+  const envioEmail = deps.envioEmail ?? createEnvioEmailRecuperacaoFromEnv();
   const passwordHasher = deps.passwordHasher ?? defaultPasswordHasher;
   const now = deps.now ?? (() => new Date());
   const gerarToken = deps.gerarToken ?? (() => randomBytes(32).toString('base64url'));

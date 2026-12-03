@@ -192,6 +192,41 @@ export class HttpEmailProvider implements EmailProvider {
   }
 }
 
+export class LocalSandboxEmailProvider implements EmailProvider {
+  public readonly nome = 'local_sandbox';
+  public readonly configurado = true;
+  private readonly mensagensCapturadas: Array<{
+    readonly messageId: string;
+    readonly para: string;
+    readonly assunto: string;
+    readonly texto: string;
+    readonly html: string;
+    readonly capturadoEm: string;
+  }> = [];
+
+  constructor(private readonly from: string) {}
+
+  async enviarEmail(input: EmailDispatchInput): Promise<DispatchProviderResult> {
+    const messageId = criarMessageIdDeterministico(input.idempotencyKey, this.from);
+    this.mensagensCapturadas.push({
+      messageId,
+      para: input.para,
+      assunto: input.assunto,
+      texto: input.texto,
+      html: input.html,
+      capturadoEm: new Date().toISOString(),
+    });
+    return {
+      provider: this.nome,
+      messageId,
+    };
+  }
+
+  listarCapturadas() {
+    return [...this.mensagensCapturadas];
+  }
+}
+
 export interface ProviderConfigValidationResult {
   readonly valido: boolean;
   readonly provider: string;
@@ -201,7 +236,8 @@ export interface ProviderConfigValidationResult {
 
 export function validarConfiguracaoProvedorEmail(
   config: Partial<{
-    EMAIL_PROVIDER: 'disabled' | 'smtp' | 'http_webhook';
+    NODE_ENV: 'development' | 'production' | 'test';
+    EMAIL_PROVIDER: 'disabled' | 'smtp' | 'http_webhook' | 'local_sandbox';
     EMAIL_FROM: string;
     SMTP_HOST: string;
     SMTP_PORT: number;
@@ -213,11 +249,24 @@ export function validarConfiguracaoProvedorEmail(
   }> = env,
 ): ProviderConfigValidationResult {
   const modo = config.EMAIL_PROVIDER ?? 'disabled';
+  const nodeEnv = config.NODE_ENV ?? env.NODE_ENV;
   const from = (config.EMAIL_FROM ?? env.EMAIL_FROM).trim();
   const erros: string[] = [];
 
   if (modo === 'disabled') {
     return { valido: true, provider: 'disabled', configurado: false, erros };
+  }
+
+  if (modo === 'local_sandbox') {
+    if (nodeEnv === 'production') {
+      erros.push('EMAIL_PROVIDER=local_sandbox é estritamente proibido em produção.');
+    }
+    return {
+      valido: erros.length === 0,
+      provider: 'local_sandbox',
+      configurado: erros.length === 0,
+      erros,
+    };
   }
 
   if (!from || !from.includes('@')) {
@@ -258,7 +307,8 @@ export function validarConfiguracaoProvedorEmail(
 
 export function createEmailProviderFromEnv(
   config: Partial<{
-    EMAIL_PROVIDER: 'disabled' | 'smtp' | 'http_webhook';
+    NODE_ENV: 'development' | 'production' | 'test';
+    EMAIL_PROVIDER: 'disabled' | 'smtp' | 'http_webhook' | 'local_sandbox';
     EMAIL_FROM: string;
     SMTP_HOST: string;
     SMTP_PORT: number;
@@ -273,6 +323,10 @@ export function createEmailProviderFromEnv(
   const validacao = validarConfiguracaoProvedorEmail(config);
   const from = config.EMAIL_FROM ?? env.EMAIL_FROM;
   const timeoutMs = config.NOTIFICATION_PROVIDER_TIMEOUT_MS ?? env.NOTIFICATION_PROVIDER_TIMEOUT_MS;
+
+  if (validacao.configurado && validacao.provider === 'local_sandbox') {
+    return new LocalSandboxEmailProvider(from);
+  }
 
   if (validacao.configurado && validacao.provider === 'smtp' && config.SMTP_HOST) {
     return new SmtpEmailProvider({

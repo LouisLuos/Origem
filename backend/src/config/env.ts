@@ -119,10 +119,10 @@ const envSchema = z
     NOTIFICATION_HOLIDAYS_ISO: optionalTrimmedString(),
     // Alíquota padrão da comissão da plataforma congelada em itens_subpedido (HU-12)
     PLATFORM_COMMISSION_RATE: z.coerce.number().min(0).max(0.5).default(0.1),
-    // Provedor de e-mail transacional (HU-17)
+    // Provedor de e-mail transacional (HU-17 / HU-02)
     EMAIL_PROVIDER: z.preprocess(
       (v) => (typeof v === 'string' && v.trim() === '' ? undefined : v),
-      z.enum(['disabled', 'smtp', 'http_webhook']).optional(),
+      z.enum(['disabled', 'smtp', 'http_webhook', 'local_sandbox']).optional(),
     ),
     EMAIL_FROM: z.preprocess(
       (v) => (typeof v === 'string' && v.trim() === '' ? undefined : v),
@@ -218,6 +218,14 @@ const envSchema = z
           code: 'custom',
           path: ['FRETE_PROVIDER'],
           message: 'FRETE_PROVIDER=stub_local não é permitido em produção.',
+        });
+      }
+
+      if (data.EMAIL_PROVIDER === 'local_sandbox') {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['EMAIL_PROVIDER'],
+          message: 'EMAIL_PROVIDER=local_sandbox não é permitido em produção.',
         });
       }
 

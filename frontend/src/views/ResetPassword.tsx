@@ -10,6 +10,10 @@ import { useAuth } from '@/context/AuthContext'
 import { isApiError } from '@/services/api'
 import { passwordRecoveryService, passwordRequirements } from '@/services/passwordRecoveryService'
 import { errorMessage } from '@/utils/errors'
+import {
+  isValidRecoveryTokenFormat,
+  validatePasswordResetForm,
+} from '@/utils/passwordRecovery.util'
 
 export function ResetPassword() {
   const searchParams = useSearchParams()
@@ -30,12 +34,10 @@ export function ResetPassword() {
     }
   }, [])
 
-  const unmet = passwordRequirements.filter((requirement) => !requirement.test(password))
-
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault()
-    if (unmet.length > 0) return setError('A nova senha ainda não atende a todos os requisitos.')
-    if (password !== confirmation) return setError('As senhas não conferem.')
+    const validationError = validatePasswordResetForm(password, confirmation)
+    if (validationError) return setError(validationError)
 
     setError(null)
     setIsSubmitting(true)
@@ -51,7 +53,7 @@ export function ResetPassword() {
     }
   }
 
-  if (!/^[A-Za-z0-9_-]{43}$/.test(token)) {
+  if (!isValidRecoveryTokenFormat(token)) {
     return (
       <main id="main-content" className="pb-16 pt-24 sm:pb-24 sm:pt-28">
         <Container className="flex max-w-md flex-col gap-4">
