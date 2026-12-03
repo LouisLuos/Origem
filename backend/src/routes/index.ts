@@ -16,8 +16,12 @@ import { SUBPEDIDOS_ROUTE_PATH, subpedidoRoutes } from './subpedido.routes.js';
 import { devolucaoRoutes } from './devolucao.routes.js';
 import { REPASSES_PIX_ROUTE_PATH, repassePixRoutes } from './repassePix.routes.js';
 import { DISPUTAS_ROUTE_PATH, disputaRoutes } from './disputa.routes.js';
+import { docsRoutes } from './docs.routes.js';
 
 export const routes = Router();
+
+// Documentação OpenAPI 3.0 / Swagger UI (/api/v1/docs e /api/v1/docs/openapi.json)
+routes.use('/docs', docsRoutes);
 
 // Autenticação e sessão de usuários.
 routes.use('/auth', authRoutes);

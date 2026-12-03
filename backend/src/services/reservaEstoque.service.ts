@@ -1,3 +1,4 @@
+import { invalidarCacheCatalogo } from '../cache/dataCache.js';
 import type {
   CancelamentoReservaResultado,
   ConfirmacaoReservaResultado,
@@ -29,12 +30,14 @@ export function createReservaEstoqueService(
 
   return {
     async reservar(usuarioId, entrada) {
-      return repository.criarGrupoReserva({
+      const resultado = await repository.criarGrupoReserva({
         usuarioId,
         idempotencyKey: entrada.idempotencyKey,
         payloadHash: entrada.payloadHash,
         itens: entrada.itens,
       });
+      await invalidarCacheCatalogo();
+      return resultado;
     },
 
     async listarMinhas(usuarioId, agora) {
@@ -42,19 +45,29 @@ export function createReservaEstoqueService(
     },
 
     async cancelarGrupo(grupoId, usuarioId) {
-      return repository.cancelarPorGrupo(grupoId, usuarioId);
+      const resultado = await repository.cancelarPorGrupo(grupoId, usuarioId);
+      await invalidarCacheCatalogo();
+      return resultado;
     },
 
     async cancelarItem(reservaId, usuarioId) {
-      return repository.cancelarReservaItem(reservaId, usuarioId);
+      const resultado = await repository.cancelarReservaItem(reservaId, usuarioId);
+      await invalidarCacheCatalogo();
+      return resultado;
     },
 
     async confirmarGrupo(grupoId, usuarioId) {
-      return repository.confirmarPorGrupo(grupoId, usuarioId);
+      const resultado = await repository.confirmarPorGrupo(grupoId, usuarioId);
+      await invalidarCacheCatalogo();
+      return resultado;
     },
 
     async expirarVencidas(agora) {
-      return repository.expirarReservasVencidas(agora);
+      const resultado = await repository.expirarReservasVencidas(agora);
+      if (resultado.reservasExpiradas > 0) {
+        await invalidarCacheCatalogo();
+      }
+      return resultado;
     },
   };
 }

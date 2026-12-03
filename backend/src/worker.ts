@@ -1,3 +1,4 @@
+import { pingRedis } from './cache/redis.client.js';
 import { prisma } from './config/database.js';
 import { env } from './config/env.js';
 import {
@@ -13,7 +14,7 @@ import { createNotificationProducer } from './queues/notification.queue.js';
 import { createNotificationWorker } from './queues/notification.worker.js';
 import { prismaNotificacaoLogRepository } from './repositories/prismaNotificacaoLog.repository.js';
 import { prismaNotificacaoOutboxRepository } from './repositories/prismaNotificacaoOutbox.repository.js';
-import { unconfiguredSubpedidoSlaRepository } from './repositories/contracts/slaPostagem.contracts.js';
+import { prismaSubpedidoSlaRepository } from './repositories/prismaSubpedidoSla.repository.js';
 import { createNotificacaoEventosService } from './services/notificacaoEventos.service.js';
 import {
   createNotificacaoOutboxRelay,
@@ -35,9 +36,9 @@ const workerHandle = createNotificationWorker({
   logRepository: prismaNotificacaoLogRepository,
 });
 
-// Agendador de fiscalização SLA de postagem (executa no worker separado, sem bloquear o Express)
+// Agendador de fiscalização SLA de postagem conectado ao repositório real de subpedidos no PostgreSQL.
 const agendadorSla = iniciarAgendadorSlaPostagem({
-  subpedidoRepository: unconfiguredSubpedidoSlaRepository,
+  subpedidoRepository: prismaSubpedidoSlaRepository,
   producer,
 });
 
@@ -65,7 +66,22 @@ const loopOutbox = iniciarLoopOutboxRelay({
     );
   },
 });
-void loopOutbox.executarAgora();
+
+void pingRedis().then((redisOnline) => {
+  if (!redisOnline) {
+    console.warn(
+      JSON.stringify({
+        timestamp: new Date().toISOString(),
+        level: 'WARN',
+        evento: 'NOTIFICATION_WORKER_REDIS_UNAVAILABLE',
+        mensagem:
+          'Redis não respondeu na inicialização. A fila BullMQ e o processamento assíncrono aguardam Redis disponível.',
+      }),
+    );
+    return;
+  }
+  void loopOutbox.executarAgora();
+});
 
 console.info(
   JSON.stringify({
@@ -85,7 +101,7 @@ console.info(
     whatsappConfigurado: whatsappProvider.configurado,
     whatsappConfigValida: validacaoWhatsapp.valido,
     whatsappConfigErros: validacaoWhatsapp.erros,
-    slaSubpedidoRepoConfigurado: unconfiguredSubpedidoSlaRepository.configurado,
+    slaSubpedidoRepoConfigurado: prismaSubpedidoSlaRepository.configurado,
   }),
 );
 

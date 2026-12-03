@@ -18,6 +18,7 @@
     "prisma:studio": "prisma studio",
     "storage:setup": "tsx scripts/setup-storage.ts",
     "prisma:deploy": "prisma migrate deploy",
+    "seed:academico": "tsx scripts/seed-academico.ts",
     "test:integration": "RUN_DB_INTEGRATION=1 node --import tsx --test tests/integracao/*.test.ts"
   },
   "dependencies": {

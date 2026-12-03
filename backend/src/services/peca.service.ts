@@ -1,3 +1,4 @@
+import { invalidarCacheCatalogo } from '../cache/dataCache.js';
 import type {
   ArmazenamentoFotosPeca,
   ArquivoArmazenado,
@@ -103,7 +104,7 @@ export function createPecaService(deps?: PecaServiceDeps): PecaService {
       const armazenadas = await otimizarEArmazenar(atelieId, dados.fotos);
 
       try {
-        return await repository.criarComFotos({
+        const criada = await repository.criarComFotos({
           atelieId,
           titulo: dados.titulo,
           descricao: dados.descricao,
@@ -122,6 +123,8 @@ export function createPecaService(deps?: PecaServiceDeps): PecaService {
             isPrincipal: index === dados.indiceFotoPrincipal,
           })),
         });
+        await invalidarCacheCatalogo();
+        return criada;
       } catch (err) {
         await removerSemPropagar(armazenadas);
         throw err;
@@ -155,6 +158,7 @@ export function createPecaService(deps?: PecaServiceDeps): PecaService {
       if (!atualizada) {
         throw new AppError('Peça não encontrada neste ateliê.', 404);
       }
+      await invalidarCacheCatalogo();
       return atualizada;
     },
 
@@ -172,6 +176,7 @@ export function createPecaService(deps?: PecaServiceDeps): PecaService {
       if (!fotos) {
         const atualizada = await repository.atualizarDados({ atelieId, pecaId, ...campos });
         if (!atualizada) throw naoEncontrada();
+        await invalidarCacheCatalogo();
         return atualizada;
       }
 
@@ -217,6 +222,7 @@ export function createPecaService(deps?: PecaServiceDeps): PecaService {
           .filter((foto) => !mantidas.has(foto.id))
           .map((foto) => ({ url: foto.url, caminho: foto.caminhoArmazenamento })),
       );
+      await invalidarCacheCatalogo();
       return atualizada;
     },
   };

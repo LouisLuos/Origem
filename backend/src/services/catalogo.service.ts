@@ -3,7 +3,9 @@ import {
   prismaCatalogoFtsRepository,
   type CatalogoFtsRepository,
   type ItemCatalogoFts,
+  type MecanismoBuscaCatalogo,
 } from '../repositories/catalogoFts.repository.js';
+import { AppError } from '../utils/AppError.js';
 
 export interface ListarCatalogoQuery {
   readonly page?: number;
@@ -22,7 +24,7 @@ export interface ListarCatalogoResultado {
     readonly totalPaginas: number;
     readonly temProxima: boolean;
     readonly temAnterior: boolean;
-    readonly mecanismoBusca: 'postgresql_fts_gin_ts_rank';
+    readonly mecanismoBusca: MecanismoBuscaCatalogo;
     readonly tempoExecucaoMs: number;
     readonly filtros: {
       readonly q: string | null;
@@ -46,14 +48,25 @@ export class CatalogoService {
     const polo = query.polo?.trim() || undefined;
     const tipologia = query.tipologia?.trim() || undefined;
 
-    const { itens, totalItens } = await this.repository.buscar({
-      q,
-      polo,
-      tipologia,
-      page,
-      limit,
-    });
+    let resultadoBusca;
+    try {
+      resultadoBusca = await this.repository.buscar({
+        q,
+        polo,
+        tipologia,
+        page,
+        limit,
+      });
+    } catch (err) {
+      if (err instanceof AppError) throw err;
+      throw new AppError(
+        'Busca textual temporariamente indisponível.',
+        503,
+        'BUSCA_FTS_INDISPONIVEL',
+      );
+    }
 
+    const { itens, totalItens, mecanismoBusca } = resultadoBusca;
     const totalPaginas = Math.max(1, Math.ceil(totalItens / limit));
     const tempoExecucaoMs = Number((performance.now() - inicio).toFixed(2));
 
@@ -66,7 +79,7 @@ export class CatalogoService {
         totalPaginas,
         temProxima: page < totalPaginas,
         temAnterior: page > 1,
-        mecanismoBusca: 'postgresql_fts_gin_ts_rank',
+        mecanismoBusca: mecanismoBusca ?? 'postgresql_fts_gin_ts_rank',
         tempoExecucaoMs,
         filtros: {
           q: q ?? null,

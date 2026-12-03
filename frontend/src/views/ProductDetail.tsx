@@ -1,10 +1,10 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
-import { ChevronRight, Heart, Minus, Plus, RotateCcw, ShieldCheck, ShoppingBag, Truck } from 'lucide-react'
+import { ChevronRight, Heart, Minus, Plus, RotateCcw, ShieldCheck, ShoppingBag, Sparkles, Truck } from 'lucide-react'
 import { Badge, Button, ButtonLink, Container, ProductCard, currency } from '@/design-system'
 import { getAvatarUrl } from '@/utils/avatar'
 import { getProductGalleryImages } from '@/utils/media'
@@ -14,8 +14,16 @@ import { useCatalog } from '@/context/CatalogContext'
 import { useCart } from '@/context/CartContext'
 import { useFavorites } from '@/context/FavoritesContext'
 import { useProductFilter } from '@/context/ProductFilterContext'
+import {
+  catalogService,
+  type ProductRecommendationsResponse,
+} from '@/services/catalogService'
 import { findArtisanOf } from '@/utils/artisanMatch'
 import { resolveProductDetailStockState } from '@/utils/cartReservation.util'
+import {
+  formatRecommendationReasons,
+  getRecommendationSourceBadge,
+} from '@/utils/recommendation.util'
 
 function DetailSection({ title, children, defaultOpen }: { title: string; children: ReactNode; defaultOpen?: boolean }) {
   return (
@@ -47,13 +55,43 @@ export function ProductDetail() {
   const { isFavorite: isFavoriteProduct, toggleFavorite } = useFavorites()
   const { selectTechnique } = useProductFilter()
 
-  const { products, getProduct, status, error, reload } = useCatalog()
+  const { getProduct, status, error, reload } = useCatalog()
   const { artisans } = useArtisans()
 
   const product = getProduct(id)
 
   const [activeImage, setActiveImage] = useState(0)
   const [quantity, setQuantity] = useState(1)
+  const [recommendations, setRecommendations] = useState<ProductRecommendationsResponse | null>(null)
+  const [recommendationsLoading, setRecommendationsLoading] = useState(false)
+
+  const currentProductId = product?.id ?? null
+
+  useEffect(() => {
+    if (!currentProductId) return
+    let active = true
+    const startTimer = window.setTimeout(() => {
+      setRecommendations(null)
+      setRecommendationsLoading(true)
+    }, 0)
+
+    catalogService
+      .getRecommendations(currentProductId, 4)
+      .then((response) => {
+        if (active) setRecommendations(response)
+      })
+      .catch(() => {
+        if (active) setRecommendations(null)
+      })
+      .finally(() => {
+        if (active) setRecommendationsLoading(false)
+      })
+
+    return () => {
+      active = false
+      window.clearTimeout(startTimer)
+    }
+  }, [currentProductId])
 
   if (status !== 'ready' && !product) {
     return <ResourceGate status={status} label="Carregando peça…" error={error} onRetry={reload} spacing="detail" />
@@ -100,9 +138,10 @@ export function ProductDetail() {
     ? reservedByCurrentUser
     : Math.min(quantity, maxQuantity)
   const artisan = findArtisanOf(product, artisans)
-  const relatedProducts = products
-    .filter((item) => item.technique === product.technique && item.id !== product.id)
-    .slice(0, 4)
+  const recommendedProducts = recommendations?.dados ?? []
+  const recommendationBadge = recommendations
+    ? getRecommendationSourceBadge(recommendations.origem)
+    : null
 
   const goToTechnique = () => {
     selectTechnique(product.technique)
@@ -340,20 +379,60 @@ export function ProductDetail() {
           </div>
         </div>
 
-        {relatedProducts.length > 0 && (
-          <div className="mt-16 flex flex-col gap-8 border-t border-border pt-16 sm:mt-20 sm:pt-20">
-            <h2 className="text-xl font-semibold text-ink sm:text-2xl">Você também pode gostar</h2>
-            <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
-              {relatedProducts.map((related) => (
-                <ProductCard
-                  key={related.id}
-                  product={related}
-                  isFavorite={isFavoriteProduct(related.id)}
-                  onToggleFavorite={toggleFavorite}
-                  onAddToCart={addItem}
-                />
-              ))}
+        {(recommendationsLoading || recommendedProducts.length > 0) && (
+          <div className="mt-16 flex flex-col gap-6 border-t border-border pt-16 sm:mt-20 sm:pt-20">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-col gap-1">
+                <h2 className="flex items-center gap-2 text-xl font-semibold text-ink sm:text-2xl">
+                  <Sparkles className="h-5 w-5 text-terracota-600" aria-hidden="true" />
+                  Você também pode gostar
+                </h2>
+                {recommendations?.aviso && (
+                  <p className="text-xs text-ink-soft">{recommendations.aviso}</p>
+                )}
+              </div>
+              {recommendationBadge && (
+                <Badge tone={recommendationBadge.tone}>{recommendationBadge.label}</Badge>
+              )}
             </div>
+
+            {recommendationsLoading ? (
+              <p role="status" className="text-sm text-ink-soft">
+                Buscando recomendações contextuais…
+              </p>
+            ) : (
+              <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+                {recommendedProducts.map((related) => {
+                  const reasons = formatRecommendationReasons(related.motivos)
+                  return (
+                    <div key={related.id} className="flex flex-col gap-2">
+                      <ProductCard
+                        product={related}
+                        isFavorite={isFavoriteProduct(related.id)}
+                        onToggleFavorite={toggleFavorite}
+                        onAddToCart={addItem}
+                      />
+                      <div className="flex flex-wrap gap-1 px-1">
+                        {reasons.length > 0 ? (
+                          reasons.map((label) => (
+                            <span
+                              key={label}
+                              className="border border-border bg-surface-muted px-2 py-0.5 text-[11px] text-ink-soft"
+                            >
+                              {label}
+                            </span>
+                          ))
+                        ) : (
+                          <span className="border border-border bg-surface-muted px-2 py-0.5 text-[11px] text-ink-soft">
+                            {related.technique}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
           </div>
         )}
       </Container>

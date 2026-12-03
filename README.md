@@ -49,34 +49,45 @@ A rubrica foi implementada de ponta a ponta em **Spring Boot + PostgreSQL real (
 
 ### Ambiente publicado
 
-O frontend está publicado em **https://origem-five.vercel.app** e consome a Fake API disponível em **https://origem-bnhv.onrender.com/api/v1**.
+- **Frontend (Vercel):** https://origem-five.vercel.app
+- **API Backend (via proxy same-origin `/api/v1`):** `https://origem-five.vercel.app/api/v1/health`
+- **Documentação interativa da API (Swagger / OpenAPI 3.0):** `https://origem-five.vercel.app/api/v1/docs` (JSON em `/api/v1/docs/openapi.json`)
+- **Banco de Dados:** PostgreSQL no Supabase (gerenciado via Prisma ORM em `backend/prisma/schema.prisma`)
 
-> ⏳ A Render pode levar cerca de 1 minuto para responder à primeira requisição (cold start).
+> **Nota sobre legado:** A antiga Fake API da Render (`https://origem-bnhv.onrender.com/api/v1`, branch `fake-api`) foi descontinuada no fluxo principal da branch `main`/`release/essenciais-origem` e permanece apenas como referência histórica da Avaliação 1.
 
-### Ambiente local (Node.js 20.9+)
+### Ambiente local acadêmico completo (Node.js 20.9+ e Python 3.11+)
 
-**1. Fake API** — branch `fake-api`, pasta `fake_api/` — sobe em `http://localhost:3000/api/v1`:
+1. **Backend (`backend/`)** — sobe em `http://localhost:3001`:
+   ```bash
+   cd backend
+   cp .env.example .env    # preencha DATABASE_URL (PostgreSQL local ou Supabase de homologação)
+   npm install
+   npm run prisma:deploy   # aplica migrations
+   npm run seed:academico  # popula massa acadêmica não-destrutiva (2 ateliês, 6 peças, 1 comprador demo)
+   npm run dev             # API em http://localhost:3001/api/v1 e Swagger em /api/v1/docs
+   ```
+   - Em modo acadêmico local (fora de produção), o `.env.example` já vem preparado com `PAYMENT_GATEWAY=local_sandbox`, `FRETE_PROVIDER=stub_local` e `EMAIL_PROVIDER=local_sandbox` (proibidos em `NODE_ENV=production`).
+   - **Cache de dados (`X-Cache: HIT | MISS`):** usa Redis automaticamente quando `REDIS_URL` está configurado e opera com fallback controlado em memória em dev/testes.
+   - **Worker assíncrono (BullMQ + Outbox + SLA de postagem):** execute `npm run worker:dev` em terminal separado quando houver Redis ativo (`REDIS_URL`/`REDIS_HOST`); sem Redis, a API permanece funcional e o worker registra aviso sem derrubar o servidor.
 
-```bash
-git checkout fake-api
-cd fake_api && npm install && node server.js
-```
+2. **Frontend (`frontend/`)** — sobe em `http://localhost:5173`:
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
+   O navegador chama `/api/v1` no mesmo domínio e o rewrite em `frontend/next.config.ts` repassa para `BACKEND_API_URL` (padrão `http://localhost:3001/api/v1`).
 
-**2. Frontend** — branch `main`, pasta `frontend/` — sobe em `http://localhost:5173`:
+3. **Serviço de Recomendação (`ia-recomendador/`)** — opcionalmente na porta `3002` (`IA_RECOMENDADOR_URL`):
+   ```bash
+   cd ia-recomendador
+   python treino.py
+   bentoml serve service:Recomendador --port 3002
+   ```
+   O endpoint `GET /api/v1/produtos/:id/recomendacoes` consulta `IA_RECOMENDADOR_URL` e aplica fallback acadêmico controlado no backend quando o serviço Python não estiver disponível ou a peça não constar no índice sintético.
 
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-**Usando a API publicada em vez da local:** crie o arquivo `frontend/.env.local` com:
-
-```
-BACKEND_API_URL=https://origem-bnhv.onrender.com/api/v1
-```
-
-Mais detalhes em [`frontend/README.md`](./frontend/README.md) e nos contratos da API em [`docs/05-desenvolvimento-web/contratos-api.md`](./docs/05-desenvolvimento-web/contratos-api.md).
+Mais detalhes em [`frontend/README.md`](./frontend/README.md), [`docs/05-desenvolvimento-web/contratos-api.md`](./docs/05-desenvolvimento-web/contratos-api.md) e [`docs/05-desenvolvimento-web/roteiro-screencast.md`](./docs/05-desenvolvimento-web/roteiro-screencast.md).
 
 ---
 

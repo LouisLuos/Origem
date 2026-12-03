@@ -1,10 +1,28 @@
 import { Router } from 'express';
-import { produtoController } from '../controllers/produto.controller.js';
+import { appDataCache, type DataCache } from '../cache/dataCache.js';
+import {
+  createProdutoController,
+  type ProdutoControllerDeps,
+} from '../controllers/produto.controller.js';
 
-export const produtoRoutes = Router();
+export type ProdutoRoutesDeps = ProdutoControllerDeps & {
+  readonly cache?: DataCache;
+};
 
-// GET /api/v1/produtos
-produtoRoutes.get('/', produtoController.listar);
+export function createProdutoRoutes(deps?: ProdutoRoutesDeps): Router {
+  const router = Router();
+  const controller = createProdutoController(deps);
 
-// GET /api/v1/produtos/:id
-produtoRoutes.get('/:id', produtoController.detalhar);
+  // GET /api/v1/produtos
+  router.get('/', controller.listar);
+
+  // GET /api/v1/produtos/:id/recomendacoes
+  router.get('/:id/recomendacoes', controller.recomendar);
+
+  // GET /api/v1/produtos/:id
+  router.get('/:id', controller.detalhar);
+
+  return router;
+}
+
+export const produtoRoutes = createProdutoRoutes({ cache: appDataCache });

@@ -1,111 +1,30 @@
-# Contratos da API (Fake API → backend da Avaliação 2)
+# Contratos da API — Origem Marketplace (`origem-backend`)
 
-A Fake API simula o backend real. O frontend a consome apenas por `frontend/src/services/`, então
-trocar pelo backend da Avaliação 2 exige só ajustar `NEXT_PUBLIC_API_URL` e, se necessário, os services.
+A especificação interativa **OpenAPI 3.0.3 (Swagger UI)** é servida diretamente pelo backend em:
 
-- **Base URL (produção):** `https://origem-bnhv.onrender.com/api/v1`
-- **Base URL (local):** `http://localhost:3000/api/v1`
-- **Código:** branch `fake-api`, pasta `fake_api/` (Node + Express, dados em memória).
-- **Formato:** JSON. Listas voltam em `{ "dados": [...], "meta": {...} }`; erros em `{ "erro": "mensagem" }`.
-- **Persistência:** em memória. Os dados voltam ao seed quando o serviço reinicia.
+- **Swagger UI:** `/api/v1/docs` (ex.: `http://localhost:3001/api/v1/docs` ou `https://origem-five.vercel.app/api/v1/docs`)
+- **Especificação JSON:** `/api/v1/docs/openapi.json`
+- **Código-fonte da especificação:** `backend/src/docs/openapi.spec.ts`
 
-## Convenções
+> **Nota de legado:** A antiga Fake API da Render (`https://origem-bnhv.onrender.com/api/v1`, branch `fake-api`) não é mais usada pelo frontend atual e foi substituída pelo `origem-backend` (Express + Prisma + PostgreSQL/Supabase).
 
-Paginação por query string: `page` (padrão 1) e `limit` (padrão 10 em produtos, 20 em artesãos).
+## Autenticação
 
-```json
-{
-  "dados": [],
-  "meta": { "totalItens": 3, "paginaAtual": 1, "totalPaginas": 1 }
-}
-```
+- **Cookie HttpOnly (`origem_session`):** emitido em `POST /api/v1/auth/register` e `POST /api/v1/auth/login` (`SameSite=Lax`, primeira parte via rewrite `/api/v1/*` do Next.js).
+- **Bearer JWT (`Authorization: Bearer <token>`):** aceito alternativamente por clientes HTTP / Swagger / testes.
 
-| Status | Uso |
-|---|---|
-| 200 | Consulta ou atualização bem-sucedida |
-| 201 | Recurso criado |
-| 204 | Remoção bem-sucedida (sem corpo) |
-| 400 | Campo obrigatório ausente (`{ "erro": "Campo obrigatório: title." }`) |
-| 404 | Recurso ou endpoint inexistente |
-| 409 | Conflito (e-mail já cadastrado, estoque insuficiente, peça indisponível) |
+## Resumo dos Módulos Documentados no OpenAPI
 
-## Produtos
-
-### Modelo `Produto`
-
-| Campo | Tipo | Obrigatório | Descrição |
-|---|---|---|---|
-| `id` | string | gerado (`api-…`) | Identificador |
-| `title` | string | sim | Nome da peça |
-| `artisan` | string | sim | Nome do artesão ou da associação |
-| `hub` | string | sim | Polo cultural |
-| `technique` | string | sim | Técnica artesanal |
-| `price` | number | sim | Preço em reais |
-| `imageUrl` / `imageAlt` | string | sim | Imagem e texto alternativo |
-| `description` | string | não | Descrição da peça |
-| `details` | string[] | não | Detalhes da peça |
-| `ownerEmail` | string | sim | E-mail da conta do artesão dono da peça |
-| `stock` | number | sim | Unidades em estoque |
-| `active` | boolean | não (padrão `true`) | Peças pausadas ficam fora da vitrine |
-
-### Rotas
-
-| Método | Rota | Descrição |
+| Módulo | Rotas principais | Observações |
 |---|---|---|
-| GET | `/produtos` | Lista paginada. Filtro opcional: `technique` (ou `categoria`), comparação exata sem diferenciar maiúsculas. |
-| GET | `/produtos/:id` | Detalhe de um produto. 404 se não existir. |
-| POST | `/produtos` | Cria um produto (201). 400 se faltar campo obrigatório. |
-| PATCH | `/produtos/:id` | Atualiza campos parciais (200). 404 se não existir. |
-| DELETE | `/produtos/:id` | Remove o produto (204). 404 se não existir. |
-
-## Estoque
-
-| Método | Rota | Descrição |
-|---|---|---|
-| POST | `/estoque/reservas` | Baixa o estoque de um pedido, tudo ou nada. |
-
-Requisição:
-
-```json
-{ "lines": [{ "productId": "api-101", "quantity": 2 }] }
-```
-
-Resposta 200: `{ "dados": [ ...todos os produtos com o estoque atualizado ] }`.
-Resposta 400 se `lines` estiver vazio ou ausente. Resposta 409 se alguma peça estiver
-inativa ou inexistente, ou sem saldo (`"Estoque insuficiente para <título>."`); nesse caso nada é alterado.
-
-## Artesãos
-
-### Modelo `Artesao`
-
-| Campo | Tipo | Obrigatório | Descrição |
-|---|---|---|---|
-| `id` | string | gerado (`a-…`) | Identificador |
-| `name` | string | sim | Nome |
-| `hub` | string | sim | Polo cultural |
-| `technique` | string | sim | Técnica |
-| `bio` | string | sim | Biografia |
-| `since` | number | sim | Ano de início no ofício |
-| `photoUrl` / `photoAlt` | string | sim | Foto de perfil |
-| `coverUrl` / `coverAlt` | string | sim | Imagem de capa |
-| `email` | string | não | E-mail da conta (único, normalizado em minúsculas) |
-
-### Rotas
-
-| Método | Rota | Descrição |
-|---|---|---|
-| GET | `/artesaos` | Lista paginada. Filtros: `q` (ou `nome`, busca em nome, polo e técnica), `hub`, `technique`. |
-| GET | `/artesaos/:id` | Detalhe de um artesão. 404 se não existir. |
-| POST | `/artesaos` | Cadastra um artesão (201). 400 se faltar campo; 409 se o e-mail já existir. |
-
-## Recursos ainda simulados no frontend
-
-Estes recursos ainda não têm endpoint e usam `localStorage` nos services. Devem virar rotas na Avaliação 2:
-
-| Recurso | Service | Rota prevista |
-|---|---|---|
-| Usuários e autenticação | `authService` | `POST /auth/register`, `POST /auth/login`, `GET /auth/me`, `POST /auth/logout`, `PATCH /auth/profile`, `GET /auth/users` (admin) |
-| Pedidos | `orderService` | `GET/POST /pedidos`, `GET /pedidos/:id` |
-| Carrinho | `cartService` | `GET/PUT /carrinho` |
-| Avaliações | `reviewService` | `GET /avaliacoes` |
-| Técnicas e polos | `design-system/tokens.ts` | `GET /tecnicas`, `GET /regioes` |
+| Saúde | `GET /health` | Status, nome do serviço e `uptime` |
+| Autenticação (HU-01) | `POST /auth/register`, `POST /auth/login`, `GET /auth/me`, `POST /auth/logout` | Hash bcrypt, lockout 429 após 5 falhas |
+| Recuperação de Senha (HU-02) | `POST /auth/forgot-password`, `POST /auth/reset-password`, `GET /auth/sandbox/recuperacao-ultimo-link` | Anti-enumeração, token 30 min SHA-256, rota sandbox bloqueada em produção |
+| Catálogo FTS (HU-07) | `GET /catalogo?q=...&polo=...&tipologia=...` | PostgreSQL FTS + `ts_rank`, fallback dinâmico seguro e cache `X-Cache` |
+| Produtos e Recomendações (HU-24) | `GET /produtos`, `GET /produtos/:id`, `GET /produtos/:id/recomendacoes` | Cache `X-Cache: HIT/MISS` + integração HTTP com `ia-recomendador` e fallback explícito |
+| Livro de Endereços (HU-11) | `GET/POST /enderecos`, `PATCH/DELETE /enderecos/:id`, `PATCH /enderecos/:id/principal` | Limite 5 endereços, endereço padrão, isolamento por titular |
+| Reservas e Estoque (HU-06 / HU-09) | `POST/GET /estoque/reservas`, `DELETE /estoque/reservas/grupo/:grupoId` | Lock pessimista + TTL de 15 minutos |
+| Checkout e Pedidos (HU-10) | `POST /pedidos/cotar-frete`, `POST /pedidos/checkout`, `GET /pedidos/meus`, `GET /pedidos/:pedidoId` | Frete multi-origem, `Idempotency-Key`, Pix e Cartão tokenizado |
+| Pagamentos Sandbox (HU-10) | `POST /pagamentos/webhook/:gateway`, `POST /pagamentos/sandbox/simular-webhook` | Validação HMAC-SHA256 e deduplicação |
+| Subpedidos (HU-12) | `GET /atelies/:atelieId/subpedidos`, `POST .../aceitar-guia-fragil`, `POST .../emitir-etiqueta` | Desmembramento por ateliê e trava HTTP 428 para peça frágil |
+| Notificações (HU-17) | `GET /notificacoes/minhas` | Histórico auditado da fila assíncrona BullMQ / Outbox |
