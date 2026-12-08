@@ -24,6 +24,13 @@ O ORIGEM é um marketplace de artesanato e economia criativa de Pernambuco. Na b
 - [Blueprint de Deploy Gratuito no Render](render.yaml) · [Pipeline CI](.github/workflows/build-test.yml) · [Pipeline CD](.github/workflows/deploy.yml)
 - [Arquitetura Distribuída e Benchmarks do Recomendador (FCCPD U2)](docs/fccpd-unidade-2/arquitetura-e-benchmark.md)
 
+## Deploy em Produção (AWS)
+
+A aplicação está publicada na AWS nos endereços abaixo:
+
+- **Site:** https://13-58-106-84.sslip.io
+- **Painel:** https://13-58-106-84.sslip.io/monitoramento
+
 ## Como executar e acessar
 
 **Pré-requisitos:** Git, Docker Engine em modo Linux com Docker Compose v2 que aceite `--wait`, acesso à internet no primeiro build e portas locais **5173, 3001, 3002 e 3003** livres. No Windows, use o Docker Desktop com containers Linux. O Compose instala as dependências nas imagens e inicia o catálogo com o JSON versionado. Para executar também os testes no host, use Python 3.13.
